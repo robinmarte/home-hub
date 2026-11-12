@@ -75,6 +75,26 @@ one room, or one vendor, so the same shape serves any home.
   (the original wiring: Plaid reads by Muse in the finance chat), or — in the
   standalone app — connected directly.
 
+## Kitchen — The Fridge (grocery tracker)
+
+- A Kitchen room whose receipt surface is **The Fridge**: adding a receipt
+  stocks the fridge. Shelves group what's on hand (Fridge / Freezer / Pantry).
+- **Receipts are the data source:** line items recorded with store, date,
+  quantity, price, and a **unit price normalized per food** (per lb, per oz,
+  per count). History accumulates forever.
+- **Inventory** = receipts in minus items marked used up. Each item carries an
+  estimated calorie figure from standard nutrition data, labeled as an
+  estimate.
+- **Meals from your fridge:** meals makeable from current stock, each with a
+  rendered picture; cooking one deducts its ingredients.
+- **Best Buys:** per food, a comparison built *only from the user's own
+  receipts* — every store they've bought it at, by unit price, naming the best
+  place ("chicken: best at $X/lb at Store A"). Top Foods lists the staples
+  with drill-down per food. No invented prices, ever.
+- **Prompt loop:** the kitchen learns the user's grocery day, tracks the last
+  receipt, and surfaces "receipt due" so the assistant (or later, push
+  reminders) asks for the week's receipt on rhythm.
+
 ## Worked example already running
 
 A home lab room: a PC build tracked as a prioritized upgrade queue with
