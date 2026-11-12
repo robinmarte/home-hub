@@ -51,10 +51,16 @@ purchases — the pattern plants prove, extended to the body.
 ## Phase 4 — the financial hub & the Lobby (direction set Nov 12, 2026)
 
 Robin's direction: the app grows from a buying planner into a home OS whose
-front door is a **Lobby** — one see-it-all landing page. From the Lobby the
-user enters any room, or steps into their money: wallet/bank view, budgets,
-and the savings vault. Prototyped in the space first, as far as a space can
-go, before any of it is built natively.
+front door is a **Lobby** — one see-it-all landing page. The Lobby is an
+overview, not a finance page: the house at a glance, rooms as doors, and one
+slim money strip (the vault's funded %). The financial hub is **the Bank**,
+a dedicated section one tap from the Lobby, where all money depth lives:
+accounts/vault detail, every budget with spent/left/pace, per-room saving
+totals against the vault, affordability order. Rooms keep their own scoped
+money views (the kitchen counter shows the grocery slice of the same budget
+record the Bank holds — one source of truth, two views). Lead call recorded
+Nov 12, 2026, at Robin's request. Prototyped in the space first, as far as a
+space can go, before any of it is built natively.
 
 - **Room homepages carry their money.** A room type's landing view is its
   signature surface: for a kitchen, the **counter** — styled like the counter
