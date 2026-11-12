@@ -10,6 +10,17 @@ one room, or one vendor, so the same shape serves any home.
   mockups, and its own saving-for total.
 - Rooms list shows the whole home at a glance with the grand total.
 
+## Zones — sections inside a room
+
+- A room can be split into named **zones** (a desk station, a gaming corner,
+  a reading nook). Items, plants, base photos, and mockups belong to a zone or
+  to the room as a whole.
+- Each zone carries its own list, its own sub-total, and its own mockup set;
+  zone totals roll up into the room, room totals into the home.
+- First real use: the **Home Lab / Gaming Room** — one physical room presented
+  whole, with *The Forge* (desk station and upgrade queue) and *The Gaming
+  Corner* (recliner, retro consoles, small TV) as its two zones.
+
 ## The pipeline
 
 1. **Thinking about buying** — the intake. Screenshots and photos dropped in
