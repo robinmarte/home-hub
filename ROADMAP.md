@@ -48,9 +48,37 @@ purchases — the pattern plants prove, extended to the body.
   hub has. Its moat is not out-tracking dedicated fitness apps; it is that the
   training life lives in the same house OS as everything else.
 
+## Phase 4 — the financial hub & the Lobby (direction set Nov 12, 2026)
+
+Robin's direction: the app grows from a buying planner into a home OS whose
+front door is a **Lobby** — one see-it-all landing page. From the Lobby the
+user enters any room, or steps into their money: wallet/bank view, budgets,
+and the savings vault. Prototyped in the space first, as far as a space can
+go, before any of it is built natively.
+
+- **Room homepages carry their money.** A room type's landing view is its
+  signature surface: for a kitchen, the **counter** — styled like the counter
+  where the mail and bills sit — showing that month's grocery budget against
+  the month's uploaded receipts: spent, pace for today's date (ahead / on
+  pace / over), and what's left. Recomputed when a receipt lands and daily.
+  Receipts are the spending source; an empty month says so honestly.
+- **Budgets are values, not constants.** Every budget is a record (amount,
+  source, last-updated). In the prototype the assistant feeds figures from
+  the user's existing finance system whenever budget decisions change them;
+  in the app, users create and edit their own budgets natively and the same
+  records get tracked against real activity (receipts in the kitchen,
+  purchases elsewhere).
+- **The hub stays read-only.** Balances, budgets, affordability, and
+  progress — never money movement. That line is what keeps a home app a
+  planning tool instead of a bank.
+- Kitchen grocery tracking (the Fridge: receipt intake, pantry stock,
+  best-price-per-unit learned from the user's own receipts) is the first
+  budget-vs-actual loop; other rooms follow the same pattern.
+
 ## Open questions
 
 - Monetization: subscription vs. affiliate on shop links vs. both.
-- How much finance is in-scope: read-only balances and affordability signals,
-  never money movement.
+- Finance scope is settling (see Phase 4): read-only balances, budgets, and
+  affordability signals, never money movement. Still open: which budget
+  categories beyond groceries earn a room-level counter first.
 - Plant identification/care depth: partner API vs. in-house model.
