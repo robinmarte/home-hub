@@ -26,8 +26,9 @@ the loop on a real home with real money before building anything.
 
 ## Phase 3 — the living rooms: fitness & health
 
-Rooms that hold a recurring practice, not purchases — the pattern plants
-prove, extended to the body.
+**Status: green-lit Nov 12, 2026 — building now as a module in the space**
+(Robin's call; Muse leading). Rooms that hold a recurring practice, not
+purchases — the pattern plants prove, extended to the body.
 
 - A **Gym room** with buildable workouts and a **weekly plan view**: clear
   boxes to tick per session; boxes reset on the plan's own schedule, so the
