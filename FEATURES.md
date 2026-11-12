@@ -18,8 +18,10 @@ one room, or one vendor, so the same shape serves any home.
 - Each zone carries its own list, its own sub-total, and its own mockup set;
   zone totals roll up into the room, room totals into the home.
 - First real use: the **Home Lab / Gaming Room** — one physical room presented
-  whole, with *The Forge* (desk station and upgrade queue) and *The Gaming
-  Corner* (recliner, retro consoles, small TV) as its two zones.
+  whole, with two zones: the **lab zone** (*The Forge* — the desk and working
+  area where the PC is; the PC is the Forge; upgrade queue lives here) and the
+  **gaming zone** (the lounge side: recliner, small TV, retro consoles,
+  figurines, and the Zelda poster wall).
 
 ## The pipeline
 
