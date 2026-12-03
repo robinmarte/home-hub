@@ -265,6 +265,14 @@ p{margin:0;max-width:68ch}
 .sc-level{position:absolute;left:50%;transform:translateX(-50%);top:clamp(84px,22%,170px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px;border-radius:14px;background:rgba(20,14,10,.5);color:#f1e6cf;text-decoration:none;border:1px solid rgba(243,185,96,.25);backdrop-filter:blur(6px)}
 .sc-level b{font-family:var(--f-display);font-size:26px;line-height:1}.sc-level .fbar{width:96px;height:6px}
 @media (max-width:600px){.sc-level{top:auto;bottom:178px;left:16px;transform:none}}
+.ledger{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.lcard{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;background:linear-gradient(180deg,rgba(243,185,96,.06),transparent 60%),var(--panel);border:1px solid var(--rule);box-shadow:var(--shadow)}
+.lbig{font-family:var(--f-display);font-size:38px;line-height:1.05}.lbig small{font-size:18px;color:var(--muted)}
+.sbars{display:flex;flex-direction:column;gap:6px}.sbar{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center}.sbar .track{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden}.sbar .track i{display:block;height:100%;background:linear-gradient(90deg,var(--wood),var(--lamp));border-radius:999px}
+.accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.acc{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--rule);color:inherit;text-decoration:none;transition:transform .2s}
+a.acc:hover,a.acc:focus-visible{transform:translateY(-2px);border-color:var(--lamp)}.acc-k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.acc-v{font-family:var(--f-display);font-size:22px}
+.bankmore{margin-top:10px}.bankmore>summary{cursor:pointer;padding:8px 0}
+@media (max-width:600px){.sbar{grid-template-columns:90px 1fr auto}.lbig{font-size:32px}}
 .petrow{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 6px;align-items:flex-start}.petcard{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:inherit;text-decoration:none;padding:10px;border:1.5px solid var(--rule);border-radius:14px;background:var(--panel)}
 .petwrap{flex:0 0 150px;display:flex;flex-direction:column;gap:6px}.petcard{font:inherit;cursor:pointer}.petwrap .bubble{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--panel2);text-align:left}
 .pet.working{animation:bob 1.6s ease-in-out infinite}.pet.waiting{filter:saturate(.7)}@keyframes bob{50%{transform:translateY(-4px)}}
@@ -589,6 +597,7 @@ function sampleHousehold(){
              {id:3,title:"Replace the hallway bulb",assignee_member_id:1,status:"done",due:null,created_at:at,done_at:at,example:true}],
       cfo:[{_id:"snapshot",status:"ok",sample:true,imported_at:at,commit:null,snapshot:{schema:1,written_at:at,
         vault:{label:"Example savings",balance_cents:125000,as_of:off(0),source:"Example data"},
+        accounts:[{label:"Example checking",institution:"Example Bank",kind:"checking",balance_cents:240000,as_of:off(0),source:"Example data"},{label:"Example savings",institution:"Example Bank",kind:"savings",balance_cents:125000,as_of:off(0),source:"Example data"},{label:"Example card",institution:"Example Card Co",kind:"card",balance_cents:32000,as_of:off(0),source:"Example data"},{label:"Example brokerage",institution:"Example Broker",kind:"investment",balance_cents:410000,as_of:off(0),source:"Example data"}],
         budgets:[{month:mk,category_key:"total",category:"Whole monthly budget",amount_cents:300000,spent_cents:82000,as_of:off(0),source:"Example data"},
                  {month:mk,category_key:"groceries",category:"Groceries",amount_cents:60000,spent_cents:15000,as_of:off(0),source:"Example data"}],
         bills:[{bill:"Example card bill",date:off(3),amount_cents:12000,covered:true,shortfall_cents:0,as_of:off(0)},
@@ -653,6 +662,9 @@ const CFO=(()=>{
       return (s.bills||[]).map(b=>keep(isDay(b.date)&&isDay(b.as_of)&&(b.amount_cents==null||cents(b.amount_cents))&&(b.shortfall_cents==null||cents(b.shortfall_cents)),
         {bill:name(b.bill),date:b.date,cents:b.amount_cents??null,covered:b.covered!==false,short:b.shortfall_cents||0,as_of:b.as_of})).filter(Boolean)
         .sort((a,b)=>a.date.localeCompare(b.date)); },
+    accounts(){ const s=snap(); if(!s||!Array.isArray(s.accounts)) return null;
+      return s.accounts.map(a=>keep(isDay(a.as_of)&&(a.balance_cents==null||Number.isInteger(a.balance_cents)),
+        {label:name(a.label),institution:cl(a.institution||""),kind:["checking","savings","card","investment","loan"].includes(a.kind)?a.kind:"other",cents:a.balance_cents??null,as_of:a.as_of,source:who()+", "+cl(a.source||"CFO accounts")})).filter(Boolean); },
     rejected(){ rejected=0; this.vault(); this.budgets(monthKey()); this.bills(); return rejected; }
   };
 })();
@@ -1365,7 +1377,40 @@ function conflictsBlock(){
   return `<section class="sec"><div class="sec-head"><h2>Price conflicts for Robin</h2><span class="micro">Shown side by side, resolved by no one but you</span></div>
   ${C.map(c=>{const i=by("items",c.item_id);return `<div class="panel conflict"><h3><a href="#item-${i.id}">${T(i.name)}</a></h3><div class="tablewrap"><table><thead><tr><th>Says</th><th>Figure</th><th>Source</th><th>Date</th></tr></thead><tbody>${(c.sides||[]).map(x=>`<tr><td class="small">${T(x.label)}</td><td class="num">${x.lo_cents==null?unknownFig:esc(moneyR(x.lo_cents,x.hi_cents))}</td><td class="small">${T(x.source)}</td><td class="num small">${esc(fd(x.date))}</td></tr>`).join("")}</tbody></table></div>${c.note?`<p class="micro">${T(c.note)}</p>`:""}</div>`}).join("")}</section>`;
 }
-V.bank=()=>{
+/* ---------- the Piggy Bank as the house ledger (Robin, Dec 3, 2026: like a finance app inside HomeHub) ----------
+   Shows money, never moves it. Two sources only: the CFO adapter (balances, budgets, bills, accounts, each dated) and the
+   household's own receipts and drop ins (each line dated by its receipt). Tapping an account opens that institution's
+   own site in a new tab; HomeHub never signs in anywhere. */
+const BANK_SITES=[[/capital ?one|360 performance/i,"Capital One","https://www.capitalone.com"],[/chase|prime visa|amazon visa/i,"Chase","https://www.chase.com"],[/amex|american express/i,"American Express","https://www.americanexpress.com"],[/robinhood/i,"Robinhood","https://robinhood.com"],[/optimum/i,"Optimum","https://www.optimum.net"],[/geico/i,"GEICO","https://www.geico.com"]];
+const siteFor=t=>{const m=BANK_SITES.find(([re])=>re.test(t||"")); return m?{name:m[1],url:m[2]}:null;};
+function spendWindow(days){const end=d(today()), start=new Date(end.getTime()-days*864e5), inW=v=>{if(!v) return false; const x=d(String(v).slice(0,10)); return x>=start&&x<=end;};
+  const cat={Groceries:0,"Care and body":0,Home:0,"Finds bought":0}, src={Groceries:0,"Care and body":0,Home:0,"Finds bought":0}, lines=[];
+  S.receipts.filter(r=>inW(r.date)).forEach(r=>(r.lines||[]).forEach(l=>{ if(Number.isInteger(l.price_cents)){cat.Groceries+=l.price_cents;src.Groceries++;lines.push({name:cl(l.name),c:l.price_cents,date:r.date,store:cl(r.store)});} }));
+  S.reviews.filter(x=>inW(x.date||x.day)&&Number.isInteger(x.price_cents)).forEach(x=>{const k=x.place?.kind==="cabinet"?"Care and body":x.place?.kind==="owned"?"Home":null; if(k){cat[k]+=x.price_cents;src[k]++;lines.push({name:cl(x.name),c:x.price_cents,date:x.date||x.day,store:cl(x.store||"")});}});
+  S.items.filter(i=>i.status==="bought"&&Number.isInteger(i.price_paid_cents)&&inW(i.bought_at)).forEach(i=>{cat["Finds bought"]+=i.price_paid_cents;src["Finds bought"]++;lines.push({name:cl(i.name),c:i.price_paid_cents,date:i.bought_at,store:""});});
+  const total=Object.values(cat).reduce((a,b)=>a+b,0); return {cat,src,total,lines:lines.sort((a,b)=>b.c-a.c),start,end};}
+function moneyTop(){
+  const st=CFO.status(), mk=monthKey(), tb=st.ok?CFO.budget("total",mk):null, W=spendWindow(30), A=st.ok?CFO.accounts():null, v=CFO.vault(), bills=st.ok?CFO.bills():[];
+  const acct=[]; if(A&&A.length) A.forEach(a=>acct.push(a)); else { if(v) acct.push({label:v.label,institution:"",kind:"savings",cents:v.cents,as_of:v.as_of,source:v.source}); bills.forEach(b=>acct.push({label:b.bill.replace(/,\s*(statement|current) balance$/i,""),institution:"",kind:/autopay|internet|insurance/i.test(b.bill)?"bill":"card",cents:null,as_of:b.as_of,source:"From the CFO bill list"})); }
+  const seen=new Set(), uniq=acct.filter(a=>{const k=a.label.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true;});
+  const KIND={checking:"Checking",savings:"Savings",card:"Card",investment:"Investing",loan:"Loan",bill:"Bill",other:"Account"};
+  const accCard=a=>{const site=siteFor(a.institution+" "+a.label); const inner=`<span class="acc-k">${esc(KIND[a.kind]||"Account")}</span><b class="small">${esc(a.label||"An account")}</b><span class="acc-v num">${a.cents!=null?esc(money(a.cents)):'<span class="unk">Balance not in the feed</span>'}</span><span class="micro">${a.as_of?"As of "+esc(fd(a.as_of)):""}${site?" · open "+esc(site.name):""}</span>`;
+    return site?`<a class="acc" href="${site.url}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div class="acc">${inner}</div>`;};
+  const max=Math.max(1,...Object.values(W.cat));
+  const bars=Object.entries(W.cat).map(([k,c])=>`<div class="sbar"><span class="small">${esc(k)}</span><span class="track"><i style="width:${c?Math.max(3,Math.round(c/max*100)):0}%"></i></span><b class="num small">${c?esc(money(c)):"none"}</b></div>`).join("");
+  const wk=W.cat.Groceries?Math.round(W.cat.Groceries/(30/7)):0;
+  const invest=(A||[]).filter(a=>a.kind==="investment");
+  return `<section class="ledger"><div class="ledger-head"><span class="eyebrow">The house ledger</span><h1>Piggy Bank</h1><p class="muted">What the CFO reports and what your receipts show, side by side. HomeHub shows money; it never moves it.</p></div>
+   <div class="lgrid">
+    <div class="lcard"><span class="eyebrow">Spent, last 30 days</span><span class="lbig num">${W.total?esc(money(W.total)):"Nothing yet"}</span><span class="micro">From your receipts and drop ins, ${esc(fd(W.start.toISOString()))} to today</span><div class="sbars">${bars}</div>${wk?`<p class="micro">Groceries come to about ${esc(money(wk))} a week over these 30 days.</p>`:""}</div>
+    <div class="lcard"><span class="eyebrow">${esc(new Date(mk+"-15").toLocaleDateString("en-US",{month:"long"}))} budget</span>${tb?`<span class="lbig num">${esc(money(tb.spent??0))}<small> of ${esc(money(tb.cents))}</small></span><div class="fbar"><i style="width:${Math.min(100,Math.round((tb.spent??0)/tb.cents*100))}%"></i></div><span class="micro">As of ${esc(fd(tb.as_of))} · ${esc(tb.source)}</span>`:`<span class="lbig"><span class="unk">Unknown</span></span><span class="micro">${esc(st.ok?"The CFO has not sent a budget for this month.":st.why)}</span>`}</div>
+   </div>
+   <div class="sec-head"><h2>Accounts</h2><span class="micro">Tap one to open its own site</span></div>
+   ${uniq.length?`<div class="accs">${uniq.map(accCard).join("")}</div>`:`<div class="empty"><b>No accounts in the CFO feed yet.</b><span>When your CFO sends accounts, each shows here with its balance and date.</span></div>`}
+   ${invest.length?"":`<p class="micro">Investments: not in the CFO feed yet. <a href="https://robinhood.com" target="_blank" rel="noopener noreferrer">Open Robinhood</a></p>`}
+   ${W.lines.length?`<div class="sec-head"><h2>Biggest lines, last 30 days</h2></div><div class="rows">${W.lines.slice(0,5).map(l=>`<div class="row"><span class="r-main"><span class="small">${esc(l.name)}</span><span class="micro">${esc(fd(l.date))}${l.store?" · "+esc(l.store):""}</span></span><b class="num small">${esc(money(l.c))}</b></div>`).join("")}</div>`:""}
+  </section>`;}
+const bankDetail=()=>{
   const st=CFO.status(); const vault=CFO.vault(); const t=total(S.items); const bal=vault?vault.cents:null;
   const needLo=Math.max(0,t.lo-(bal||0)), needHi=Math.max(0,t.hi-(bal||0));
   const pct=t.hi>0&&bal!=null?Math.min(100,Math.floor(bal/t.hi*100)):0;
@@ -1398,7 +1443,8 @@ V.bank=()=>{
   h+=`<section class="sec"><div class="sec-head"><h2>Finance feed</h2><span class="micro">Grokbot CFO</span></div><div class="callout ${st.ok?"":"brass"}"><b>${st.ok?(st.sample?"Example snapshot":"Connected"):"Not connected"}</b><span class="small">${st.sample?`Sample household mode: these figures are invented example data, not a real household's money.`:st.ok?`Snapshot written ${esc(fdt(st.written_at))}, imported ${esc(fdt(st.imported_at))} after the ledger check passed.${st.note?" CFO note: "+T(st.note):""}`:esc(st.why)+" Figures that need it read unknown."}</span></div></section>`;
   h+=conflictsBlock();
   return h;
-};
+};V.bank=()=>moneyTop()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
+
 
 /* add */
 V.add=()=>{

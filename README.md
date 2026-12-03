@@ -9,6 +9,11 @@ product for other households.
 - `DESIGN.md` — the visual language
 - `ROADMAP.md` — from personal space to standalone app
 
+## Try the demo
+
+The example household runs as a claude.ai page: https://claude.ai/artifact/52gPav9TcnnhuiccER71Ew
+(open to people it is shared with; drop ins are read with the visitor's own Claude account).
+
 ## The app
 
 `app/index.html` is the product build of HomeHub: one page that opens in an example household, with

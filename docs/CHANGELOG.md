@@ -8,6 +8,17 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.5.0, Dec 3, 2026 (published)
+
+- **Piggy Bank as the house ledger:** spending over the last 30 days from receipts and drop ins, split
+  into groceries, care, home and finds bought; this month's budget from the CFO with its date; every
+  account in one row of cards, each opening its own bank or broker's site; the biggest lines.
+- **CFO contract:** an optional `accounts` list (label, institution, kind, balance, date) so a CFO can
+  send every account; the app checks each one and shows Unknown when it fails.
+- **Studio:** the first room was painted as an evening scene by the image studio.
+- **Public demo:** a household free copy is published on its own as "HomeHub demo", opening in the
+  example household.
+
 ## v0.4.2, Dec 3, 2026 (published)
 
 - **First real receipt:** a long multi screenshot grocery order was read on a phone and filed end to end.
