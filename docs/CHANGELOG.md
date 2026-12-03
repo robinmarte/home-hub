@@ -8,6 +8,13 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.6.1, Dec 3, 2026 (published, artifact version 1796314559-fa0f)
+
+- **Your accounts are in the Piggy Bank:** the CFO's Dec 3 snapshot (19 accounts, each with its own date) was
+  imported after the ledger check passed. Accounts are grouped into cash, investing, and cards and bills, two to a
+  row on a phone, and each opens its own institution's site (Fidelity and Discover added).
+- Growth lines start from these dated balances; each account draws its line once a second snapshot arrives.
+
 ## v0.6.0, Dec 3, 2026 (published, artifact version 1796314268-d77f)
 
 - **A calm, painted look everywhere:** one warm palette taken from the foyer painting, hairline borders and soft
