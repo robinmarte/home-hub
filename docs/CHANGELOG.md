@@ -8,6 +8,18 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.14.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **The foyer is the whole screen on a computer.** The painting runs edge to edge under a see through top bar, the calendar
+  note, basket and lantern sit in a centred stage over the art, the room doors run across the bottom, and everything below
+  floats on a blurred copy of the same painting. On a phone the scene runs edge to edge.
+- **Tomo's notices are short and quiet.** One line and one action each ("2 chores due. See"), a small cross to put one
+  away, and the badge counts only what is still out. A notice about a fact comes back only when the fact changes; a gentle
+  suggestion comes back after two weeks at most.
+- **A full copy of the house on every device (household vault, phase 2).** The hosted app keeps the house in the browser's
+  own storage: it opens at once, works with no connection, and sends offline changes, in order, when the connection is back.
+  The app can start offline from the last house it had. Signing out, leaving or deleting a house clears the copy.
+
 ## v0.13.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **The Office is an archaeologist's study.** A drawn scene with bookshelves, an old map, a leather chair, a banker's lamp, a

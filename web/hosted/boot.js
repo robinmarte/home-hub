@@ -31,8 +31,11 @@
     let joined = null;
     if (join) { const { data: jh, error: je } = await sb.rpc("join_household", { invite_code: join }); localStorage.removeItem("hh-join");
       history.replaceState(null, "", location.pathname + location.hash); if (je) alertLater = je.message; else joined = jh; }
-    const { data: houses, error } = await sb.rpc("my_houses");
-    if (error) throw error;
+    let { data: houses, error } = await sb.rpc("my_houses");
+    // no connection: open the house this device last had, from its own copy (the vault plan, phase 2)
+    if (error) { let c = null; try { c = JSON.parse(localStorage.getItem("hh-houses-cache") || "null"); } catch (x) {}
+      if (c && c.length) { houses = c; error = null; window.HOMEHUB_OFFLINE = true; } else throw error; }
+    else { try { localStorage.setItem("hh-houses-cache", JSON.stringify(houses || [])); } catch (x) {} }
     window.HOMEHUB_HOUSES = houses || [];
     if (!houses || !houses.length) {
       const { data: hid, error: e2 } = await sb.rpc("create_household", { hh_name: "Our home" });
