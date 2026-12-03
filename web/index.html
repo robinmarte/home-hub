@@ -11,7 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="hosted/claude-shim.js"></script>
 <script src="hosted/signin.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.12.0",built:"2026-12-03T22:49:45Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.13.0",built:"2026-12-03T23:05:20Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -395,6 +395,44 @@ a.row:hover{background:var(--panel2)}
 .wins.done{flex-direction:row;align-items:center;gap:14px;animation:pop .4s}.wins.done div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 @media (max-width:600px){.win{flex-wrap:wrap}.win .btn{width:100%;text-align:center}}
 @media (prefers-reduced-motion: reduce){.wins.done{animation:none}.wins-bar i{transition:none}}
+
+/* the study and the master book (v0.13.0) */
+.study{position:relative;margin:0 0 -64px;border-radius:var(--r) var(--r) 0 0;overflow:hidden;height:300px;border:2px solid var(--ink);border-bottom:0;box-shadow:var(--glow)}
+.study-art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.study-cap{position:absolute;left:22px;top:18px;max-width:330px;padding:12px 14px;border-radius:12px;background:rgba(15,10,6,.62);backdrop-filter:blur(2px);color:#f1e6cf}
+.study-cap h1{margin:2px 0 4px;color:#f6e7c8;font-size:30px}.study-cap .small{color:#d8c4a2;margin:0}.study-cap .eyebrow{color:#e9b05c}
+.book{position:relative;z-index:2;display:grid;grid-template-columns:270px minmax(0,1fr);margin:0 18px 24px;border-radius:10px;padding:12px;background:linear-gradient(180deg,#5a2a18,#3a170c);box-shadow:0 26px 50px rgba(0,0,0,.55),inset 0 0 0 2px #7a3e22;border:2px solid #1e0c05}
+.book-spine{position:absolute;left:282px;top:12px;bottom:12px;width:18px;margin-left:-9px;z-index:3;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(70,40,20,.35),rgba(0,0,0,0));pointer-events:none}
+.book-toc,.book-page{--panel:#fbf4e6;--panel2:#f1e2c5;--rule:#dcc6a0;--trim:#fdf8ee;--fg:#2a1f19;--muted:#6c5a4a;--faint:#a28d75;--ink:#2b201a;--ink-soft:rgba(43,32,26,.22);--print:rgba(43,32,26,.16);
+  --burgundy:#6e1f2b;--burgundy-hi:#8e2c3a;--red:#a3332b;--green:#4a6a45;--brass:#a06a1f;--gold:#c98a2c;--shadow:none;--glow:none;color:#2a1f19;
+  background:linear-gradient(90deg,#f0e1c0,#f7ecd4 12%,#fbf3e2);color-scheme:light}
+.book-toc{border-radius:6px 0 0 6px;padding:18px 10px 18px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:inset -10px 0 18px -12px rgba(70,40,20,.5)}
+.toc-head{font-family:var(--f-display);font-size:22px;margin:0 0 8px 6px;color:#6e1f2b}
+.ribbon{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;border:1px solid transparent;position:relative}
+.ribbon:hover{background:rgba(160,106,31,.1)}.ribbon:focus-visible{outline:2px solid #a06a1f;outline-offset:1px}
+.ribbon.on{background:rgba(110,31,43,.08);border-color:rgba(110,31,43,.25)}
+.ribbon.on::before{content:"";position:absolute;left:-14px;top:6px;bottom:6px;width:6px;border-radius:0 3px 3px 0;background:#8e2c3a}
+.ribbon .rn{font-family:var(--f-display);color:#a06a1f;min-width:26px;font-size:15px;padding-top:1px}.ribbon .rt{display:flex;flex-direction:column;gap:1px;flex:1}.ribbon .rt b{font-weight:600}
+.ribbon .rb{background:#8e2c3a;color:#fbefdc;border-radius:99px;font-size:12px;padding:1px 7px;align-self:center}
+.book-page{border-radius:0 6px 6px 0;padding:22px 26px 28px;min-height:420px;box-shadow:inset 12px 0 20px -14px rgba(70,40,20,.55)}
+.chapter>.sec:first-of-type{margin-top:0}.ch-head{border-bottom:2px solid #dcc6a0;margin-bottom:14px;padding-bottom:8px}
+.ch-n{font-family:var(--f-display);font-style:italic;color:#a06a1f;font-size:14px}.ch-head h2{margin:2px 0 0;font-size:28px;color:#2a1f19}
+.book-page .panel,.book-page .gcard,.book-page .rows{box-shadow:none}
+.book-page input:not([type=checkbox]):not([type=radio]):not([type=file]),.book-page select,.book-page textarea{background:#fffaf0!important;border:1px solid #d9c39c!important;color:#2a1f19}
+.book-page .office{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.envelope{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 16px;border-radius:12px;border:1px dashed #b99a66;background:#f6ead0;color:#2a1f19;text-decoration:none}
+.envelope>span:nth-child(2){flex:1;display:flex;flex-direction:column}.envelope.new{border-style:solid;border-color:#8e2c3a;box-shadow:0 0 0 3px rgba(142,44,58,.12)}
+@media (max-width:760px){.study{height:200px;margin-bottom:-26px}.study-cap{left:12px;top:10px;padding:8px 10px;max-width:240px}.study-cap h1{font-size:22px}.study-cap .small{display:none}
+ .book{grid-template-columns:minmax(0,1fr);margin:0 6px 18px;padding:8px}.book-spine{display:none}
+ .book-toc{flex-direction:row;overflow-x:auto;border-radius:6px 6px 0 0;padding:10px;gap:6px;scrollbar-width:none;box-shadow:inset 0 -10px 16px -12px rgba(70,40,20,.5)}.book-toc::-webkit-scrollbar{display:none}
+ .toc-head{display:none}.ribbon{flex:none;padding:7px 10px;align-items:center}.ribbon .rt .micro{display:none}.ribbon.on::before{left:8px;right:8px;top:auto;bottom:-10px;width:auto;height:4px;border-radius:2px}
+ .book-page{border-radius:0 0 6px 6px;padding:16px 12px 20px}.ch-head h2{font-size:22px}}
+/* Tomo's letter */
+.letter-wrap{display:flex;flex-direction:column;gap:16px;align-items:center;padding:8px 0 24px}
+.letter{width:min(620px,100%);padding:28px 30px 30px;border-radius:6px;background:linear-gradient(180deg,#fbf3e2,#f3e5c6);color:#2a1f19;box-shadow:0 18px 40px rgba(0,0,0,.4);border:1px solid #d9c39c;font-size:17px;line-height:1.65;transform:rotate(-.4deg)}
+.letter header{display:flex;gap:12px;align-items:center;border-bottom:1px solid #d9c39c;padding-bottom:12px;margin-bottom:14px}.letter .eyebrow{color:#8e2c3a}.letter .micro,.letter .muted{color:#6c5a4a}
+.letter p{margin:0 0 12px}.letter .hello{font-family:var(--f-display);font-size:22px}.letter ul{margin:0 0 12px;padding-left:22px}.letter .sign{font-family:var(--f-display);margin-top:18px}
+@media (max-width:600px){.letter{padding:20px 18px;font-size:16px;transform:none}}
 .tour h2{margin:0}
 .samplebar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 18px;padding:10px 14px;border:1.5px dashed var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass) 14%,transparent);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1071,6 +1109,7 @@ function pushAlerts(){ const L=[], now=Date.now(), g=guideName(), days={};
     const l=days[iso], n=l.length, cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
     const body=n===1?"Today: "+l[0]:cap(l.slice(0,3).join(", "))+(n>3?`, and ${n-3} more`:"");
     L.push({id:"day-"+iso,at:when.toISOString(),title:n===1?g+" from HomeHub":g+": "+n+" things today",body,url:"./#today"}); });
+  for(let i=0;i<28;i++){ const x=new Date(); x.setDate(x.getDate()+i); if(x.toLocaleDateString("en-US",{weekday:"short",timeZone:TZ})!=="Sun") continue; const w=at9(localISO(x)); if(!w) continue; w.setHours(18,0,0,0); if(w.getTime()>now) L.push({id:"letter-"+localISO(x),at:w.toISOString(),title:g+" wrote you a letter",body:"Your week at home, and the one ahead.",url:"./#letter"}); }
   return L.slice(0,40); }
 async function pushToken(){ const {data}=await window.HOMEHUB_SB.auth.getSession(); return data&&data.session&&data.session.access_token; }
 async function pushPost(route,body){ return fetch("api/push/"+route,{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+(await pushToken())},body:JSON.stringify(body)}).then(r=>r.json().catch(()=>({}))); }
@@ -1089,7 +1128,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.12.0";
+const APP_VERSION="0.13.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1217,8 +1256,54 @@ async function eraseHousePictures(hid){ const sb=window.HOMEHUB_SB; try{ for(let
 async function afterErase(msg){ try{ await window.HOMEHUB_SB.auth.signOut(); }catch(e){} try{ ["hh-house","hh-first","hh-first-done","hh-first-hide","hh-push","hh-push-plan","hh-passkey","hh-email"].forEach(k=>localStorage.removeItem(k)); }catch(e){} alert(msg); location.hash="#foyer"; location.reload(); }
 function guideCard(){ return `<section class="sec"><div class="sec-head"><h2>Your house guide</h2><span class="micro">The little lantern in the foyer</span></div><form class="panel" data-form="guidename" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap"><img src="${kitSrc("guide-wave")}" width="64" height="64" alt=""><div class="field" style="flex:1 1 180px"><label for="gname">Name</label><input type="text" id="gname" maxlength="24" value="${esc(guideName())}"></div><button class="btn red" type="submit">Save</button></form></section>`; }
 function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To the hosted HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Open HomeHub inside Claude, go to the Office and tap Save a copy of the house. Then pick that file here. Rooms, wants, receipts, paintings and the CFO's figures come along exactly as they are.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves every room, want, receipt, painting and the CFO's figures into one file on this device, for the hosted HomeHub to bring in. The file holds your household's data, so keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
-V.office=()=>proposalsCard()+housesCard()+inviteCard()+agentKeysCard()+pushCard()+securityCard()+dataCard()+guideCard()+versionCard()+moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
-  <section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`;
+/* The Office as an archaeologist's study (v0.13.0, Robin, Dec 3, 2026: "make the office and this whole thing feel like you're
+   opening a master book on the main desk of the office in a archeologist vibe office with wooden accents and grand globes and
+   a chair and desk where the book is. within the book there can be tabs for all these master settings"). The scene is drawn
+   in SVG; the book is real HTML, with one chapter per group of master settings, ribbons as tabs, and parchment pages that
+   re-theme every card inside them. All chapters render; only the open one shows, so switching never loses a typed field. */
+function studySVG(){ return `<svg class="study-art" viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1d13"/><stop offset="1" stop-color="#170f0a"/></linearGradient>
+ <linearGradient id="sd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5328"/><stop offset=".25" stop-color="#6b3c1b"/><stop offset="1" stop-color="#3a1f0e"/></linearGradient>
+ <radialGradient id="sg" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#4f7680"/><stop offset="1" stop-color="#1d343b"/></radialGradient>
+ <radialGradient id="sl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f3b960" stop-opacity=".55"/><stop offset="1" stop-color="#f3b960" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8d6ad"/><stop offset="1" stop-color="#c9ad78"/></linearGradient></defs>
+ <rect width="1200" height="340" fill="url(#sw)"/>
+ <g opacity=".5" stroke="#3a281a" stroke-width="3" fill="none">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${20+i*150}" y="200" width="130" height="110" rx="4"/>`).join("")}</g>
+ <g>${[[40,40],[40,112],[40,184]].map(([x,y],r)=>`<rect x="${x-10}" y="${y+62}" width="330" height="8" fill="#4a2f1b"/>`+[...Array(14)].map((_,i)=>{const w=[16,22,14,19,25,15,20][(i+r*3)%7],h=[52,58,46,60,50,55,44][(i*2+r)%7],c=["#6e1f2b","#2f4a3e","#8a6a2f","#3b2f4a","#7a4a2a","#b08a4a","#4a5d74"][(i+r)%7];const xx=x+i*23;return xx+w<360?`<rect x="${xx}" y="${y+62-h}" width="${w}" height="${h}" rx="2" fill="${c}"/><rect x="${xx+3}" y="${y+62-h+8}" width="${w-6}" height="3" fill="#e9c98a" opacity=".45"/>`:""}).join("")).join("")}</g>
+ <g transform="translate(470 34)"><rect width="270" height="150" rx="3" fill="url(#sm)" stroke="#8a6a3f" stroke-width="3"/>
+  <path d="M28 96c18-30 44-44 70-30s34 4 46-12 32-20 46-2" fill="none" stroke="#8a6a3f" stroke-width="2" opacity=".7"/><path d="M150 120c22-10 40-4 58 8s30 4 40-10" fill="none" stroke="#8a6a3f" stroke-width="2" opacity=".7"/>
+  <path d="M60 110 Q120 70 196 104" fill="none" stroke="#6e1f2b" stroke-width="2.5" stroke-dasharray="6 6"/><path d="M190 96l12 12M202 96l-12 12" stroke="#6e1f2b" stroke-width="3"/>
+  <circle cx="236" cy="34" r="16" fill="none" stroke="#8a6a3f" stroke-width="1.5"/><path d="M236 18v32M220 34h32" stroke="#8a6a3f" stroke-width="1"/></g>
+ <ellipse cx="300" cy="260" rx="150" ry="90" fill="url(#sl)"/>
+ <g transform="translate(560 170)"><rect x="-70" y="0" width="140" height="120" rx="40" fill="#5a2418"/><rect x="-56" y="12" width="112" height="100" rx="30" fill="#6e2c1d"/>${[[-30,40],[0,40],[30,40],[-15,70],[15,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#3a140c"/>`).join("")}</g>
+ <g transform="translate(1030 150)"><path d="M-78 0a78 78 0 0 1 156 0" fill="none" stroke="#c99a4a" stroke-width="6" transform="rotate(-20)"/><circle r="64" fill="url(#sg)"/>
+  <path d="M-30-40c14 6 22 2 30-8s22-6 26 8-6 20-18 22-20 12-34 4-12-22-4-26z" fill="#b8955a" opacity=".85"/><path d="M8 18c12-4 24 2 30 12s-4 20-16 18-22-10-20-18 0-10 6-12z" fill="#b8955a" opacity=".85"/>
+  <ellipse rx="64" ry="22" fill="none" stroke="#e9c98a" stroke-width="1.2" opacity=".5"/><ellipse rx="26" ry="64" fill="none" stroke="#e9c98a" stroke-width="1.2" opacity=".5"/>
+  <path d="M0 64v38M-34 140l34-38 34 38" fill="none" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/></g>
+ <rect x="0" y="286" width="1200" height="54" fill="url(#sd)"/><rect x="0" y="284" width="1200" height="6" fill="#a8693a"/>
+ <g transform="translate(250 220)"><path d="M-6 66h52M20 66V30" stroke="#c99a4a" stroke-width="6" stroke-linecap="round"/><path d="M-30 30h100l-14-30H-16z" fill="#2f5a3e"/><path d="M-30 30h100" stroke="#c99a4a" stroke-width="3"/></g>
+ <g transform="translate(930 262)"><circle r="16" fill="none" stroke="#c99a4a" stroke-width="4"/><circle r="12" fill="#e9f1f0" opacity=".2"/><path d="M11 11l20 18" stroke="#5a3418" stroke-width="7" stroke-linecap="round"/></g>
+ <g transform="translate(1110 270)" fill="none" stroke="#b8955a" stroke-width="2.5"><path d="M0 0a4 4 0 0 1 8 0a8 8 0 0 1-16 0a12 12 0 0 1 24 0a16 16 0 0 1-32 0"/></g>
+</svg>`; }
+function vaultCard(){ return `<section class="sec" id="vault"><div class="sec-head"><h2>Where your house lives</h2><span class="micro">Plainly, today</span></div><div class="panel">
+  <p class="small">${HOSTED?"Your records and pictures are kept on Supabase, behind rules that let only the people in this house read them. The app runs on Cloudflare. Nobody at HomeHub reads your house, but today the service could, so we do not call it a private vault yet.":"This copy keeps your house inside your Claude account, readable only by you and the people you share the artifact with."}</p>
+  <p class="small"><b>Where it is going:</b> a household vault that lives on your own devices, locked with a key only your household holds, with any syncing done in a form no server can read, and an assistant that can run on your own computer. The plan is written down, and each step will be marked here when it is real.</p></div></section>`; }
+const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
+  {k:"waiting",n:"I",t:"Waiting for you",sub:"Suggestions from your agents, and this week's letter",badge:aw,html:letterTeaser()+proposalsCard()},
+  {k:"house",n:"II",t:"Houses and people",sub:"Your houses, and who lives in them",html:housesCard()+inviteCard()},
+  {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
+  {k:"bells",n:"IV",t:"Bells and keys",sub:"Notifications and signing in",html:pushCard()+securityCard()},
+  {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
+  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", and which version this is",html:guideCard()+versionCard()},
+  {k:"workshop",n:"VII",t:"The workshop",sub:"Behind the scenes, kept honest",html:`<section class="sec"><p class="small muted">Price freshness, the parity check, the studio, and how the operating agents drive the hub.</p></section>`+workshopGrid()}
+ ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
+function workshopGrid(){ return `<section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
+function officeTab(a,CH){ const want=a||ls.get("hh-office-tab")||(CH[0]&&CH[0].badge?"waiting":""); return (CH.find(c=>c.k===want)||CH[0]).k; }
+V.office=(a)=>{ const CH=OFFICE_CH(), cur=officeTab(a,CH), hn=(window.HOMEHUB_HOUSEHOLD||{}).name||hub("household")?.name;
+  return `<section class="study" aria-label="The office">${studySVG()}<div class="study-cap"><span class="eyebrow">The office</span><h1>The master book</h1><p class="small">Every setting for ${hn?esc(cl(hn)):"this house"}, kept in one book on the desk.</p></div></section>
+  <div class="book" role="region" aria-label="The master book"><div class="book-spine" aria-hidden="true"></div>
+   <nav class="book-toc" role="tablist" aria-label="Chapters"><p class="toc-head">Contents</p>${CH.map(c=>`<button type="button" role="tab" class="ribbon${c.k===cur?" on":""}" data-act="otab" data-t="${c.k}" aria-selected="${c.k===cur}" aria-controls="ch-${c.k}"><span class="rn">${c.n}</span><span class="rt"><b>${esc(c.t)}</b><span class="micro">${esc(c.sub)}</span></span>${c.badge?`<span class="rb num">${c.badge}</span>`:""}</button>`).join("")}</nav>
+   <div class="book-page">${CH.map(c=>`<section class="chapter" id="ch-${c.k}" role="tabpanel" ${c.k===cur?"":"hidden"}><header class="ch-head"><span class="ch-n">Chapter ${c.n}</span><h2>${esc(c.t)}</h2></header>${c.html}</section>`).join("")}</div></div>`; };
 
 function activityFeed(){
   const ev=[];
@@ -1743,11 +1828,47 @@ function firstWins(){ if(SAMPLE||ls.get("hh-first-done")==="1"||ls.get("hh-first
   if(n===3){ return `<section class="wins done" aria-label="First three wins"><img src="${kitSrc("guide-hop")}" width="72" height="72" alt=""><div><h2>Your house is warm</h2><p class="small">All three done. ${guideName()} will keep an eye on things and ring when it matters.</p><button class="btn ghost" type="button" data-act="winshide">Thanks</button></div></section>`; }
   return `<section class="wins" aria-label="First three wins"><div class="wins-head"><img src="${kitSrc("guide-point")}" width="56" height="56" alt=""><div><h2>Your first three wins</h2><p class="micro">${n} of 3. Two minutes, and the house starts working for you.</p></div></div><div class="wins-bar"><i style="width:${Math.round(n/3*100)}%"></i></div>
     ${W3.map((x,i)=>`<div class="win${x.done?" ok":""}"><span class="num">${x.done?"✓":i+1}</span><div><b>${esc(x.title)}</b><span class="micro">${esc(x.sub)}</span></div>${x.done?"":x.go}</div>`).join("")}<button class="btn ghost" type="button" data-act="winshide">Hide this</button></section>`; }
+
+/* Tomo's weekly letter (v0.13.0, stickiness): every week the guide writes the household a short letter about the week that
+   just passed and the one ahead, built only from the house's own records. No figure is invented: money appears only as the
+   CFO's vault balance with its date. It arrives on Sundays (a ring at 6 PM when notifications are on) and is kept in the
+   Office under Waiting for you. */
+function weekSpan(){ const t=today(), x=d(t); x.setDate(x.getDate()-6); return {from:localISO(x),to:t}; }
+const inSpan=(v,w)=>{ const x=d(v); if(!x) return false; const iso=localISO(x); return iso>=w.from&&iso<=w.to; };
+function weekLetter(){ const w=weekSpan(), K=keptDays(), st=keptStreak(); const kept=[...K].filter(x=>x>=w.from&&x<=w.to).length;
+  const chores=S.tasks.filter(x=>x.status==="done"&&!x.example&&inSpan(x.done_at,w)), care=S.maintenance.filter(x=>x.status==="done"&&inSpan(x.done_at,w));
+  const watered=S.plants.reduce((n,p)=>n+(p.care_log||[]).filter(c=>inSpan(c.at,w)).length,0);
+  const finds=S.items.filter(i=>!i.example&&inSpan(i.created_at,w)), bought=S.items.filter(i=>i.status==="bought"&&inSpan(i.bought_at,w));
+  const nx=d(today()); nx.setDate(nx.getDate()+7); const ahead=localISO(nx), t=today();
+  const comingC=openTasks().filter(x=>x.due&&x.due>t&&x.due<=ahead).length+openMaint().filter(x=>x.due&&x.due>t&&x.due<=ahead).length;
+  const comingP=S.plants.filter(p=>p.next_due&&p.next_due>t&&p.next_due<=ahead).length;
+  const bills=!SAMPLE&&CFO.status().ok?CFO.bills().filter(b=>b.date>t&&b.date<=ahead):[];
+  const vault=CFO.vault();
+  return {w,kept,streak:st.n,chores,care,watered,finds,bought,comingC,comingP,bills,vault}; }
+function letterKey(){ return weekSpan().to; }
+function letterTeaser(){ const L=weekLetter(), unread=ls.get("hh-letter-read")!==letterKey();
+  return `<a class="envelope${unread?" new":""}" href="#letter"><img src="${kitSrc("guide-letter")}" width="54" height="54" alt=""><span><b>${unread?"A letter from "+esc(guideName()):"This week's letter"}</b><span class="micro">${L.kept} kept day${L.kept===1?"":"s"} this week · ${L.chores.length+L.care.length} done · ${L.finds.length} new find${L.finds.length===1?"":"s"}</span></span><span class="glink">Read it</span></a>`; }
+V.letter=()=>{ ls.set("hh-letter-read",letterKey()); const L=weekLetter(), g=guideName(), names=S.members.filter(m=>m.name&&m.name!=="You").map(m=>cl(m.name));
+  const hello=names.length?`Dear ${names.join(" and ")},`:"Dear household,";
+  const li=(arr,f)=>arr.slice(0,5).map(x=>`<li>${esc(cl(f(x)))}</li>`).join("")+(arr.length>5?`<li class="muted">and ${arr.length-5} more</li>`:"");
+  const parts=[];
+  parts.push(L.kept?`<p>You kept the house on ${L.kept} of the last 7 days${L.streak>=2?`, and right now it is ${L.streak} days in a row`:""}. ${L.kept>=5?"That is a well kept home.":L.kept>=3?"A steady week.":"Every day you tick something counts."}</p>`:`<p>It was a quiet week in the house. Nothing was ticked off, and that is all right. One small thing tomorrow starts a new streak.</p>`);
+  if(L.chores.length||L.care.length) parts.push(`<p>Done this week:</p><ul>${li(L.chores.concat(L.care),x=>x.title||x.name||"a chore")}</ul>`);
+  if(L.watered) parts.push(`<p>The plants were watered ${L.watered} time${L.watered===1?"":"s"}.</p>`);
+  if(L.finds.length) parts.push(`<p>New finds:</p><ul>${li(L.finds,x=>x.name)}</ul>`);
+  if(L.bought.length) parts.push(`<p>Brought home:</p><ul>${li(L.bought,x=>x.name)}</ul>`);
+  const ahead=[L.comingC?`${L.comingC} chore${L.comingC===1?"":"s"}`:"",L.comingP?`${L.comingP} plant${L.comingP===1?"":"s"} to water`:"",L.bills.length?`${L.bills.length} bill${L.bills.length===1?"":"s"} the CFO knows about`:""].filter(Boolean);
+  parts.push(`<p>${ahead.length?"In the week ahead: "+ahead.join(", ")+".":"Nothing is due in the week ahead yet."}</p>`);
+  if(L.vault&&!SAMPLE) parts.push(`<p class="small muted">In the vault: ${money(L.vault.cents)}, as of ${esc(fd(L.vault.as_of))}, from the CFO.</p>`);
+  return `<section class="letter-wrap"><article class="letter"><header><img src="${kitSrc("guide-letter")}" width="64" height="64" alt=""><div><span class="eyebrow">A letter from ${esc(g)}</span><p class="micro">The week of ${esc(fd(L.w.from))} to ${esc(fd(L.w.to))}</p></div></header>
+   <p class="hello">${esc(hello)}</p>${parts.join("")}<p class="sign">With a warm glow,<br><b>${esc(g)}</b></p></article>
+   <div class="btns" style="justify-content:center"><a class="btn red" href="#today">See this week</a><a class="btn ghost" href="#office-waiting">Back to the office</a></div></section>`; };
 function guideNews(){
   const t=today(), seen=ls.get("hh-guide-seen")||"", L=[];
   { const st=keptStreak(), dn=dueToday();
     if(st.today&&st.n>=2) L.push({pose:"hop",text:`The house is kept today. ${st.n} days in a row.`,href:"#today",go:"Today"});
     else if(!st.today&&st.n>=1&&dn) L.push({pose:"bell",text:`Keep your ${st.n} day streak: ${dn} thing${dn===1?"":"s"} due today.`,href:"#today",go:"Keep it"}); }
+  { const wd=new Date().toLocaleDateString("en-US",{weekday:"short",timeZone:TZ}); if((wd==="Sun"||wd==="Mon")&&ls.get("hh-letter-read")!==letterKey()&&(S.tasks.length||S.items.length)) L.push({pose:"letter",text:"Your weekly letter is here.",href:"#letter",go:"Read it"}); }
   const due=openTasks().filter(x=>x.due&&x.due<=t).length+openMaint().filter(x=>x.due&&x.due<=t).length;
   if(due) L.push({pose:"bell",text:`${due} chore${due===1?" is":"s are"} due today or late.`,href:"#today",go:"See them"});
   const R=S.reviews.filter(x=>!x.reviewed).length;
@@ -1760,8 +1881,8 @@ function guideNews(){
   const painting=S.room_photos.filter(x=>x.painting==="requested"||x.painting==="sent");
   if(painting.length) L.push({pose:"paint",text:`The studio is painting ${painting.length===1?"your "+cl(room(painting[0].room_id)?.name||"room"):painting.length+" rooms"}. Your photo stands in until then.`,href:"#paintings",go:"Studio"});
   agentRoster().filter(a=>a.at&&a.at>seen&&a.key!=="reader").slice(0,2).forEach(a=>L.push({pose:"letter",text:`${a.name}: ${a.doing||AGENT_WORD[a.status]}.`,href:a.href,go:"Open",src:fd(a.at)}));
-  if(HOSTED&&window.HOMEHUB_USER&&!userMeta().has_password&&!userMeta().has_passkey) L.push({pose:"point",text:"Save a password or turn on "+faceWord()+", so signing in never sends you to your email.",href:"#office",go:"Set it up"});
-  if(HOSTED){ const aw=agentWaiting().length; if(aw) L.push({pose:"letter",text:`${aw} suggestion${aw===1?"":"s"} from your agents to look at.`,href:"#office",go:"Look"}); }
+  if(HOSTED&&window.HOMEHUB_USER&&!userMeta().has_password&&!userMeta().has_passkey) L.push({pose:"point",text:"Save a password or turn on "+faceWord()+", so signing in never sends you to your email.",href:"#office-bells",go:"Set it up"});
+  if(HOSTED){ const aw=agentWaiting().length; if(aw) L.push({pose:"letter",text:`${aw} suggestion${aw===1?"":"s"} from your agents to look at.`,href:"#office-waiting",go:"Look"}); }
   if(HOSTED&&ls.get("hh-push")!=="1") L.push({pose:"bell",text:"I can ring your phone when a chore, a plant or a bill is due.",act:"pushon",rid:"",go:"Turn on"});
   const need=roomsNeedingArt()[0];
   if(need&&!SAMPLE) L.push({pose:"point",text:`I have never seen your ${cl(need.name)}. Show me, and the studio will paint it for its door.`,act:"photoask",rid:need.id,go:"Take a photo"});
@@ -2706,6 +2827,7 @@ document.addEventListener("click",async e=>{
   if(act==="guideclose"){guideOpen=false; if(b.tagName!=="A") {e.preventDefault(); render();} else setTimeout(render,0); return;}
   if(act==="gtourstart"){guideOpen=false; gTour=0; if(route().v!=="foyer"){location.hash="#foyer";} render(); return;}
   if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
+  if(act==="otab"){ const t=b.dataset.t; ls.set("hh-office-tab",t); document.querySelectorAll(".book-toc .ribbon").forEach(x=>{const on=x.dataset.t===t; x.classList.toggle("on",on); x.setAttribute("aria-selected",on);}); document.querySelectorAll(".book-page .chapter").forEach(x=>x.hidden=x.id!=="ch-"+t); const pg=document.querySelector(".book-page"); if(pg&&pg.getBoundingClientRect().top<0) pg.scrollIntoView({behavior:"smooth",block:"start"}); return;}
   if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
   if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; ls.set("hh-gtour-done","1");} render(); return;}
   if(act==="gtourend"){gTour=-1; ls.set("hh-gtour-done","1"); render(); return;}
@@ -2733,7 +2855,7 @@ document.addEventListener("click",async e=>{
     await W(async()=>{await db.doc("plants/"+p._id).update({care_log:(p.care_log||[]).concat([{at:new Date().toISOString(),kind:"watered"}]),next_due:localISO(nd)});await log("plant",`Watered ${cl(p.name)}`);},"Watered.");return;}
   if(act==="exporthouse"){exportHouse(); return;}
   if(act==="pushon"){ pushOn().catch(x=>flash("Could not turn notifications on: "+(x&&x.message||x))); return;}
-  if(act==="gohouses"){ e.preventDefault(); location.hash="#office"; setTimeout(()=>document.getElementById("houses")?.scrollIntoView({behavior:"smooth"}),300); return;}
+  if(act==="gohouses"){ e.preventDefault(); location.hash="#office-house"; return;}
   if(act==="pkon"){ try{ await window.HomeHubSignIn.addPasskey(window.HOMEHUB_SB); const {data}=await window.HOMEHUB_SB.auth.getUser(); if(data&&data.user) window.HOMEHUB_USER=data.user; flash(cap(faceWord())+" is on."); render(); }catch(x){ flash(/cancel|abort|not allowed/i.test(String(x&&x.message))?"Not turned on.":"Could not turn it on: "+cl(String(x&&x.message||x))); } return; }
   if(act==="signout"){ if(!confirm("Sign out of HomeHub on this device?")) return; await window.HOMEHUB_SB.auth.signOut(); try{localStorage.removeItem("hh-house");}catch(x){} location.hash="#foyer"; location.reload(); return; }
   if(act==="agentdone"){ newAgentKey=null; render(); return; }

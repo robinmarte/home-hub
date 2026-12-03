@@ -8,6 +8,20 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.13.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **The Office is an archaeologist's study.** A drawn scene with bookshelves, an old map, a leather chair, a banker's lamp, a
+  brass globe and a desk; on the desk, the master book. Its chapters hold every master setting: Waiting for you, Houses and
+  people, Agents, Bells and keys, The vault, The guide, and The workshop. Ribbons are the tabs (a scrolling row on phones),
+  the pages are parchment, and links can open a chapter directly (for example `#office-vault`).
+- **Tomo's weekly letter.** Every week Tomo writes the household a short letter from the house's own records: kept days and
+  the streak, what got done, plants watered, new finds, what came home, and the week ahead. It waits in the Office, Tomo
+  mentions it on Sundays and Mondays, and phones with notifications on get a ring on Sunday at 6 PM.
+- **The vault, plainly.** A chapter that says where the house lives today, and the direction: a household vault on your own
+  devices with a key only your household holds. The plan is in `docs/local-vault-plan.md`.
+- **Store assets** for the Amazon Appstore, made from the sample house: six 1080 by 1920 screenshots, 512 and 114 icons, a
+  1024 by 500 promotional image, and a draft listing (`builds/store/`, `tools/store_assets.py`).
+
 ## v0.12.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **Privacy policy and terms of use** at `/privacy.html` and `/terms.html`, written for what HomeHub really does: what it
