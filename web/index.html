@@ -1,4 +1,6 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>window.HOMEHUB_ART={foyer:"art/foyer-painting.jpg"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -606,6 +608,8 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 @media (prefers-reduced-motion: reduce){.guide-img{animation:none!important}.gcard-bubble,.tour-tip,.psheet-in{animation:none}}
 .noren .cloth{height:176px}.noren{width:118px}.guide{bottom:206px}
 @media (max-width:600px){.noren{width:104px}.noren .cloth{height:164px}.guide{bottom:192px}.sc-level{bottom:208px}}
+/* v0.7.2: the painted foyer comes first on phones too; the setup steps follow it */
+@media (max-width:600px){.setup{order:0!important}}
 /* walking between rooms: a slow fade, like a door sliding */
 #view.walk{animation:walkin .6s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion: reduce){.scene-art img,.scene-light::after,.motes i,.scpet img.pet,.noren .cloth,img.pet.working{animation:none!important}.motes{display:none}}
@@ -638,7 +642,7 @@ const seen={}; let db=null, assets=null, canWrite=null, dbState="connecting", fl
 /* the space's own surface art, keyed by builtin image keys and by room or zone */
 /* Sample household mode, off in the live app; see sampleHousehold() below (t009). */
 const SAMPLE = window.HOMEHUB_SAMPLE === true || window.HOMEHUB_SAMPLE === "empty";
-const EMPTY_HOUSE = window.HOMEHUB_SAMPLE === "empty";
+let EMPTY_HOUSE = window.HOMEHUB_SAMPLE === "empty"; let hostedSeeded=false;
 const IMG={"lamps":"art/scene13.svg","switch2-zelda":"art/scene22.svg","living-cosmo-1":"art/scene14.svg","living-cosmo-2":"art/scene15.svg","living-cosmo-4":"art/scene16.svg","living-room":"art/scene16.svg"};
 const GALLERY={"switch2-zelda":["art/scene22.svg","art/scene21.svg","art/scene23.svg","art/scene24.svg"]};
 const SURFACE={room:{1:"art/scene8.svg"},zone:{1:"art/scene11.svg",2:"art/scene10.svg"},
@@ -2298,8 +2302,8 @@ function setupFlow(){
    [4,"Choose your agents","Pick who does each job. One agent can do it all, or you can mix agents from different companies, or do it by hand.",jobsForm()],
    [5,"Add a first find, or look around","Drop a receipt or screenshot in the box on the foyer, or add something on the Add page.",`<div class="btns"><a class="btn red" href="#add">Go to Add</a></div>`]];
   const cur=(steps.find(x=>!done[x[0]]&&!setupSkip[x[0]])||[0])[0];
-  return `<section class="setup" aria-label="Set up your house"><div class="sec-head"><h2>Set up your house</h2><span class="micro">Five steps, in order. Everything stays in this tab for now.</span></div>
-   ${steps.map(([n,title,sub,body])=>{const st=done[n]?"Done in this tab":setupSkip[n]?"Skipped":"Not yet";
+  return `<section class="setup" aria-label="Set up your house"><div class="sec-head"><h2>Set up your house</h2><span class="micro">Five steps, in order. ${SAMPLE?"Everything stays in this tab for now.":"Saved to your house as you go."}</span></div>
+   ${steps.map(([n,title,sub,body])=>{const st=done[n]?(SAMPLE?"Done in this tab":"Done"):setupSkip[n]?"Skipped":"Not yet";
     return `<details class="step" ${n===cur?"open":""}><summary><span class="num">${n}</span> <b>${esc(title)}</b> <span class="stamp flat ${done[n]?"green":""}">${st}</span></summary><p class="micro">${esc(sub)}</p>${body}${done[n]||setupSkip[n]?"":`<div class="btns"><button class="btn ghost" data-act="setupskip" data-step="${n}">Skip this step</button></div>`}</details>`}).join("")}</section>`;
 }
 /* household setup (t022): the new household empty house only. Nothing is filled in for them; changes stay in this tab. */
@@ -2307,7 +2311,7 @@ function setupForms(){ const hn=hub("household")?.name||"", me=S.members.find(m=
   return `<form class="panel" data-form="hname"><h3>Name your household</h3><div class="form">
    <div class="field"><label for="hhn">Household name${hn?"":" (optional)"}</label><input type="text" id="hhn" maxlength="60" value="${esc(hn)}" placeholder="Leave blank to keep it unnamed"></div>
    <div class="field"><label for="myn">Your name</label><input type="text" id="myn" maxlength="40" value="${me&&me.name!=="You"?esc(me.name):""}" placeholder="You"></div></div>
-   <div class="btns"><button class="btn red" type="submit">Save in this tab</button></div></form>
+   <div class="btns"><button class="btn red" type="submit">${SAMPLE?"Save in this tab":"Save"}</button></div></form>
   <form class="panel" data-form="person"><h3>Add a person</h3><div class="form">
    <div class="field"><label for="pn">Name</label><input type="text" id="pn" maxlength="40" required></div>
    <div class="field"><label for="pr">Who they are to you (optional)</label><input type="text" id="pr" maxlength="40" placeholder="Partner, roommate, child"></div></div>
@@ -2458,11 +2462,15 @@ function render(){
       :`<div class="loading">Opening the house</div>`;
     return;
   }
-  if(!SAMPLE&&seen.items&&S.items.length===0&&S.rooms.length===0){view.innerHTML=`<div class="empty"><b>The house is empty.</b><span>Atlas or Claude seeds it from the live HomeHub export. Rooms, items, verdicts, and mockups appear here once filed.</span></div>`;return;}
+  /* hosted first run (v0.7.2): a brand new household gets the same welcome and setup as the demo's new house, written to
+     its own database, instead of an empty message */
+  if(HOSTED&&!SAMPLE&&seen.items&&seen.rooms&&seen.members&&S.items.length===0&&S.rooms.length===0){ EMPTY_HOUSE=true;
+    if(!hostedSeeded&&!S.members.length&&db&&canWrite!==false){ hostedSeeded=true; db.doc("members/1").set({id:1,name:"You",relation:"You",sort_order:1,notes:"The first person in this household."}).catch(()=>{}); } }
+  if(!SAMPLE&&!HOSTED&&seen.items&&S.items.length===0&&S.rooms.length===0){view.innerHTML=`<div class="empty"><b>The house is empty.</b><span>Atlas or Claude seeds it from the live HomeHub export. Rooms, items, verdicts, and mockups appear here once filed.</span></div>`;return;}
   const keep={}; view.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{if(el.type==="file")return; keep[el.id]=el.type==="checkbox"?{c:el.checked}:{v:el.value}});
   const fn=V[r.v]||V.foyer; let html;
   try{html=fn(r.a);}catch(e){console.error(e);html=`<div class="empty"><b>This view hit a snag.</b><span>${esc(e.message)}</span></div>`;}
-  if(EMPTY_HOUSE){const fl=document.getElementById("floor"),hn=hub("household")?.name; if(fl) fl.textContent=hn?"HomeHub · "+cl(hn):"HomeHub";}
+  if(EMPTY_HOUSE||HOSTED){const fl=document.getElementById("floor"),hn=hub("household")?.name; if(fl) fl.textContent=hn?"HomeHub · "+cl(hn):"HomeHub";}
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
   if(r.v!=="foyer") html=`<a class="homecrumb" href="#foyer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8 L8 2 L14 8 M4 7 V14 H12 V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back to the foyer</a>`+html;
   if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+tourCard(r)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
@@ -2604,7 +2612,7 @@ document.addEventListener("submit",async e=>{
   if(kind==="jobs"){const jobs={}; JOBS.forEach(([k])=>{jobs[k]=val("job_"+k);});
     const ok=await W(async()=>{await db.doc("hub/agent_setup").set({jobs,updated_at:new Date().toISOString()});await log("agent","Who does what was updated");},"Saved who does what."); if(ok) render(); return;}
   if(kind==="hname"&&EMPTY_HOUSE){const hn=val("hhn"), mn=val("myn"); const me=S.members.find(m=>String(m.id)==="1");
-    const ok=await W(async()=>{await db.doc("hub/household").set({name:hn});if(me) await db.doc("members/"+me._id).update({name:mn||"You"});},"Saved in this tab only.");
+    const ok=await W(async()=>{await db.doc("hub/household").set({name:hn});if(me) await db.doc("members/"+me._id).update({name:mn||"You"});},SAMPLE?"Saved in this tab only.":"Saved.");
     if(ok) render(); return;}
   if(kind==="person"&&EMPTY_HOUSE){const name=val("pn"); if(!name){flash("Give the person a name.");return;} const nid=nextId("members");
     const ok=await W(async()=>{await db.doc("members/"+nid).set({id:nid,name,relation:val("pr")||"Household member",sort_order:nid,notes:""});await log("member",`New person: ${cl(name)}`);},"Person added.");
