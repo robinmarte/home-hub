@@ -8,6 +8,17 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.10.2, Dec 3, 2026 (hosted, and live artifact)
+
+- **One version everywhere.** The Office has a Which version is this? card showing the version and where you are running
+  it: the claude.ai copy, the Android app, the iPhone home screen app, or the web page.
+- **Updates reach the phones by themselves.** The Android app and the iPhone home screen app load the hosted site, so
+  shipping the site updates both. They check when opened, when brought back to the front, and every 10 minutes, and show
+  "A new HomeHub is ready" with one Update button. Nothing reloads on its own, so no edit is lost.
+- **One command ships the site:** `python3 tools/release.py` checks the version, builds, tests and pushes.
+- **Android:** the first APK (0.9.0, signed on the Forge) is built; the site now vouches for it so the app opens without a
+  browser bar.
+
 ## v0.10.1, Dec 3, 2026 (hosted)
 
 - **A guided setup page for a new person** at `/start.html`: five big steps (get the app, join the house, turn on
