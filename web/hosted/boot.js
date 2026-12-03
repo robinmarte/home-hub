@@ -24,8 +24,12 @@
     g.innerHTML = html; return g;
   }
   function ungate() { document.getElementById("hhgate")?.remove(); }
+  let alertLater = null;
   async function household() {
-    const { data, error } = await sb.from("members").select("household_id,role").limit(1);
+    const join = new URLSearchParams(location.search).get("join") || localStorage.getItem("hh-join");
+    if (join) { const { error: je } = await sb.rpc("join_household", { invite_code: join }); localStorage.removeItem("hh-join");
+      history.replaceState(null, "", location.pathname + location.hash); if (je) alertLater = je.message; }
+    const { data, error } = await sb.from("members").select("household_id,role,joined_at").order("joined_at", { ascending: false }).limit(1);
     if (error) throw error;
     if (data && data.length) return data[0];
     const name = "Our home"; // renamed in the app's own setup; no browser dialog on first sign in
@@ -36,7 +40,8 @@
   async function start(session) {
     await bodyReady();
     if (!session) {
-      const g = gate(`<form id="hhsign"><img src="kit/guide-wave.webp" alt=""><h1>Welcome home</h1><p>Sign in with your email. I will send you a link; open it on this phone and you are in.</p><input type="email" id="hhemail" required placeholder="you@example.com" autocomplete="email"><button>Send my link</button><p id="hhmsg"></p></form>`);
+      const g = gate(`<form id="hhsign"><img src="kit/guide-wave.webp" alt=""><h1>Welcome home</h1><p>${new URLSearchParams(location.search).get("join")?"You have been invited into a house. ":""}Sign in with your email. I will send you a link; open it on this phone and you are in.</p><input type="email" id="hhemail" required placeholder="you@example.com" autocomplete="email"><button>Send my link</button><p id="hhmsg"></p></form>`);
+      const jc = new URLSearchParams(location.search).get("join"); if (jc) { try { localStorage.setItem("hh-join", jc); } catch (x) {} }
       g.querySelector("form").onsubmit = async (e) => { e.preventDefault(); const email = g.querySelector("#hhemail").value.trim();
         const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
         g.querySelector("#hhmsg").textContent = error ? "That did not send: " + error.message : "Check your email for the link."; };
@@ -44,7 +49,8 @@
     }
     try {
       const m = await household(); ungate();
-      release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role }));
+      window.HOMEHUB_HOUSEHOLD = m; release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role }));
+      if (alertLater) setTimeout(() => alert("The invite did not work: " + alertLater), 600);
     } catch (e) { gate(`<form><img src="kit/guide-sleep.webp" alt=""><h1>The house is not answering</h1><p>${String(e.message || e).replace(/</g, "&lt;")}</p></form>`); }
   }
   let started = false;
