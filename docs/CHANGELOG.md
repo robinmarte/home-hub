@@ -8,6 +8,14 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.5.1, Dec 3, 2026 (published)
+
+- **A first visit starts at zero:** the demo opens as a new household, empty and 0 percent lived in, with a button
+  to see the example house and one to come back. "People in the house" now counts only once someone is named.
+- **Growth lines:** each imported CFO snapshot leaves a dated copy of its balances, and every account with two or
+  more draws a small line. Nothing is filled in between snapshots.
+- **Demo art:** the demo's foyer is an invented home painted by Gemini from text alone.
+
 ## v0.5.0, Dec 3, 2026 (published)
 
 - **Piggy Bank as the house ledger:** spending over the last 30 days from receipts and drop ins, split

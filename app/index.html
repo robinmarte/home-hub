@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.HOMEHUB_SAMPLE=window.HOMEHUB_SAMPLE??true;</script>
+<script>window.HOMEHUB_DEMO=true;try{window.HOMEHUB_SAMPLE=window.HOMEHUB_SAMPLE??(sessionStorage.getItem("hh-demo")==="example"?true:"empty");}catch(e){window.HOMEHUB_SAMPLE="empty";}</script>
 <title>HomeHub</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -271,6 +271,7 @@ p{margin:0;max-width:68ch}
 .sbars{display:flex;flex-direction:column;gap:6px}.sbar{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center}.sbar .track{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden}.sbar .track i{display:block;height:100%;background:linear-gradient(90deg,var(--wood),var(--lamp));border-radius:999px}
 .accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.acc{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--rule);color:inherit;text-decoration:none;transition:transform .2s}
 a.acc:hover,a.acc:focus-visible{transform:translateY(-2px);border-color:var(--lamp)}.acc-k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.acc-v{font-family:var(--f-display);font-size:22px}
+.spark{display:block;margin-top:4px}
 .bankmore{margin-top:10px}.bankmore>summary{cursor:pointer;padding:8px 0}
 @media (max-width:600px){.sbar{grid-template-columns:90px 1fr auto}.lbig{font-size:32px}}
 .petrow{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 6px;align-items:flex-start}.petcard{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:inherit;text-decoration:none;padding:10px;border:1.5px solid var(--rule);border-radius:14px;background:var(--panel)}
@@ -461,7 +462,7 @@ const GALLERY={"switch2-zelda":["art/scene22.svg","art/scene21.svg","art/scene23
 const SURFACE={room:{1:"art/scene8.svg"},zone:{1:"art/scene11.svg",2:"art/scene10.svg"},
   roomPhotos:{1:[["art/scene8.svg","From the door"],["art/scene7.svg","From the desk"],["art/scene10.svg","Overhead"],["art/scene6.svg","Desk closeup"],["art/scene11.svg","The station"],["art/scene9.svg","At night"]],2:[["art/scene17.svg","The living room, base photo"]]},
   zoneInspo:{1:["art/scene12.svg","Station inspiration shot"]},
-  foyer:"art/scene5.svg",garden:"art/scene2.svg",pets:"art/scene3.svg",bank:"art/scene1.svg",spark:"art/scene4.svg"};
+  foyer:"art/foyer-painting.jpg",garden:"art/scene2.svg",pets:"art/scene3.svg",bank:"art/scene1.svg",spark:"art/scene4.svg"};
 const STAGES=[["considering","Thinking about it"],["keep","Serious"],["ready","Ready"],["bought","Bought"],["cut","Cut"]];
 const STAGE_NAME=Object.fromEntries(STAGES);
 const TO_BUY=new Set(["considering","keep","ready"]);
@@ -595,7 +596,8 @@ function sampleHousehold(){
       tasks:[{id:1,title:"Take out the recycling",assignee_member_id:2,status:"open",due:off(0),created_at:at,example:true},
              {id:2,title:"Book the yearly furnace check",assignee_member_id:null,status:"open",due:off(5),created_at:at,example:true},
              {id:3,title:"Replace the hallway bulb",assignee_member_id:1,status:"done",due:null,created_at:at,done_at:at,example:true}],
-      cfo:[{_id:"snapshot",status:"ok",sample:true,imported_at:at,commit:null,snapshot:{schema:1,written_at:at,
+      cfo:[{_id:"hist-"+off(-60),sample:true,date:off(-60),points:[{label:"Example brokerage",cents:352000},{label:"Example savings",cents:98000}]},{_id:"hist-"+off(-30),sample:true,date:off(-30),points:[{label:"Example brokerage",cents:381000},{label:"Example savings",cents:111000}]},{_id:"hist-"+off(0),sample:true,date:off(0),points:[{label:"Example brokerage",cents:410000},{label:"Example savings",cents:125000}]},
+           {_id:"snapshot",status:"ok",sample:true,imported_at:at,commit:null,snapshot:{schema:1,written_at:at,
         vault:{label:"Example savings",balance_cents:125000,as_of:off(0),source:"Example data"},
         accounts:[{label:"Example checking",institution:"Example Bank",kind:"checking",balance_cents:240000,as_of:off(0),source:"Example data"},{label:"Example savings",institution:"Example Bank",kind:"savings",balance_cents:125000,as_of:off(0),source:"Example data"},{label:"Example card",institution:"Example Card Co",kind:"card",balance_cents:32000,as_of:off(0),source:"Example data"},{label:"Example brokerage",institution:"Example Broker",kind:"investment",balance_cents:410000,as_of:off(0),source:"Example data"}],
         budgets:[{month:mk,category_key:"total",category:"Whole monthly budget",amount_cents:300000,spent_cents:82000,as_of:off(0),source:"Example data"},
@@ -1389,12 +1391,18 @@ function spendWindow(days){const end=d(today()), start=new Date(end.getTime()-da
   S.reviews.filter(x=>inW(x.date||x.day)&&Number.isInteger(x.price_cents)).forEach(x=>{const k=x.place?.kind==="cabinet"?"Care and body":x.place?.kind==="owned"?"Home":null; if(k){cat[k]+=x.price_cents;src[k]++;lines.push({name:cl(x.name),c:x.price_cents,date:x.date||x.day,store:cl(x.store||"")});}});
   S.items.filter(i=>i.status==="bought"&&Number.isInteger(i.price_paid_cents)&&inW(i.bought_at)).forEach(i=>{cat["Finds bought"]+=i.price_paid_cents;src["Finds bought"]++;lines.push({name:cl(i.name),c:i.price_paid_cents,date:i.bought_at,store:""});});
   const total=Object.values(cat).reduce((a,b)=>a+b,0); return {cat,src,total,lines:lines.sort((a,b)=>b.c-a.c),start,end};}
+/* growth lines: each imported CFO snapshot leaves a dated copy of its balances in cfo/hist-<date>; nothing is filled in between */
+function growth(){ const H=S.cfo.filter(x=>/^hist-\d{4}-\d{2}-\d{2}$/.test(x._id)&&!!x.sample===SAMPLE).sort((a,b)=>a._id.localeCompare(b._id)); const by={};
+  H.forEach(h=>(h.points||[]).forEach(p=>{ if(Number.isInteger(p.cents)) (by[cl(p.label)]=by[cl(p.label)]||[]).push({date:h.date,c:p.cents}); })); return by; }
+function sparkline(pts){ if(pts.length<2) return ""; const w=160,h=38, lo=Math.min(...pts.map(p=>p.c)), hi=Math.max(...pts.map(p=>p.c)), span=Math.max(1,hi-lo);
+  const xy=pts.map((p,i)=>`${Math.round(i/(pts.length-1)*w)},${Math.round(h-4-(p.c-lo)/span*(h-8))}`).join(" "); const up=pts[pts.length-1].c>=pts[0].c;
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="From ${esc(money(pts[0].c))} on ${esc(fd(pts[0].date))} to ${esc(money(pts[pts.length-1].c))} on ${esc(fd(pts[pts.length-1].date))}"><polyline points="${xy}" fill="none" stroke="${up?"var(--sage)":"var(--red)"}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>`; }
 function moneyTop(){
   const st=CFO.status(), mk=monthKey(), tb=st.ok?CFO.budget("total",mk):null, W=spendWindow(30), A=st.ok?CFO.accounts():null, v=CFO.vault(), bills=st.ok?CFO.bills():[];
   const acct=[]; if(A&&A.length) A.forEach(a=>acct.push(a)); else { if(v) acct.push({label:v.label,institution:"",kind:"savings",cents:v.cents,as_of:v.as_of,source:v.source}); bills.forEach(b=>acct.push({label:b.bill.replace(/,\s*(statement|current) balance$/i,""),institution:"",kind:/autopay|internet|insurance/i.test(b.bill)?"bill":"card",cents:null,as_of:b.as_of,source:"From the CFO bill list"})); }
   const seen=new Set(), uniq=acct.filter(a=>{const k=a.label.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true;});
   const KIND={checking:"Checking",savings:"Savings",card:"Card",investment:"Investing",loan:"Loan",bill:"Bill",other:"Account"};
-  const accCard=a=>{const site=siteFor(a.institution+" "+a.label); const inner=`<span class="acc-k">${esc(KIND[a.kind]||"Account")}</span><b class="small">${esc(a.label||"An account")}</b><span class="acc-v num">${a.cents!=null?esc(money(a.cents)):'<span class="unk">Balance not in the feed</span>'}</span><span class="micro">${a.as_of?"As of "+esc(fd(a.as_of)):""}${site?" · open "+esc(site.name):""}</span>`;
+  const GR=growth(); const accCard=a=>{const site=siteFor(a.institution+" "+a.label); const pts=GR[a.label]||[]; const inner=`<span class="acc-k">${esc(KIND[a.kind]||"Account")}</span><b class="small">${esc(a.label||"An account")}</b><span class="acc-v num">${a.cents!=null?esc(money(a.cents)):'<span class="unk">Balance not in the feed</span>'}</span>${pts.length>1?sparkline(pts)+`<span class="micro">${pts.length} snapshots since ${esc(fd(pts[0].date))}</span>`:a.cents!=null?`<span class="micro">The growth line starts after the next snapshot</span>`:""}<span class="micro">${a.as_of?"As of "+esc(fd(a.as_of)):""}${site?" · open "+esc(site.name):""}</span>`;
     return site?`<a class="acc" href="${site.url}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div class="acc">${inner}</div>`;};
   const max=Math.max(1,...Object.values(W.cat));
   const bars=Object.entries(W.cat).map(([k,c])=>`<div class="sbar"><span class="small">${esc(k)}</span><span class="track"><i style="width:${c?Math.max(3,Math.round(c/max*100)):0}%"></i></span><b class="num small">${c?esc(money(c)):"none"}</b></div>`).join("");
@@ -1407,7 +1415,7 @@ function moneyTop(){
    </div>
    <div class="sec-head"><h2>Accounts</h2><span class="micro">Tap one to open its own site</span></div>
    ${uniq.length?`<div class="accs">${uniq.map(accCard).join("")}</div>`:`<div class="empty"><b>No accounts in the CFO feed yet.</b><span>When your CFO sends accounts, each shows here with its balance and date.</span></div>`}
-   ${invest.length?"":`<p class="micro">Investments: not in the CFO feed yet. <a href="https://robinhood.com" target="_blank" rel="noopener noreferrer">Open Robinhood</a></p>`}
+   ${invest.length?"":`<p class="micro">Investments: not in the CFO feed yet.${SAMPLE?"":` <a href="https://robinhood.com" target="_blank" rel="noopener noreferrer">Open Robinhood</a>`}</p>`}
    ${W.lines.length?`<div class="sec-head"><h2>Biggest lines, last 30 days</h2></div><div class="rows">${W.lines.slice(0,5).map(l=>`<div class="row"><span class="r-main"><span class="small">${esc(l.name)}</span><span class="micro">${esc(fd(l.date))}${l.store?" · "+esc(l.store):""}</span></span><b class="num small">${esc(money(l.c))}</b></div>`).join("")}</div>`:""}
   </section>`;}
 const bankDetail=()=>{
@@ -1625,7 +1633,7 @@ function dropDefault(l){ const lr=learned()[learnKey(l.name)]; if(lr&&(lr.kind!=
    fills the house; small notes get no show). Every step is visible in a full screen card; nothing fails silently; the last
    attempt is kept in hub/last_drop (counts, step and error only, never the pictures) so a failure can be traced. */
 const HOUSE_GOALS=()=>{const R=S.rooms, kit=R.filter(r=>roomIcon(r)==="kitchen"), bath=R.filter(isBath), t=today();
-  const G=[["People in the house",S.members.length>0],["Agents chosen",!!hub("agent_setup")],["A chore or reminder on file",S.tasks.length+S.maintenance.length>0],["A receipt in the last 30 days",S.receipts.some(x=>x.date&&d(x.date)>=new Date(d(t).getTime()-30*864e5))]];
+  const G=[["People in the house",S.members.some(m=>m.name&&m.name!=="You")],["Agents chosen",!!hub("agent_setup")],["A chore or reminder on file",S.tasks.length+S.maintenance.length>0],["A receipt in the last 30 days",S.receipts.some(x=>x.date&&d(x.date)>=new Date(d(t).getTime()-30*864e5))]];
   kit.forEach(r=>G.push([`${cl(r.name)}: food on the shelves`,fridgeLines().some(l=>!l.used)]));
   bath.forEach(r=>G.push([`${cl(r.name)}: cabinet filled`,S.medicines.some(m=>String(m.room_id)===String(r.id))]));
   R.forEach(r=>G.push([`${cl(r.name)}: a picture`,!!cover(r.id)]));
@@ -2170,7 +2178,7 @@ function render(){
   if(EMPTY_HOUSE){const fl=document.getElementById("floor"),hn=hub("household")?.name; if(fl) fl.textContent=hn?"HomeHub · "+cl(hn):"HomeHub";}
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
   if(r.v!=="foyer") html=`<a class="homecrumb" href="#foyer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8 L8 2 L14 8 M4 7 V14 H12 V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back to the foyer</a>`+html;
-  if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.</div>`)+tourCard(r)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
+  if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+tourCard(r)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
   view.innerHTML=html;
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); }
@@ -2239,6 +2247,7 @@ document.addEventListener("click",async e=>{
   if(act==="revmove"){const x=S.reviews.find(z=>z._id===b.dataset.tid); if(x) await revMove(x); return;}
   if(act==="dropx"){dropState=null; render(); return;}
   if(act==="dropgo"){await dropApply(); return;}
+  if(act==="demoex"||act==="demoempty"){try{sessionStorage.setItem("hh-demo",act==="demoex"?"example":"empty");}catch(x){} location.hash="#foyer"; location.reload(); return;}
   if(act==="fillclose"){fill=null; fillShow(); render(); return;}
   if(act==="fillretry"){fill=null; fillShow(); if(lastDropFiles) dropPhotos(lastDropFiles); return;}
   if(act==="fillreview"){fill=null; fillShow(); location.hash="#foyer"; setTimeout(()=>document.querySelector(".review")?.scrollIntoView({behavior:"smooth"}),300); return;}
