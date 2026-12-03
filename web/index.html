@@ -11,7 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="hosted/claude-shim.js"></script>
 <script src="hosted/signin.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.10.2",built:"2026-12-03T21:41:36Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.11.0",built:"2026-12-03T21:54:44Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -387,6 +387,14 @@ a.row:hover{background:var(--panel2)}
 .unk{color:var(--muted);font-style:italic}
 .todaylink{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:14px 0 0;padding:12px 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--panel);color:inherit;text-decoration:none}
 .todaylink b{font-size:18px}.todaylink:hover,.todaylink:focus-visible{border-color:var(--burgundy)}
+.wins{display:flex;flex-direction:column;gap:12px;margin:0 0 18px;padding:16px 18px;border:2px solid var(--ink);border-radius:14px;background:var(--panel);box-shadow:0 4px 0 var(--rule)}
+.wins h2{margin:0}.wins-head{display:flex;gap:12px;align-items:center}.wins-head p{margin:2px 0 0}
+.wins-bar{height:8px;border-radius:99px;background:rgba(127,110,80,.2);overflow:hidden}.wins-bar i{display:block;height:100%;background:linear-gradient(90deg,#b0813a,#e0b878);transition:width .4s}
+.win{display:flex;gap:12px;align-items:center}.win>div{flex:1;display:flex;flex-direction:column;gap:2px}.win .btn{flex:none;white-space:nowrap}
+.win .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--ink)}.win.ok .num{background:#7ea16a;color:#10150c;border-color:#7ea16a}.win.ok b{text-decoration:line-through;opacity:.6}
+.wins.done{flex-direction:row;align-items:center;gap:14px;animation:pop .4s}.wins.done div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+@media (max-width:600px){.win{flex-wrap:wrap}.win .btn{width:100%;text-align:center}}
+@media (prefers-reduced-motion: reduce){.wins.done{animation:none}.wins-bar i{transition:none}}
 .tour h2{margin:0}
 .samplebar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 18px;padding:10px 14px;border:1.5px dashed var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass) 14%,transparent);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -994,7 +1002,7 @@ V.foyer=()=>{
   const month=new Date().toLocaleDateString("en-US",{month:"long",timeZone:TZ});
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
-  let html=sceneHTML(fc,names)+`${EMPTY_HOUSE?setupFlow():""}<div id="drop">${quickNote()}</div>`;
+  let html=sceneHTML(fc,names)+`${EMPTY_HOUSE?setupFlow():""}${firstWins()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
@@ -1051,13 +1059,19 @@ V.rooms=()=>`<section class="sec"><span class="eyebrow">Every door in the house<
    out these alerts from the house's own records and hands them to the site's sender; nothing is invented. */
 async function pushReg(){ if(!("serviceWorker" in navigator)||!("PushManager" in window)) return null; return navigator.serviceWorker.ready; }
 function at9(day){ const d0=d(day); if(!d0) return null; const x=new Date(d0); x.setHours(9,0,0,0); return x; }
-function pushAlerts(){ const L=[], now=Date.now(), add=(id,when,title,body,url)=>{ if(when&&when.getTime()>now-36e5&&when.getTime()<now+30*864e5) L.push({id,at:when.toISOString(),title,body,url}); };
-  const g=guideName();
-  openTasks().forEach(x=>x.due&&add("task-"+x._id+"-"+x.due,at9(x.due),g+" from HomeHub",`Due today: ${cl(x.title||x.name||"a chore")}`,"./#today"));
-  openMaint().forEach(x=>x.due&&add("maint-"+x._id+"-"+x.due,at9(x.due),g+" from HomeHub",`Due today: ${cl(x.title||x.name||"house care")}`,"./#today"));
-  S.plants.forEach(p=>p.next_due&&add("plant-"+p._id+"-"+p.next_due,at9(p.next_due),g+" from HomeHub",`${cl(p.name)} wants water today`,"./#garden"));
-  if(CFO.status().ok) CFO.bills().forEach(b=>{ const w=at9(b.date); if(w){ w.setDate(w.getDate()-2); add("bill-"+b.date+"-"+learnKey(b.bill),w,g+" from HomeHub",`Bill in two days: ${cl(b.bill)}${b.amount_cents!=null?", "+money(b.amount_cents):""} (CFO, as of ${fd(b.as_of)})`,"./#bank"); } });
-  return L.slice(0,60); }
+/* one morning ring per day, not one per chore (v0.11.0, Robin, Dec 3, 2026): at 9 AM the phone gets a single line that
+   says what the day holds, built only from due dates already in the house. It is refreshed each time the app opens. */
+function pushAlerts(){ const L=[], now=Date.now(), g=guideName(), days={};
+  const put=(iso,line)=>{ if(!iso) return; (days[iso]=days[iso]||[]).push(line); };
+  openTasks().forEach(x=>put(x.due,cl(x.title||x.name||"a chore")));
+  openMaint().forEach(x=>put(x.due,cl(x.title||x.name||"house care")));
+  S.plants.forEach(p=>put(p.next_due,"water "+cl(p.name)));
+  if(CFO.status().ok) CFO.bills().forEach(b=>{ const w=d(b.date); if(w){ w.setDate(w.getDate()-2); put(localISO(w),`bill in two days: ${cl(b.bill)}${b.amount_cents!=null?", "+money(b.amount_cents):""} (CFO, as of ${fd(b.as_of)})`); } });
+  Object.keys(days).sort().forEach(iso=>{ const when=at9(iso), t=when&&when.getTime(); if(!t||t<=now-36e5||t>=now+30*864e5) return;
+    const l=days[iso], n=l.length, cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+    const body=n===1?"Today: "+l[0]:cap(l.slice(0,3).join(", "))+(n>3?`, and ${n-3} more`:"");
+    L.push({id:"day-"+iso,at:when.toISOString(),title:n===1?g+" from HomeHub":g+": "+n+" things today",body,url:"./#today"}); });
+  return L.slice(0,40); }
 async function pushToken(){ const {data}=await window.HOMEHUB_SB.auth.getSession(); return data&&data.session&&data.session.access_token; }
 async function pushPost(route,body){ return fetch("api/push/"+route,{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+(await pushToken())},body:JSON.stringify(body)}).then(r=>r.json().catch(()=>({}))); }
 async function pushOn(){ const reg=await pushReg(); if(!reg){ flash("This phone needs HomeHub on the home screen first: Share, then Add to Home Screen, then open it from there."); return; }
@@ -1068,14 +1082,14 @@ async function pushOn(){ const reg=await pushReg(); if(!reg){ flash("This phone 
 async function pushReplan(){ if(!HOSTED||ls.get("hh-push")!=="1") return; if(Date.now()-Number(ls.get("hh-push-plan")||0)<30*60e3) return; ls.set("hh-push-plan",String(Date.now()));
   try{ const reg=await pushReg(); const sub=reg&&await reg.pushManager.getSubscription(); if(sub) await pushPost("plan",{subscription:sub.toJSON(),alerts:pushAlerts()}); }catch(e){} }
 function pushCard(){ if(!HOSTED) return ""; const on=ls.get("hh-push")==="1", installed=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
-  return `<section class="sec"><div class="sec-head"><h2>Notifications</h2><span class="micro">${on?"On for this phone":"Off"}</span></div><div class="panel"><p class="small">${guideName()} rings this phone at 9 AM when a chore or a plant is due, and two days before a bill the CFO reported. ${installed?"":"On an iPhone, add HomeHub to the home screen first (Share, then Add to Home Screen) and open it from there."}</p><button class="btn red" type="button" data-act="pushon" style="align-self:flex-start">${on?"Send a test and refresh the plan":"Let "+esc(guideName())+" ring my phone"}</button></div></section>`; }
+  return `<section class="sec"><div class="sec-head"><h2>Notifications</h2><span class="micro">${on?"On for this phone":"Off"}</span></div><div class="panel"><p class="small">${guideName()} rings this phone once at 9 AM on a day something is due, with the whole day in one line: chores, plants, and a bill two days before the CFO says it lands. ${installed?"":"On an iPhone, add HomeHub to the home screen first (Share, then Add to Home Screen) and open it from there."}</p><button class="btn red" type="button" data-act="pushon" style="align-self:flex-start">${on?"Send a test and refresh the plan":"Let "+esc(guideName())+" ring my phone"}</button></div></section>`; }
 /* moving a house (v0.7.1, Dec 3, 2026): the claude.ai version saves the whole house, paintings and photos included,
    into one file on the person's own device; the hosted version brings that file in. Nothing passes through anyone else. */
 const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.10.2";
+const APP_VERSION="0.11.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1682,8 +1696,43 @@ const guideName=()=>cl(hub("guide")?.name||"")||"Tomo";
 let guideOpen=false, gTour=-1, photoSheet=null;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 function roomsNeedingArt(){return S.rooms.filter(r=>!photosOf(r.id).length);}
+
+/* the house kept (v0.11.0, Robin, Dec 3, 2026: make HomeHub sticky). A day is "kept" when someone ticked a chore, did a
+   piece of house care or watered a plant. The streak counts kept days in a row, ending today, or yesterday if today is
+   still open. It is worked out from the records themselves, so nothing is invented and it is the same on every device. */
+function keptDays(){ const K=new Set(), add=v=>{ const x=d(v); if(x) K.add(localISO(x)); };
+  S.tasks.forEach(x=>x.status==="done"&&!x.example&&add(x.done_at));
+  S.maintenance.forEach(x=>x.status==="done"&&add(x.done_at));
+  S.plants.forEach(p=>(p.care_log||[]).forEach(c=>add(c.at)));
+  return K; }
+function keptStreak(){ const K=keptDays(), t=today(), step=iso=>{ const x=d(iso); x.setDate(x.getDate()-1); return localISO(x); };
+  let day=K.has(t)?t:step(t), n=0; while(K.has(day)&&n<3650){ n++; day=step(day); }
+  return {n,today:K.has(t),total:K.size}; }
+const keptCount=()=>S.tasks.filter(x=>x.status==="done"&&!x.example).length+S.maintenance.filter(x=>x.status==="done").length+S.plants.reduce((a,p)=>a+(p.care_log||[]).length,0);
+const dueToday=()=>{ const t=today(); return openTasks().filter(x=>x.due&&x.due<=t).length+openMaint().filter(x=>x.due&&x.due<=t).length+S.plants.filter(p=>p.next_due&&p.next_due<=t).length; };
+/* the icon badge on the phone's home screen: how many things are due (where the phone allows it) */
+function appBadge(){ try{ if(!HOSTED||!navigator.setAppBadge) return; const n=dueToday(); if(n>0) navigator.setAppBadge(n); else navigator.clearAppBadge&&navigator.clearAppBadge(); }catch(e){} }
+
+/* first three wins (v0.11.0): the first minutes in a house, on this device. Each win is something this person does, so
+   it works for someone starting a house and for someone joining one. Progress is counted against where this device
+   started, and Tomo celebrates when all three are done. */
+function firstBase(){ let b=null; try{ b=JSON.parse(ls.get("hh-first")||"null"); }catch(e){} if(!b){ b={at:Date.now(),items:S.items.length,kept:keptCount()}; ls.set("hh-first",JSON.stringify(b)); } return b; }
+function firstWins(){ if(SAMPLE||ls.get("hh-first-done")==="1"||ls.get("hh-first-hide")==="1") return "";
+  if(!(S.members.length||S.rooms.length||S.items.length)) return ""; const b=firstBase(); if(Date.now()-b.at>14*864e5) return "";
+  const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  const W3=[
+    {k:"find",done:S.items.length>b.items,title:"Add a find",sub:"Something you want for the house. Drop a screenshot or type it in.",go:`<a class="btn red" href="#add">Add one</a>`},
+    {k:"keep",done:keptCount()>b.kept,title:"Keep the house",sub:dueToday()?"Tick a chore or water a plant that is due.":"Add a chore, then tick it off.",go:`<a class="btn red" href="${dueToday()?"#today":"#tasks"}">${dueToday()?"See what is due":"Add a chore"}</a>`},
+    {k:"reach",done:ls.get("hh-push")==="1",title:"Let "+guideName()+" reach you",sub:HOSTED?(standalone||/Android/i.test(navigator.userAgent)?"One tap, and "+guideName()+" rings when something is due.":"Add HomeHub to your home screen first, then turn this on."):"Notifications come with the installed app.",go:HOSTED?`<button class="btn red" type="button" data-act="pushon">Turn on</button>`:""}];
+  const n=W3.filter(x=>x.done).length;
+  if(n===3){ return `<section class="wins done" aria-label="First three wins"><img src="${kitSrc("guide-hop")}" width="72" height="72" alt=""><div><h2>Your house is warm</h2><p class="small">All three done. ${guideName()} will keep an eye on things and ring when it matters.</p><button class="btn ghost" type="button" data-act="winshide">Thanks</button></div></section>`; }
+  return `<section class="wins" aria-label="First three wins"><div class="wins-head"><img src="${kitSrc("guide-point")}" width="56" height="56" alt=""><div><h2>Your first three wins</h2><p class="micro">${n} of 3. Two minutes, and the house starts working for you.</p></div></div><div class="wins-bar"><i style="width:${Math.round(n/3*100)}%"></i></div>
+    ${W3.map((x,i)=>`<div class="win${x.done?" ok":""}"><span class="num">${x.done?"✓":i+1}</span><div><b>${esc(x.title)}</b><span class="micro">${esc(x.sub)}</span></div>${x.done?"":x.go}</div>`).join("")}<button class="btn ghost" type="button" data-act="winshide">Hide this</button></section>`; }
 function guideNews(){
   const t=today(), seen=ls.get("hh-guide-seen")||"", L=[];
+  { const st=keptStreak(), dn=dueToday();
+    if(st.today&&st.n>=2) L.push({pose:"hop",text:`The house is kept today. ${st.n} days in a row.`,href:"#today",go:"Today"});
+    else if(!st.today&&st.n>=1&&dn) L.push({pose:"bell",text:`Keep your ${st.n} day streak: ${dn} thing${dn===1?"":"s"} due today.`,href:"#today",go:"Keep it"}); }
   const due=openTasks().filter(x=>x.due&&x.due<=t).length+openMaint().filter(x=>x.due&&x.due<=t).length;
   if(due) L.push({pose:"bell",text:`${due} chore${due===1?" is":"s are"} due today or late.`,href:"#today",go:"See them"});
   const R=S.reviews.filter(x=>!x.reviewed).length;
@@ -1706,7 +1755,7 @@ function guideNews(){
 function guidePose(N){ const h=Number(new Date().toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ}))%24;
   if(dropState&&dropState.state==="reading") return "paint"; if(N.some(n=>n.pose==="bell")) return "bell"; if(N.length) return N[0].pose==="paint"?"paint":"letter";
   return h>=23||h<6?"sleep":"idle"; }
-function guideHTML(){ const N=guideNews(), pose=guidePose(N), first=!ls.get("hh-gtour-done");
+function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=!ls.get("hh-gtour-done");
   const card=guideOpen?`<div class="gcard-bubble" role="dialog" aria-label="${guideName()}">
     <b>${N.length?`Here is what is new`:first?`Hi, I am ${guideName()}`:`All calm at home`}</b>
     ${N.length?`<ul class="gnews">${N.slice(0,4).map(n=>`<li><span>${esc(n.text)}${n.src?`<span class="micro"> ${esc(n.src)}</span>`:""}</span>${n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid}">${esc(n.go)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose">${esc(n.go)}</a>`}</li>`).join("")}</ul>`:`<p class="small">${first?"I look after this house with you. I can show you around in a minute.":"Nothing needs you right now. I will ring my bell when something does."}</p>`}
@@ -2641,6 +2690,7 @@ document.addEventListener("click",async e=>{
   if(act==="guide"){guideOpen=!guideOpen; if(guideOpen) ls.set("hh-guide-seen",new Date().toISOString()); render(); return;}
   if(act==="guideclose"){guideOpen=false; if(b.tagName!=="A") {e.preventDefault(); render();} else setTimeout(render,0); return;}
   if(act==="gtourstart"){guideOpen=false; gTour=0; if(route().v!=="foyer"){location.hash="#foyer";} render(); return;}
+  if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
   if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; ls.set("hh-gtour-done","1");} render(); return;}
   if(act==="gtourend"){gTour=-1; ls.set("hh-gtour-done","1"); render(); return;}
   if(act==="photoask"){guideOpen=false; photoSheet={rid:Number(b.dataset.rid),state:"ask"}; render(); return;}

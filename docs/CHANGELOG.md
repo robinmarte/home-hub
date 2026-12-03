@@ -8,6 +8,19 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.11.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **A first run that hooks: your first three wins.** On the foyer, a card with three small things to do in the first two
+  minutes: add a find, keep the house (tick a chore or water a plant), and let Tomo reach you. It works for someone
+  starting a house and for someone joining one, counts progress from where this device started, shows a progress bar,
+  and ends with Tomo celebrating. It hides itself after 14 days or when you tap Hide.
+- **The house kept, and a streak.** A day counts as kept when someone ticks a chore, does house care or waters a plant.
+  Tomo says so on the day ("The house is kept today. 3 days in a row") and nudges before a streak breaks. Worked out from
+  the house's own records, so it matches on every device.
+- **One morning ring, not many.** At 9 AM on a day something is due, the phone gets a single line holding the whole day:
+  chores, plants, and a bill two days before the CFO says it lands. Built only from due dates already in the house.
+- **The home screen icon shows how many things are due**, on phones that allow it.
+
 ## v0.10.2, Dec 3, 2026 (hosted, and live artifact)
 
 - **One version everywhere.** The Office has a Which version is this? card showing the version and where you are running
