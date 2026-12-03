@@ -88,3 +88,23 @@ space can go, before any of it is built natively.
   affordability signals, never money movement. Still open: which budget
   categories beyond groceries earn a room-level counter first.
 - Plant identification/care depth: partner API vs. in-house model.
+
+
+## Toward a phone app (Dec 2026)
+
+1. **Hosted web app first.** The same page served from its own domain, installable to the home screen on
+   iPhone and Android, with a real database and accounts for each household. iPhone first.
+2. **Phone reminders.** Push notifications for the board: what is due today, a bill coming, a delivery
+   arriving. This is what turns HomeHub into something opened every day.
+3. **Direct agent connections.** An MCP server so any agent can file a receipt, add a task or report a
+   balance, with every write landing in To review.
+4. **Share sheet.** Send a receipt or screenshot to HomeHub straight from the camera roll or a store app.
+
+## How it pays for itself
+
+- **The cost that grows is reading:** every receipt read by a model costs money once HomeHub is hosted.
+- **Free:** the house, the board, tasks and a monthly allowance of reads.
+- **HomeHub Plus, a monthly plan:** unlimited reads, the full ledger with growth lines, art for every room,
+  and more than one agent connected.
+- **Bring your own agent:** households that connect their own agent for reading pay nothing for it.
+- **Never:** selling household data, or ads inside the house.

@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<script>window.HOMEHUB_DEMO=true;try{window.HOMEHUB_SAMPLE=window.HOMEHUB_SAMPLE??(sessionStorage.getItem("hh-demo")==="example"?true:"empty");}catch(e){window.HOMEHUB_SAMPLE="empty";}</script>
+<script>window.HOMEHUB_DEMO=true;window.HOMEHUB_ART={foyer:"art/foyer-painting.jpg"};try{window.HOMEHUB_SAMPLE=window.HOMEHUB_SAMPLE??(sessionStorage.getItem("hh-demo")==="example"?true:"empty");}catch(e){window.HOMEHUB_SAMPLE="empty";}</script>
 <title>HomeHub</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -470,7 +470,7 @@ const TO_BUY=new Set(["considering","keep","ready"]);
 if(SAMPLE){ /* t009, t014: no photos of this house in sample mode or a product build */
   Object.keys(IMG).forEach(k=>delete IMG[k]); Object.keys(GALLERY).forEach(k=>delete GALLERY[k]);
   SURFACE.room={}; SURFACE.zone={}; SURFACE.roomPhotos={}; SURFACE.zoneInspo={};
-  ["foyer","garden","pets","bank","spark"].forEach((k,n)=>{SURFACE[k]=neutralArt(n);});
+  ["foyer","garden","pets","bank","spark"].forEach((k,n)=>{SURFACE[k]=(window.HOMEHUB_ART&&window.HOMEHUB_ART[k])||neutralArt(n);});
   Object.keys(SURFACE).forEach((k,n)=>{if(typeof SURFACE[k]==="string"&&/^img\//.test(SURFACE[k])) SURFACE[k]=neutralArt(n);});
 }
 /* ---------- text: Robin's no dash rule, applied at render; stored data stays as filed ---------- */
@@ -793,7 +793,7 @@ V.foyer=()=>{
   const live=S.items.filter(i=>i.status!=="cut");
   const vault=CFO.vault(); const t=total(S.items); const lr=hub("meta")?.last_refresh;
   const unassigned=S.items.filter(i=>i.room_id==null&&i.status!=="cut");
-  const names=mem.map(m=>cl(m.name)).join(" & ");
+  const names=mem.filter(m=>m.name&&m.name!=="You").map(m=>cl(m.name)).join(" & ");
   const month=new Date().toLocaleDateString("en-US",{month:"long",timeZone:TZ});
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
