@@ -11,7 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="hosted/claude-shim.js"></script>
 <script src="hosted/signin.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.14.0",built:"2026-12-03T23:27:59Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.15.0",built:"2026-12-03T23:56:08Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -456,6 +456,8 @@ body[data-view="foyer"] main>.sec,body[data-view="foyer"] main>section.glance .g
  body[data-view="foyer"] .norens{padding:10px max(18px,calc(50% - 570px)) 28px;scroll-padding-inline:max(18px,calc(50% - 570px));-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 48px),transparent)}
  body[data-view="foyer"] .guide{right:max(24px,calc(50% - 600px))}
 }
+.close-wrap{display:flex;flex-direction:column;gap:22px;max-width:760px;margin:0 auto;width:100%}.close-head{display:flex;gap:16px;align-items:center}.close-head h1{margin:2px 0}
+.bigbtn{padding:14px 26px;font-size:17px}
 .tour h2{margin:0}
 .samplebar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:0 0 18px;padding:10px 14px;border:1.5px dashed var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass) 14%,transparent);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -688,6 +690,27 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 /* walking between rooms: a slow fade, like a door sliding */
 #view.walk{animation:walkin .6s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion: reduce){.scene-art img,.scene-light::after,.motes i,.scpet img.pet,.noren .cloth,img.pet.working{animation:none!important}.motes{display:none}}
+
+/* grounded, not floating (v0.15.0, Robin, Dec 3, 2026: "tomo is just flying there and the drop it in is also floating in
+   space"). Tomo stands on the floor with his own shadow and breathes instead of bobbing; the basket sits on the floor beside
+   him with a paper tag; Lived in hangs on the wall from a nail as a small framed plaque; the calendar note was already pinned. */
+.guide-img{animation:stand 5s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 0 14px rgba(255,205,130,.4)) drop-shadow(0 6px 5px rgba(0,0,0,.5))}
+@keyframes stand{50%{transform:scale(1.025,.985)}}
+.guidebtn::after{content:"";position:absolute;left:50%;bottom:-2px;width:74%;height:14px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));z-index:-1;pointer-events:none}
+.guidebtn::before{content:"";position:absolute;left:50%;bottom:8px;width:120%;height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(243,185,96,.22),rgba(243,185,96,0));z-index:-1;pointer-events:none}
+.sc-drop{padding:10px 10px 12px!important;gap:6px;border-radius:50% 50% 14px 14px!important;background:linear-gradient(180deg,#3b2615,#24170d)!important;border:3px solid #8a5a30!important;box-shadow:0 12px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(243,185,96,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible}
+.sc-drop::before{content:"";position:absolute;left:50%;top:-30px;width:56px;height:30px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(40,26,16,.9) 50%,transparent calc(50% + 1px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - 1px),rgba(40,26,16,.9) 50%,transparent calc(50% + 1px)) right/50% 100% no-repeat}
+.sc-drop::after{content:"";position:absolute;left:50%;top:-34px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#b8955a;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.sc-drop b{padding:2px 9px;border-radius:3px;background:#efe4cd;color:#2a1f19;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sc-drop .sb-due{position:absolute;top:-8px;right:-12px}
+.sc-drop:hover,.sc-drop:focus-visible{transform:rotate(-2deg)!important;transform-origin:50% -30px}
+.sc-level{background:linear-gradient(180deg,#3b2615,#24170d)!important;border:3px solid #8a5a30!important;border-radius:6px!important;box-shadow:0 10px 18px rgba(0,0,0,.5),inset 0 0 0 1px rgba(243,185,96,.18)!important;backdrop-filter:none!important}
+.sc-level::before{content:"";position:absolute;left:50%;top:-30px;width:56px;height:30px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(40,26,16,.9) 50%,transparent calc(50% + 1px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - 1px),rgba(40,26,16,.9) 50%,transparent calc(50% + 1px)) right/50% 100% no-repeat}
+.sc-level::after{content:"";position:absolute;left:50%;top:-34px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#b8955a;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+@media (max-width:600px){.sc-drop b{font-size:12px}}
+@media (prefers-reduced-motion: reduce){.guide-img{animation:none!important}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1135,6 +1158,7 @@ function pushAlerts(){ const L=[], now=Date.now(), g=guideName(), days={};
     const l=days[iso], n=l.length, cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
     const body=n===1?"Today: "+l[0]:cap(l.slice(0,3).join(", "))+(n>3?`, and ${n-3} more`:"");
     L.push({id:"day-"+iso,at:when.toISOString(),title:n===1?g+" from HomeHub":g+": "+n+" things today",body,url:"./#today"}); });
+  Object.keys(days).forEach(iso=>{ const eve=d(iso); eve.setDate(eve.getDate()-1); const w=at9(localISO(eve)); if(!w) return; w.setHours(21,0,0,0); if(w.getTime()>now&&w.getTime()<now+14*864e5) L.push({id:"eve-"+iso,at:w.toISOString(),title:"Close the house?",body:`Tomorrow: ${days[iso].length} thing${days[iso].length===1?"":"s"}.`,url:"./#close"}); });
   for(let i=0;i<28;i++){ const x=new Date(); x.setDate(x.getDate()+i); if(x.toLocaleDateString("en-US",{weekday:"short",timeZone:TZ})!=="Sun") continue; const w=at9(localISO(x)); if(!w) continue; w.setHours(18,0,0,0); if(w.getTime()>now) L.push({id:"letter-"+localISO(x),at:w.toISOString(),title:g+" wrote you a letter",body:"Your week at home, and the one ahead.",url:"./#letter"}); }
   return L.slice(0,40); }
 async function pushToken(){ const {data}=await window.HOMEHUB_SB.auth.getSession(); return data&&data.session&&data.session.access_token; }
@@ -1154,7 +1178,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.14.0";
+const APP_VERSION="0.15.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1881,6 +1905,7 @@ V.letter=()=>{ ls.set("hh-letter-read",letterKey()); const L=weekLetter(), g=gui
   const parts=[];
   parts.push(L.kept?`<p>You kept the house on ${L.kept} of the last 7 days${L.streak>=2?`, and right now it is ${L.streak} days in a row`:""}. ${L.kept>=5?"That is a well kept home.":L.kept>=3?"A steady week.":"Every day you tick something counts."}</p>`:`<p>It was a quiet week in the house. Nothing was ticked off, and that is all right. One small thing tomorrow starts a new streak.</p>`);
   if(L.chores.length||L.care.length) parts.push(`<p>Done this week:</p><ul>${li(L.chores.concat(L.care),x=>x.title||x.name||"a chore")}</ul>`);
+  { const by={}; [...L.chores,...L.care].forEach(x=>{const n=doerName(x.done_by_member_id); if(n) by[n]=(by[n]||0)+1;}); const E=Object.entries(by); if(E.length>1) parts.push(`<p>${E.map(([n,c])=>`${esc(n)} did ${c}`).join(", ")}. Thank each other.</p>`); }
   if(L.watered) parts.push(`<p>The plants were watered ${L.watered} time${L.watered===1?"":"s"}.</p>`);
   if(L.finds.length) parts.push(`<p>New finds:</p><ul>${li(L.finds,x=>x.name)}</ul>`);
   if(L.bought.length) parts.push(`<p>Brought home:</p><ul>${li(L.bought,x=>x.name)}</ul>`);
@@ -1890,6 +1915,36 @@ V.letter=()=>{ ls.set("hh-letter-read",letterKey()); const L=weekLetter(), g=gui
   return `<section class="letter-wrap"><article class="letter"><header><img src="${kitSrc("guide-letter")}" width="64" height="64" alt=""><div><span class="eyebrow">A letter from ${esc(g)}</span><p class="micro">The week of ${esc(fd(L.w.from))} to ${esc(fd(L.w.to))}</p></div></header>
    <p class="hello">${esc(hello)}</p>${parts.join("")}<p class="sign">With a warm glow,<br><b>${esc(g)}</b></p></article>
    <div class="btns" style="justify-content:center"><a class="btn red" href="#today">See this week</a><a class="btn ghost" href="#office-waiting">Back to the office</a></div></section>`; };
+
+/* the household together (v0.15.0, Robin, Dec 3, 2026: keep members of a household using the app together). Ticking a chore,
+   doing house care or watering a plant records who did it (the person picked under "Using this tab"). Anyone else can say
+   thanks; the thanks is stored on the chore and Tomo tells the person who did it. */
+const doerName=id=>{const m=S.members.find(x=>String(x.id)===String(id)); return m&&m.name&&m.name!=="You"?cl(m.name):null;};
+function doneOn(iso){ const on=v=>{const x=d(v); return x&&localISO(x)===iso;};
+  const L=[]; S.tasks.filter(x=>x.status==="done"&&!x.example&&on(x.done_at)).forEach(x=>L.push({col:"tasks",x,title:x.title,by:x.done_by_member_id,at:x.done_at}));
+  S.maintenance.filter(x=>x.status==="done"&&on(x.done_at)).forEach(x=>L.push({col:"maintenance",x,title:x.title,by:x.done_by_member_id,at:x.done_at}));
+  S.plants.forEach(p=>(p.care_log||[]).filter(c=>on(c.at)).forEach(c=>L.push({col:"plants",x:p,title:"Watered "+cl(p.name),by:c.by_member_id,at:c.at})));
+  return L.sort((a,b)=>String(b.at).localeCompare(String(a.at))); }
+function doneRow(e){ const who=doerName(e.by), me=meId(), th=(e.x.thanks||[]), mine=me&&String(e.by)===String(me);
+  const thanked=me&&th.some(t=>String(t.from)===String(me));
+  return `<div class="row"><span class="r-main"><b class="small">${esc(cl(e.title||"a chore"))}</b><span class="micro">${who?"by "+esc(who)+" · ":""}${esc(fdt(e.at).replace(/^.*, \d{4}, /,""))}${th.length?` · thanked by ${esc(th.map(t=>doerName(t.from)||"someone").join(" and "))}`:""}</span></span>${e.col!=="plants"&&who&&me&&!mine&&!thanked?`<button class="btn ghost" type="button" data-act="thank" data-col="${e.col}" data-tid="${e.x._id}">Thank ${esc(who)}</button>`:""}</div>`; }
+
+/* closing the house (v0.15.0): at night, one page shows what got done today and by whom, what is still open (tick it or move
+   it to tomorrow in one tap), and what tomorrow holds. "Close the house" puts Tomo to sleep until morning. The record is one
+   document, hub/evening. Phones with the bell on get one ring at 9 PM on nights when something is due the next day. */
+const tomorrowISO=()=>{const x=d(today()); x.setDate(x.getDate()+1); return localISO(x);};
+const hourNow=()=>Number(new Date().toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ}))%24;
+const closedTonight=()=>{const e=hub("evening"); return !!(e&&e.date===today());};
+V.close=()=>{ const t=today(), tm=tomorrowISO(), D=doneOn(t), g=guideName();
+  const open=[...openTasks().filter(x=>x.due&&x.due<=t).map(x=>({col:"tasks",x})),...openMaint().filter(x=>x.due&&x.due<=t).map(x=>({col:"maintenance",x}))];
+  const plants=S.plants.filter(p=>p.next_due&&p.next_due<=t);
+  const next=[...openTasks().filter(x=>x.due===tm),...openMaint().filter(x=>x.due===tm)], nextP=S.plants.filter(p=>p.next_due===tm);
+  const by={}; D.forEach(e=>{const n=doerName(e.by); if(n) by[n]=(by[n]||0)+1;});
+  return `<section class="close-wrap"><header class="close-head"><img src="${kitSrc(closedTonight()?"guide-sleep":"guide-idle")}" width="88" height="88" alt=""><div><span class="eyebrow">${esc(fd(t))}</span><h1>${closedTonight()?"The house is closed":"Closing the house"}</h1><p class="small muted">${closedTonight()?`${esc(g)} is asleep. See you in the morning.`:"A minute to end the day."}</p></div></header>
+   <section class="sec"><div class="sec-head"><h2>Done today</h2><span class="micro">${D.length}${Object.keys(by).length?" · "+Object.entries(by).map(([n,c])=>esc(n)+" "+c).join(", "):""}</span></div>${D.length?`<div class="rows">${D.map(doneRow).join("")}</div>`:`<p class="small muted">Nothing ticked off today. That happens.</p>`}</section>
+   ${open.length||plants.length?`<section class="sec"><div class="sec-head"><h2>Still open</h2><span class="micro">Tick it, or move it to tomorrow</span></div><div class="rows">${open.map(({col,x})=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(x.title))}</b><span class="micro">${x.due<t?"was due "+esc(fd(x.due)):"due today"}</span></span><span class="btns"><button class="btn red" type="button" data-act="${col==="tasks"?"taskdone":"maintdone"}" data-tid="${x._id}">Done</button><button class="btn ghost" type="button" data-act="totomorrow" data-col="${col}" data-tid="${x._id}">Tomorrow</button></span></div>`).join("")}${plants.map(p=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(p.name))}</b><span class="micro">wants water</span></span><button class="btn red" type="button" data-act="water" data-pid="${p._id}">Watered</button></div>`).join("")}</div></section>`:""}
+   <section class="sec"><div class="sec-head"><h2>Tomorrow</h2><span class="micro">${esc(fd(tm))}</span></div>${next.length||nextP.length?`<div class="rows">${next.map(x=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(x.title))}</b>${doerName(x.assignee_member_id)?`<span class="micro">for ${esc(doerName(x.assignee_member_id))}</span>`:""}</span></div>`).join("")}${nextP.map(p=>`<div class="row"><span class="r-main"><b class="small">Water ${esc(cl(p.name))}</b></span></div>`).join("")}</div>`:`<p class="small muted">A clear day so far.</p>`}</section>
+   <div class="btns" style="justify-content:center">${closedTonight()?`<a class="btn ghost" href="#foyer">Back to the foyer</a>`:`<button class="btn red bigbtn" type="button" data-act="closehouse">Close the house</button><a class="btn ghost" href="#foyer">Not yet</a>`}</div></section>`; };
 /* Tomo's notices (v0.14.0, Robin, Dec 3, 2026: "recheck tomo's notification system ... make it not super wordy and clunky
    but frictionless and intuitive"). Each notice is one short line and one action. Doing the action, or tapping the small
    cross, puts it away. A notice about a fact (2 chores due) comes back only when the fact changes; a gentle suggestion
@@ -1901,6 +1956,9 @@ function guideNews(){
   const st=keptStreak(), dn=dueToday();
   if(st.today&&st.n>=2) P({k:"kept:"+t,pose:"hop",text:`Kept today. ${st.n} days in a row.`});
   else if(!st.today&&st.n>=1&&dn) P({k:"streak:"+t+":"+st.n,pose:"bell",text:`${st.n} day streak. Keep it going today.`,href:"#today",go:"Keep it"});
+  if(hourNow()>=19&&!closedTonight()&&(S.tasks.length||S.plants.length||S.maintenance.length)) P({k:"close:"+t,pose:"idle",text:"Ready to close the house?",href:"#close",go:"Close"});
+  if(closedTonight()) P({k:"closed:"+t,pose:"sleep",text:"House closed. Goodnight."});
+  { const me=meId(); if(me) [...S.tasks,...S.maintenance].filter(x=>String(x.done_by_member_id)===String(me)).forEach(x=>(x.thanks||[]).filter(th=>String(th.from)!==String(me)).slice(-1).forEach(th=>P({k:"thx:"+x._id+":"+th.at,pose:"hop",text:`${doerName(th.from)||"Someone"} thanked you for ${cl(x.title)}.`}))); }
   const due=openTasks().filter(x=>x.due&&x.due<=t).length+openMaint().filter(x=>x.due&&x.due<=t).length;
   if(due) P({k:"due:"+t+":"+due,pose:"bell",text:`${due} chore${due===1?"":"s"} due.`,href:"#today",go:"See"});
   const pl=S.plants.filter(p=>p.next_due&&p.next_due<=t).length;
@@ -1917,12 +1975,13 @@ function guideNews(){
   agentRoster().filter(a=>a.at&&a.at>seen&&a.key!=="reader").slice(0,2).forEach(a=>P({k:"agent:"+a.key+":"+a.at,pose:"letter",text:`${a.name}: ${a.doing||AGENT_WORD[a.status]}.`,href:a.href,go:"Open"}));
   if(HOSTED&&window.HOMEHUB_USER&&!userMeta().has_password&&!userMeta().has_passkey) P({k:"nag:signin",nag:1,pose:"point",text:"Sign in faster with "+faceWord()+".",href:"#office-bells",go:"Set up"});
   if(HOSTED&&ls.get("hh-push")!=="1") P({k:"nag:push",nag:1,pose:"bell",text:"Want a ring when things are due?",act:"pushon",go:"Turn on"});
+  if(HOSTED&&!SAMPLE&&!S.rooms.length&&!S.items.length) P({k:"nag:import",nag:1,pose:"point",text:"Your house lives in Claude? Bring it here.",href:"#office-vault",go:"How"});
   const need=roomsNeedingArt()[0];
   if(need&&!SAMPLE) P({k:"nag:photo:"+need.id,nag:1,pose:"point",text:`Show me your ${cl(need.name)}?`,act:"photoask",rid:need.id,go:"Photo"});
   const G=gDone();
   return L.filter(n=>!G[n.k]||(n.nag&&Date.now()-G[n.k]>14*864e5));
 }
-function guidePose(N){ const h=Number(new Date().toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ}))%24;
+function guidePose(N){ const h=Number(new Date().toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ}))%24; if(closedTonight()&&h>=17) return "sleep";
   if(dropState&&dropState.state==="reading") return "paint"; if(N.some(n=>n.pose==="bell")) return "bell"; if(N.length) return N[0].pose==="paint"?"paint":"letter";
   return h>=23||h<6?"sleep":"idle"; }
 function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=!ls.get("hh-gtour-done");
@@ -2199,7 +2258,7 @@ V.tasks=()=>{
    <div class="field"><label for="td">Due (optional)</label><input type="date" id="td"></div><div class="field"><label for="trp">Repeats</label><select id="trp"><option value="">Does not repeat</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every 30 days</option><option value="90">Every 90 days</option><option value="365">Every year</option></select></div>
    <div class="field"><label for="tb">Added by</label><select id="tb">${meOpts()}</select></div></div>
    <div class="btns"><button class="btn red" type="submit">Add task</button></div></form>
-  ${D.length?`<section class="sec"><div class="sec-head"><h2>Done lately</h2><span class="micro">${D.length}</span></div><div class="rows">${D.map(x=>`<div class="row"><span class="r-main"><span class="small">${T(x.title)}</span><span class="micro">${esc(whoFor(x))}${x.done_at?` · done ${esc(fd(x.done_at))}`:""}</span></span><button class="btn ghost" data-act="taskopen" data-tid="${esc(x._id)}">Reopen</button></div>`).join("")}</div></section>`:""}`;
+  ${D.length?`<section class="sec"><div class="sec-head"><h2>Done lately</h2><span class="micro">${D.length}</span></div><div class="rows">${D.map(x=>`<div class="row"><span class="r-main"><span class="small">${T(x.title)}</span><span class="micro">${esc(whoFor(x))}${x.done_at?` · done ${esc(fd(x.done_at))}`:""}${doerName(x.done_by_member_id)?` by ${esc(doerName(x.done_by_member_id))}`:""}${(x.thanks||[]).length?" · thanked":""}</span></span><span class="btns">${doerName(x.done_by_member_id)&&meId()&&String(meId())!==String(x.done_by_member_id)&&!(x.thanks||[]).some(t=>String(t.from)===String(meId()))?`<button class="btn ghost" type="button" data-act="thank" data-col="tasks" data-tid="${esc(x._id)}">Thank</button>`:""}<button class="btn ghost" data-act="taskopen" data-tid="${esc(x._id)}">Reopen</button></span></div>`).join("")}</div></section>`:""}`;
 };
 
 /* ---------- agents in the house (t038) ----------
@@ -2861,6 +2920,9 @@ document.addEventListener("click",async e=>{
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
+  if(act==="closehouse"){ const D=doneOn(today()); await W(async()=>{await db.doc("hub/evening").set({date:today(),at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null,done:D.length}); await log("hub",`Closed the house for the night${D.length?" after "+D.length+" done":""}`);},"Goodnight."); return;}
+  if(act==="totomorrow"){ const col=b.dataset.col, x=S[col].find(z=>z._id===b.dataset.tid); if(!x) return; await W(async()=>{await db.doc(col+"/"+x._id).update({due:tomorrowISO()}); await log(col==="tasks"?"task":"maintenance",`Moved to tomorrow: ${cl(x.title)}`);},"Moved to tomorrow."); return;}
+  if(act==="thank"){ const col=b.dataset.col, x=S[col].find(z=>z._id===b.dataset.tid), me=meId(); if(!x||!me) return; await W(async()=>{await db.doc(col+"/"+x._id).update({thanks:(x.thanks||[]).concat([{from:Number(me),at:new Date().toISOString()}])});},"Thanks sent."); return;}
   if(act==="guide"){guideOpen=!guideOpen; if(guideOpen) ls.set("hh-guide-seen",new Date().toISOString()); render(); return;}
   if(act==="guideclose"){guideOpen=false; if(b.tagName!=="A") {e.preventDefault(); render();} else setTimeout(render,0); return;}
   if(act==="gtourstart"){guideOpen=false; gTour=0; if(route().v!=="foyer"){location.hash="#foyer";} render(); return;}
@@ -2890,7 +2952,7 @@ document.addEventListener("click",async e=>{
   if(act==="useup"){const rc=S.receipts.find(x=>x._id===b.dataset.rid); if(!rc) return; const lines=JSON.parse(JSON.stringify(rc.lines||[])); lines[Number(b.dataset.ix)].used=true;
     await W(async()=>{await db.doc("receipts/"+rc._id).update({lines});await log("kitchen",`Used up: ${cl(lines[Number(b.dataset.ix)].name)}`);},"Marked used up.");return;}
   if(act==="water"){const p=S.plants.find(x=>x._id===b.dataset.pid); if(!p) return; const t=today(); const nd=new Date(d(t).getTime()+(Number(p.cadence_days)||7)*864e5);
-    await W(async()=>{await db.doc("plants/"+p._id).update({care_log:(p.care_log||[]).concat([{at:new Date().toISOString(),kind:"watered"}]),next_due:localISO(nd)});await log("plant",`Watered ${cl(p.name)}`);},"Watered.");return;}
+    await W(async()=>{await db.doc("plants/"+p._id).update({care_log:(p.care_log||[]).concat([{at:new Date().toISOString(),kind:"watered",by_member_id:meId()?Number(meId()):null}]),next_due:localISO(nd)});await log("plant",`Watered ${cl(p.name)}`);},"Watered.");return;}
   if(act==="exporthouse"){exportHouse(); return;}
   if(act==="pushon"){ pushOn().catch(x=>flash("Could not turn notifications on: "+(x&&x.message||x))); return;}
   if(act==="gohouses"){ e.preventDefault(); location.hash="#office-house"; return;}
@@ -2938,9 +3000,9 @@ document.addEventListener("click",async e=>{
   if(act==="cooked"){const m=S.meals.find(z=>z._id===b.dataset.mid); if(!m) return; const nid=nextId("meallog");
     await W(async()=>{await db.doc("meallog/"+nid).set({id:nid,meal_id:m.id,name:m.name,at:new Date().toISOString()});await log("meal",`Cooked: ${cl(m.name)}`);},"Logged. Stock is unchanged: use Used up on The Fridge.");return;}
   if(act==="maintdone"||act==="maintopen"){const x=S.maintenance.find(z=>z._id===b.dataset.tid); if(!x) return; const done=act==="maintdone";
-    await W(async()=>{await db.doc("maintenance/"+x._id).update(done?{status:"done",done_at:new Date().toISOString()}:{status:"open",done_at:null});if(done){const nx=nextOf(x,"maintenance"); if(nx) await db.doc("maintenance/"+nx.nid).set(nx.o);}await log("maintenance",`${done?"Done":"Reopened"}: ${cl(x.title)}`);},done?"Ticked off.":"Back on the list.");return;}
+    await W(async()=>{await db.doc("maintenance/"+x._id).update(done?{status:"done",done_at:new Date().toISOString(),done_by_member_id:meId()?Number(meId()):null}:{status:"open",done_at:null,done_by_member_id:null,thanks:[]});if(done){const nx=nextOf(x,"maintenance"); if(nx) await db.doc("maintenance/"+nx.nid).set(nx.o);}await log("maintenance",`${done?"Done":"Reopened"}: ${cl(x.title)}`);},done?"Ticked off.":"Back on the list.");return;}
   if(act==="taskdone"||act==="taskopen"){const x=S.tasks.find(z=>z._id===b.dataset.tid); if(!x) return; const done=act==="taskdone";
-    await W(async()=>{await db.doc("tasks/"+x._id).update(done?{status:"done",done_at:new Date().toISOString()}:{status:"open",done_at:null});if(done){const nx=nextOf(x,"tasks"); if(nx) await db.doc("tasks/"+nx.nid).set(nx.o);}await log("task",`${done?"Done":"Reopened"}: ${cl(x.title)}`);},done?"Ticked off.":"Back on the list.");return;}
+    await W(async()=>{await db.doc("tasks/"+x._id).update(done?{status:"done",done_at:new Date().toISOString(),done_by_member_id:meId()?Number(meId()):null}:{status:"open",done_at:null,done_by_member_id:null,thanks:[]});if(done){const nx=nextOf(x,"tasks"); if(nx) await db.doc("tasks/"+nx.nid).set(nx.o);}await log("task",`${done?"Done":"Reopened"}: ${cl(x.title)}`);},done?"Ticked off.":"Back on the list.");return;}
   if(act==="draftno"){dropDraft(Number(b.dataset.k)); render(); return;}
   if(act==="planday"){const plan=hub("gymplan")||{days:{}}; const days=JSON.parse(JSON.stringify(plan.days||{})); const k=b.dataset.day, wid=Number(b.dataset.wid); const arr=(days[k]||[]).map(Number); days[k]=arr.includes(wid)?arr.filter(x=>x!==wid):arr.concat([wid]);
     await W(async()=>{await db.doc("hub/gymplan").set({days,reset:"weekly",updated_at:new Date().toISOString()});await log("gym",`Plan changed for ${k}`);});return;}

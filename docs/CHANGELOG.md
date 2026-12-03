@@ -8,6 +8,20 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.15.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Nothing floats in the foyer anymore.** Tomo stands on the floor with his own shadow and breathes instead of bobbing; the
+  Drop it in basket hangs on the wall from a nail, like a sign; Lived in hangs as a small framed plaque; the calendar note was
+  already pinned.
+- **Closing the house.** In the evening Tomo asks "Ready to close the house?" One page shows what got done today and by whom,
+  what is still open (Done, or move it to Tomorrow in one tap), and what tomorrow holds. Close the house, and Tomo sleeps
+  until morning. Phones with the bell on get one ring at 9 PM on nights before something is due.
+- **The household together.** Ticking a chore, doing house care or watering a plant records who did it (the person under
+  Using this tab). Anyone else can say thanks, and Tomo tells the person who did it. The weekly letter says who did what.
+- **Tomo points an empty hosted house to its Claude copy** ("Your house lives in Claude? Bring it here").
+- **Art briefs for Gemini** (`docs/art-briefs.md`): nine paintings to replace what the app draws in code.
+- **Store images use the real typefaces** on any machine (`tools/fonts/`).
+
 ## v0.14.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **The foyer is the whole screen on a computer.** The painting runs edge to edge under a see through top bar, the calendar
