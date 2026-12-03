@@ -60,7 +60,8 @@
     }
     try {
       const m = await household(); ungate();
-      window.HOMEHUB_HOUSEHOLD = m; release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role }));
+      window.HOMEHUB_HOUSEHOLD = m; window.HOMEHUB_USER_EMAIL = (session.user && session.user.email) || "";
+      release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role }));
       if (alertLater) setTimeout(() => alert("The invite did not work: " + alertLater), 600);
     } catch (e) { gate(`<form><img src="kit/guide-sleep.webp" alt=""><h1>The house is not answering</h1><p>${String(e.message || e).replace(/</g, "&lt;")}</p></form>`); }
   }

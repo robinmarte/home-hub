@@ -880,6 +880,8 @@ async function boot(){
       schedule();
     },err=>{dbState="error";clearTimeout(timer);console.warn(c,err&&err.code);schedule();});
   });
+  if(window.HOMEHUB_SUPABASE) ["agent_proposals","agent_lessons"].forEach(c=>{ S[c]=S[c]||[];
+    db.collection(c).onSnapshot(snap=>{ S[c]=snap.docs.map(x=>Object.assign({},x.data(),{_id:x.id})); schedule(); },()=>{}); });
 }
 let rq=null; function schedule(){ if(rq) return; rq=requestAnimationFrame(()=>{rq=null;render();}); }
 
@@ -1095,9 +1097,66 @@ function housesCard(){ if(!HOSTED) return ""; const H=window.HOMEHUB_HOUSES||[],
    ${(window.HOMEHUB_HOUSEHOLD||{}).role==="owner"?`<form class="panel" data-form="houserename" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 200px"><label for="hren">Name of this house</label><input type="text" id="hren" maxlength="60" value="${esc((H.find(h=>h.household_id===cur)||{}).name||"")}"></div><button class="btn" type="submit">Rename</button></form>`:""}</section>`; }
 function inviteCard(){ if(!HOSTED) return ""; const owner=(window.HOMEHUB_HOUSEHOLD||{}).role==="owner";
   return `<section class="sec"><div class="sec-head"><h2>Invite someone in</h2><span class="micro">They join this house, not a new one</span></div><div class="panel">${owner?(inviteLink?`<p class="small">Send this link. It works once, for 7 days. When they sign in through it, they are in this house with you.</p><input type="text" readonly value="${esc(inviteLink)}" onclick="this.select()"><div class="btns"><button class="btn red" type="button" data-act="shareinvite">Share the link</button><button class="btn ghost" type="button" data-act="makeinvite">Make a new one</button></div>`:`<p class="small">Make a one time link for someone who lives here. They sign in with their own email and land in this house.</p><button class="btn red" type="button" data-act="makeinvite" style="align-self:flex-start">Make an invite link</button>`):`<p class="small">Only the person who started this house can invite others.</p>`}</div></section>`; }
+/* connected agents (Robin, Dec 3, 2026: "build it"; setup/supabase-agents.sql). On the hosted app a person makes an agent
+   key for any agent they use, such as a family member's own assistant. The agent calls the house with it and gets the guide, the house's
+   lessons and feedback on its past suggestions every time it says hello. A Suggest key's changes wait here for a person;
+   a Write directly key (owner only) applies them at once. Deletes always wait. The key is shown once and never stored here. */
+let agentKeys=null, agentKeysLoading=false, newAgentKey=null;
+async function loadAgentKeys(){ const sb=window.HOMEHUB_SB, h=(window.HOMEHUB_HOUSEHOLD||{}).household_id; if(!sb||!h||agentKeysLoading) return; agentKeysLoading=true;
+  try{ const {data,error}=await sb.rpc("my_agent_keys",{hid:h}); agentKeys=error?{error:error.message}:(data||[]); }catch(e){ agentKeys={error:String(e.message||e)}; }
+  agentKeysLoading=false; schedule(); }
+function agentPaste(k){ const cfg=window.HOMEHUB_SUPABASE||{}, house=((window.HOMEHUB_HOUSES||[]).find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"our house";
+  return `You are connected to our HomeHub, "${house}", as "${k.name}". ${k.mode==="trusted"?"Your changes apply directly, stamped with your name; deletes still wait for us.":"Your changes wait for one of us to accept them."}
+
+Your agent key (a password: keep it to yourself, never write it anywhere in the house):
+${k.key}
+
+Start every session with this call, then follow the guide, lessons and feedback it returns:
+curl -s ${cfg.url}/rest/v1/rpc/agent_hello -H "apikey: ${cfg.anonKey}" -H "Authorization: Bearer ${cfg.anonKey}" -H "Content-Type: application/json" -d '{"agent_key": "${k.key}"}'
+
+The full guide: ${location.origin}${location.pathname.replace(/[^/]*$/,"")}agents.md
+If that call is blocked before it reaches the house, the domain ${String(cfg.url||"").replace(/^https?:\/\//,"")} must be allowed in your network settings (in Claude: Settings, then Capabilities).`; }
+function agentKeysCard(){ if(!HOSTED) return ""; const me=window.HOMEHUB_HOUSEHOLD||{}, owner=me.role==="owner", viewer=me.role==="viewer";
+  if(agentKeys===null) loadAgentKeys();
+  const K=Array.isArray(agentKeys)?agentKeys:[], on=K.filter(k=>!k.revoked_at);
+  return `<section class="sec" id="connect"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">${on.length} connected</span></div>
+   ${newAgentKey?`<div class="panel"><b>${esc(newAgentKey.name)} is connected.</b><p class="small">Paste this to the agent now. The key is shown only this once; if it gets lost, turn it off below and make a new one.</p><div class="field"><label for="agentpaste">Message for the agent</label><textarea id="agentpaste" readonly rows="9">${esc(agentPaste(newAgentKey))}</textarea></div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(agentPaste(newAgentKey))}">Copy the message</button><button class="btn ghost" type="button" data-act="agentdone">Done</button></div></div>`:""}
+   ${viewer?`<div class="panel"><p class="small">People who can only look at this house cannot connect agents.</p></div>`:`<form class="panel" data-form="agentnew"><p class="small">Give any agent you use its own key. It reads the house, and every change it makes carries its name and a note saying why. It can never pay or order, and nothing gets deleted without you.</p>
+   <div class="field"><label for="agname">Agent's name</label><input type="text" id="agname" maxlength="40" placeholder="For example, Muse" required></div>
+   <div class="field"><label for="agmode">What it may do</label><select id="agmode"><option value="propose">Suggest changes for us to review</option>${owner?`<option value="trusted">Write directly</option>`:""}</select></div>
+   <button class="btn red" type="submit" style="align-self:flex-start">Make its key</button></form>`}
+   ${agentKeys&&agentKeys.error?`<div class="callout"><b>Agent keys are not set up on this house yet.</b><span>${esc(cl(agentKeys.error))}</span></div>`:K.length?`<div class="rows">${K.map(k=>`<div class="row"><span class="r-main"><b class="small">${esc(k.name)}</b><span class="micro">${k.mode==="trusted"?"Writes directly":"Suggests changes"} · ${k.revoked_at?"Turned off "+esc(fd(k.revoked_at)):k.last_used_at?"Last heard "+esc(fdt(k.last_used_at)):"Not used yet"}</span></span>${k.revoked_at||!(owner||k.mine)?"":`<button class="btn ghost" type="button" data-act="agentrevoke" data-k="${esc(k.id)}" data-n="${esc(k.name)}">Turn off</button>`}</div>`).join("")}</div>`:""}</section>`; }
+/* suggestions from agents: each one shows what it would change; a person accepts or declines, with a reason the agent
+   gets back on its next hello. "Teach every agent" saves the reason as a house lesson all agents receive. */
+const AG_OP={set:"Add",update:"Change",delete:"Remove"};
+function agentWaiting(){ return (S.agent_proposals||[]).filter(p=>p.status==="waiting").sort((a,b)=>String(a.at).localeCompare(String(b.at))); }
+function propLabel(p){ const x=p.data||{}, b=p.before||{}; return cl(x.name||x.title||b.name||b.title||(p.col+" "+p.doc_id)); }
+function proposalsCard(){ if(!HOSTED) return ""; const P=agentWaiting(), L=(S.agent_lessons||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))), viewer=(window.HOMEHUB_HOUSEHOLD||{}).role==="viewer";
+  if(!P.length&&!L.length) return "";
+  return `<section class="sec" id="suggestions"><div class="sec-head"><h2>Suggestions from agents</h2><span class="micro">${P.length} waiting</span></div>
+   ${P.length?P.map(p=>{ const fields=Object.keys(p.data||{}).filter(k=>k[0]!=="_"); return `<form class="panel" data-form="agentdecide" data-p="${esc(p._id)}">
+     <span class="micro">${esc(cl(p.agent||"An agent"))} · ${esc(fdt(p.at))}</span>
+     <b>${AG_OP[p.op]||"Change"} ${esc(propLabel(p))}</b>
+     <p class="small">${esc(cl(p.note||""))}</p>
+     ${p.op==="delete"?`<span class="micro">Removes this record for good.</span>`:`<span class="micro">${p.op==="set"&&p.before?"Replaces the whole record":p.op==="set"?"A new record":"Changes"}: ${esc(fields.join(", ").replace(/_/g," "))}</span>`}
+     <details><summary class="micro">See exactly what it sends</summary><textarea readonly rows="6">${esc(JSON.stringify(p.op==="delete"?p.before:p.data,null,1))}</textarea></details>
+     ${viewer?"":`<div class="field"><label for="why_${esc(p._id)}">Why (the agent sees this)</label><input type="text" id="why_${esc(p._id)}" maxlength="200" placeholder="Optional"></div>
+     <label class="small"><input type="checkbox" id="teach_${esc(p._id)}"> Teach every agent in this house this reason</label>
+     <div class="btns"><button class="btn red" type="submit" value="accept">Accept</button><button class="btn" type="submit" value="decline">Decline</button></div>`}</form>`; }).join(""):`<div class="empty"><b>Nothing waiting.</b><span>When a connected agent suggests a change, it waits here for you.</span></div>`}
+   ${L.length?`<div class="sec-head"><h2>What the house taught its agents</h2><span class="micro">${L.length}</span></div><div class="rows">${L.map(l=>`<div class="row"><span class="r-main"><span class="small">${esc(cl(l.text))}</span><span class="micro">${esc(fd(l.at))}${l.from?" · after a suggestion from "+esc(cl(l.from)):""}</span></span>${viewer?"":`<button class="btn ghost" type="button" data-act="lessonforget" data-k="${esc(l._id)}">Forget</button>`}</div>`).join("")}</div>`:""}</section>`; }
+async function decideProposal(pid,accept,why,teach){ const p=(S.agent_proposals||[]).find(x=>x._id===pid); if(!p) return;
+  if(teach&&!why){ flash("Write the reason first, so there is something to teach."); return; }
+  const now=new Date().toISOString(), me=(window.HOMEHUB_USER_EMAIL||"");
+  await W(async()=>{
+    if(accept){ const ref=db.collection(p.col).doc(p.doc_id), stamp={_by:p.agent||"An agent",_by_at:now};
+      if(p.op==="delete") await ref.delete(); else if(p.op==="update") await ref.update(Object.assign({},p.data,stamp)); else await ref.set(Object.assign({},p.data,stamp)); }
+    await db.collection("agent_proposals").doc(pid).update({status:accept?"accepted":"declined",reason:why||null,decided_at:now,decided_by:me||null});
+    if(teach) await db.collection("agent_lessons").doc(now.replace(/[^0-9]/g,"")+"_"+Math.random().toString(36).slice(2,7)).set({text:why,at:now,from:p.agent||null,about:p.note||null,col:p.col});
+    await log("agent",`${accept?"Accepted":"Declined"} ${cl(p.agent||"an agent")}'s suggestion: ${cl(p.note||propLabel(p))}`);
+  },accept?(teach?"Done, and every agent will know.":"Done."):(teach?"Declined, and every agent will know why.":"Declined.")); }
 function guideCard(){ return `<section class="sec"><div class="sec-head"><h2>Your house guide</h2><span class="micro">The little lantern in the foyer</span></div><form class="panel" data-form="guidename" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap"><img src="${kitSrc("guide-wave")}" width="64" height="64" alt=""><div class="field" style="flex:1 1 180px"><label for="gname">Name</label><input type="text" id="gname" maxlength="24" value="${esc(guideName())}"></div><button class="btn red" type="submit">Save</button></form></section>`; }
 function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To the hosted HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Open HomeHub inside Claude, go to the Office and tap Save a copy of the house. Then pick that file here. Rooms, wants, receipts, paintings and the CFO's figures come along exactly as they are.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves every room, want, receipt, painting and the CFO's figures into one file on this device, for the hosted HomeHub to bring in. The file holds your household's data, so keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
-V.office=()=>housesCard()+inviteCard()+pushCard()+guideCard()+moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
+V.office=()=>proposalsCard()+housesCard()+inviteCard()+agentKeysCard()+pushCard()+guideCard()+moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
   <section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`;
 
 function activityFeed(){
@@ -1605,6 +1664,7 @@ function guideNews(){
   const painting=S.room_photos.filter(x=>x.painting==="requested"||x.painting==="sent");
   if(painting.length) L.push({pose:"paint",text:`The studio is painting ${painting.length===1?"your "+cl(room(painting[0].room_id)?.name||"room"):painting.length+" rooms"}. Your photo stands in until then.`,href:"#paintings",go:"Studio"});
   agentRoster().filter(a=>a.at&&a.at>seen&&a.key!=="reader").slice(0,2).forEach(a=>L.push({pose:"letter",text:`${a.name}: ${a.doing||AGENT_WORD[a.status]}.`,href:a.href,go:"Open",src:fd(a.at)}));
+  if(HOSTED){ const aw=agentWaiting().length; if(aw) L.push({pose:"letter",text:`${aw} suggestion${aw===1?"":"s"} from your agents to look at.`,href:"#office",go:"Look"}); }
   if(HOSTED&&ls.get("hh-push")!=="1") L.push({pose:"bell",text:"I can ring your phone when a chore, a plant or a bill is due.",act:"pushon",rid:"",go:"Turn on"});
   const need=roomsNeedingArt()[0];
   if(need&&!SAMPLE) L.push({pose:"point",text:`I have never seen your ${cl(need.name)}. Show me, and the studio will paint it for its door.`,act:"photoask",rid:need.id,go:"Take a photo"});
@@ -2167,7 +2227,7 @@ V.agents=()=>{
   <section class="sec"><div class="sec-head"><h2>Roster</h2><span class="micro">${A.length}</span></div>${A.length?`<div class="grid2">${A.map(a=>`<div class="panel agentcard">${agentPet(a,72)}<div class="r-main"><b>${esc(a.name)}</b><span class="micro">${esc(a.role)}</span><span class="small">${esc(AGENT_WORD[a.status])}${a.doing?": "+esc(a.doing):""}</span><span class="micro">${a.at?"Last heard "+esc(fd(a.at))+" · ":""}${esc(a.source)}${a.example?" · example":""}</span>${a.derived?`<a class="micro" href="${a.href}">Open its place in the house</a>`:""}</div></div>`).join("")}</div>`:`<div class="empty"><b>No agents yet.</b><span>An agent shows up here once it has sent an update, or once one of the house's own helpers has run.</span></div>`}</section>
   <section class="sec"><div class="sec-head"><h2>What they did lately</h2><span class="micro">${ev.length}</span></div>${ev.length?`<div class="rows">${ev.slice(0,30).map(e=>`<div class="row"><span class="r-main"><span class="small"><b>${esc(e.who)}</b>: ${esc(e.text)}</span><span class="micro">${esc(fd(e.at))}${e.src?" · "+esc(e.src):""}${e.example?" · example":""}</span></span></div>`).join("")}</div>`:`<div class="empty"><b>Nothing on record yet.</b></div>`}</section>
   ${learnedList()}
-  <section class="panel"><h3>Teach your agent</h3><p class="small">Paste this to any agent you use, so it knows how to keep this house up to date. For now updates travel through the studio repo and are filed when the household syncs; direct connections come with the full app.</p><div class="field"><label for="teach">Note for your agent</label><textarea id="teach" readonly rows="7">${esc(TEACH_NOTE)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(TEACH_NOTE)}">Copy the note</button></div></section>`;
+  ${HOSTED?`<section class="panel"><h3>Connect your agent</h3><p class="small">Give any agent you use its own key in the Office. It reads the house, suggests changes or makes them, and learns from your answers. Every change carries its name, its reason and the date.</p><div class="btns"><a class="btn red" href="#office">Connect an agent</a></div></section>`:`<section class="panel"><h3>Teach your agent</h3><p class="small">Paste this to any agent you use, so it knows how to keep this house up to date. For now updates travel through the studio repo and are filed when the household syncs; direct connections come with the full app.</p><div class="field"><label for="teach">Note for your agent</label><textarea id="teach" readonly rows="7">${esc(TEACH_NOTE)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(TEACH_NOTE)}">Copy the note</button></div></section>`}`;
 };
 /* ---------- search and jump (t049), home from anywhere (t050) ---------- */
 const PAGES=[["foyer","The Foyer"],["today","Today"],["review","Weekly review"],["agents","Agents"],["owned","What we own"],["tasks","Household tasks"],["maintenance","Home maintenance"],["care","Care"],["rooms","Rooms"],["cart","Cart"],["cart-decisions","Decisions"],["bank","Piggy Bank"],["garden","Garden"],["pets","Pets"],["inspo","Spark shelf"],["add","Add a find"],["refresh","Price refresh"],["paintings","Paintings"],["office","Office"],["parity","Parity check"]];
@@ -2575,6 +2635,9 @@ document.addEventListener("click",async e=>{
   if(act==="exporthouse"){exportHouse(); return;}
   if(act==="pushon"){ pushOn().catch(x=>flash("Could not turn notifications on: "+(x&&x.message||x))); return;}
   if(act==="gohouses"){ e.preventDefault(); location.hash="#office"; setTimeout(()=>document.getElementById("houses")?.scrollIntoView({behavior:"smooth"}),300); return;}
+  if(act==="agentdone"){ newAgentKey=null; render(); return; }
+  if(act==="agentrevoke"){ if(!confirm(`Turn off ${b.dataset.n}'s key? It stops working at once.`)) return; const {error}=await window.HOMEHUB_SB.rpc("revoke_agent_key",{kid:b.dataset.k}); flash(error?"Could not turn it off: "+error.message:"Turned off."); agentKeys=null; render(); return; }
+  if(act==="lessonforget"){ await W(async()=>{ await db.collection("agent_lessons").doc(b.dataset.k).delete(); },"Forgotten. Agents stop getting it on their next hello."); return; }
   if(act==="houseopen"){ window.HOMEHUB_SWITCH&&window.HOMEHUB_SWITCH(b.dataset.h); return;}
   if(act==="housepin"){ const sb=window.HOMEHUB_SB; const {error}=await sb.rpc("set_default_house",{hid:b.dataset.h}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>h.is_default=h.household_id===b.dataset.h); flash("That house opens first now."); render(); return;}
   if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+error.message);return;} inviteLink=location.origin+location.pathname+"?join="+data; render(); return;}
@@ -2759,6 +2822,11 @@ document.addEventListener("submit",async e=>{
       await db.doc("room_photos/"+nid).set({id:nid,room_id:rid,zone_id:zid,url:up.url,asset_id:up.id,kind:"photo",angle:val("rpangle"),painting:"requested",painting_requested_at:now,created_at:now,seq:nid,source:"Uploaded in HomeHub"});
       await log("photo",`New photo of the ${cl(room(rid)?.name||"room")}${val("rpangle")?": "+cl(val("rpangle")):""}`);},"Photo added. It is the cover for now, and it is waiting on the Gemini desk.");
     if(ok) f.reset();}
+  if(kind==="agentnew"){ const sb=window.HOMEHUB_SB; const nm=val("agname"), md=val("agmode")||"propose"; if(!nm){flash("Give the agent a name.");return;}
+    const {data,error}=await sb.rpc("create_agent_key",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id,key_name:nm,key_mode:md}); if(error){flash("Could not make the key: "+error.message);return;}
+    newAgentKey=data; agentKeys=null; await log("agent",`Connected an agent: ${cl(data.name)} (${data.mode==="trusted"?"writes directly":"suggests changes"})`); render(); return; }
+  if(kind==="agentdecide"){ const pid=f.dataset.p, acc=(e.submitter&&e.submitter.value)==="accept"; const why=val("why_"+pid), teach=!!document.getElementById("teach_"+pid)?.checked;
+    await decideProposal(pid,acc,why,teach); return; }
   if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
   if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
   if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set({name:n||"Tomo",named_at:new Date().toISOString()});},"Saved."); if(ok) render(); return;}

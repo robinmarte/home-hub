@@ -50,7 +50,9 @@
         },
       };
     }
-    const db = { collection: (c) => query(c) };
+    // the app also writes by path, db.doc("items/12"), as the artifact runtime allows (Dec 3, 2026: this was missing,
+    // so every path write on the hosted app failed)
+    const db = { collection: (c) => query(c), doc: (p) => { const s = String(p); const k = s.indexOf("/"); return query(s.slice(0, k)).doc(s.slice(k + 1)); } };
     const user = { can: async (what) => (what === "data.write" ? role !== "viewer" : true) };
     const assets = {
       async upload(file) {

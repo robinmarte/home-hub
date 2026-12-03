@@ -8,6 +8,47 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.9.0, Dec 3, 2026 (hosted, and live artifact version 1796329247-07f3)
+
+- **Connect an agent (hosted):** the Office makes a key for any agent a household uses, such as Gio's Muse. A Suggest
+  key's changes wait for a person; a Write directly key (owner only) applies them, stamped with the agent's name. The key
+  is shown once, with a message ready to paste to the agent; keys can be turned off at any time.
+- **Suggestions from agents (hosted):** each waiting change shows what it would do, with Accept and Decline. A reason
+  goes back to the agent on its next hello, and "Teach every agent" saves it as a house lesson every agent receives.
+  The guide in the foyer mentions waiting suggestions; connected agents appear on the Agents page with what they did.
+- **Agents learn the house:** every session starts with a hello that hands the agent the HomeHub guide (also at
+  agents.md on the hosted site), the house's lessons and feedback on its own past suggestions.
+- **The server holds the line:** deletes always wait for a person; a money figure needs a source and a date or it is
+  refused; health records are out of reach; the CFO's figures only for a Write directly key; every change needs a note.
+- **Fixed on the hosted app:** most edits (moving an item between stages, deletes, the guide's name) failed with
+  "Could not save", because the hosted adapter lacked writes by path. They work now.
+- Behind the scenes: `tools/hosted_sync.py` carries the claude.ai house into the hosted house through a Write directly
+  key, one way, never deleting and never overwriting a change made on the hosted side; `setup/forge_apk.ps1` builds
+  the Android app on the Forge.
+
+## v0.8.0, Dec 3, 2026 (hosted; live artifact version 1796326252-d10d)
+
+- **Several houses:** on the hosted app anyone can start a house, be invited into others, switch between them from the
+  Office (or the house chip on the foyer) and choose which one opens first. Invites are for the house that is open.
+- **Free receipt reading on the hosted app:** pictures are read by Cloudflare Workers AI (Llama 4 Scout, with Llama 3.2
+  Vision as a fallback) on the free plan, which cannot be charged; signed in people only. The free allowance is
+  10,000 neurons a day, roughly a few dozen pictures. The claude.ai version still reads with the person's own Claude.
+- **Phone notifications:** on the installed hosted app the guide rings the phone at 9 AM when a chore or plant is due
+  and two days before a bill the CFO reported. The phone works out the alerts from the house's records; the site's
+  sender delivers them every 15 minutes. The signing keys are made and kept by the site itself.
+
+## v0.7.3, Dec 3, 2026 (published, artifact version 1796324611-aea1, and hosted)
+
+- **Invite someone in (hosted):** the Office makes a one time link, good for 7 days; whoever signs in through it joins
+  your house instead of starting an empty one.
+- **Name your guide:** the lantern's name is a field in the Office. Robin's is Gio; a new house starts with Tomo.
+
+## v0.7.2, Dec 3, 2026 (hosted and live artifact)
+
+- The hosted app sizes itself to the phone (it was missing its viewport setting) and a brand new household opens on
+  the painted foyer with Tomo and the five setup steps, saved to that household as you go, instead of an empty message.
+- On phones the foyer now comes before the setup steps.
+
 ## v0.7.1, Dec 3, 2026 (published, artifact version 1796321766-03b7)
 
 - **The hosted HomeHub is live** at https://homehub-app-ddm.pages.dev on free Supabase and Cloudflare Pages plans:
