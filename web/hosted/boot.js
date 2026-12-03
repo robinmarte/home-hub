@@ -16,6 +16,7 @@
   .hh-gate h1{font-family:Fraunces,Georgia,serif;font-size:30px;margin:0}.hh-gate p{margin:0;color:#b2a088;font-size:15px;line-height:1.5}
   .hh-gate input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid rgba(240,214,170,.15);background:rgba(10,7,5,.4);color:inherit;font:inherit;font-size:16px}
   .hh-gate button{width:100%;padding:13px;border-radius:999px;border:0;background:linear-gradient(180deg,#8e2c3a,#6e1f2b);color:#fbefdc;font:inherit;font-weight:700;font-size:16px}`;
+  const bodyReady = () => document.body ? Promise.resolve() : new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
   function gate(html) {
     let g = document.getElementById("hhgate");
     if (!g) { const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -33,6 +34,7 @@
     return { household_id: hid, role: "owner" };
   }
   async function start(session) {
+    await bodyReady();
     if (!session) {
       const g = gate(`<form id="hhsign"><img src="kit/guide-wave.webp" alt=""><h1>Welcome home</h1><p>Sign in with your email. I will send you a link; open it on this phone and you are in.</p><input type="email" id="hhemail" required placeholder="you@example.com" autocomplete="email"><button>Send my link</button><p id="hhmsg"></p></form>`);
       g.querySelector("form").onsubmit = async (e) => { e.preventDefault(); const email = g.querySelector("#hhemail").value.trim();
