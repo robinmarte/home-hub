@@ -8,6 +8,17 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.12.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Privacy policy and terms of use** at `/privacy.html` and `/terms.html`, written for what HomeHub really does: what it
+  keeps, who handles it (Supabase, Cloudflare and its AI reader, the fonts and sign in library), what agents can reach,
+  and what it never does (no selling, no ads, no tracking). Linked from the sign in screen, account creation and the Office.
+- **Your data** in the Office: save a copy of the house, leave a house, delete a house you started (type its name), or
+  delete your account (type DELETE). Deleting removes the pictures, then the records, then the sign in, and clears the
+  phone's notification list. The database functions check who is asking and are tested for every case, including refusing
+  to delete an account that owns a house other people live in.
+- **Release safety:** `tools/release.py --public` refuses to ship until `docs/legal-contact.txt` holds the contact email.
+
 ## v0.11.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **A first run that hooks: your first three wins.** On the foyer, a card with three small things to do in the first two

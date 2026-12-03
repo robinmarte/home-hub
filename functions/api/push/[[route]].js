@@ -83,6 +83,12 @@ export async function onRequest({ request, env, params }) {
   if (request.method !== "POST") return json({ error: "not found" }, 404);
   const user = await userOf(request); if (!user) return json({ error: "sign in first" }, 401);
   let body; try { body = await request.json(); } catch (e) { return json({ error: "bad request" }, 400); }
+  if (route === "forget") { // delete my account: remove every phone this person registered
+    let cursor, removed = 0;
+    do { const page = await env.PUSH.list({ prefix: "sub:", cursor }); cursor = page.list_complete ? null : page.cursor;
+      for (const k of page.keys) { const rec = await env.PUSH.get(k.name, "json"); if (rec && rec.user === user) { await env.PUSH.delete(k.name); removed++; } } } while (cursor);
+    return json({ ok: true, removed });
+  }
   const sub = body.subscription;
   if (!sub || !/^https:\/\//.test(sub.endpoint || "") || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json({ error: "no subscription" }, 400);
   const name = await keyOf(user, sub.endpoint);

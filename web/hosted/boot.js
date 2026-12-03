@@ -54,7 +54,7 @@
       // sign in happens inside the app: password (filled by the phone), or a code typed here (hosted/signin.js)
       const jc = new URLSearchParams(location.search).get("join"); if (jc) { try { localStorage.setItem("hh-join", jc); } catch (x) {} }
       ungate();
-      session = await window.HomeHubSignIn.start(sb, { lead: jc ? "You have been invited into a house. Sign in, or get a code if you are new." : "Sign in to your house." });
+      session = await window.HomeHubSignIn.start(sb, { lead: jc ? "You have been invited into a house. Sign in, or make your account if you are new." : "Sign in to your house." });
     }
     try {
       const m = await household(); ungate();

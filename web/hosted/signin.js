@@ -18,6 +18,7 @@
   .hh-gate button.soft{background:rgba(217,183,126,.12);border:1px solid rgba(217,183,126,.45);color:#f0d9a8}
   .hh-gate button.link{background:none;color:#d9b77e;font-weight:600;padding:6px;width:auto}
   .hh-gate button[disabled]{opacity:.6}.hh-gate .msg{min-height:1.4em;color:#e8a99a}
+  .hh-gate .legal{font-size:13px;color:#7d6c58}.hh-gate .legal a{color:#d9b77e}
   .hh-gate .or{display:flex;align-items:center;gap:10px;width:100%;color:#7d6c58;font-size:13px}.hh-gate .or:before,.hh-gate .or:after{content:"";flex:1;border-top:1px solid rgba(240,214,170,.12)}`;
   function ensureStyle() { if (document.getElementById("hhgatecss")) return; const st = document.createElement("style"); st.id = "hhgatecss"; st.textContent = CSS; document.head.appendChild(st); }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -56,7 +57,8 @@
         <input type="password" name="password" id="hhpass" required placeholder="Password" autocomplete="current-password">
         <button type="submit">Sign in</button><p class="msg" role="status"></p>
         <button type="button" class="link" data-x="new">New here? Make your account</button>
-        <button type="button" class="link" data-x="link">Signed up before passwords? Email me a sign in link</button></form>`;
+        <button type="button" class="link" data-x="link">Signed up before passwords? Email me a sign in link</button>
+        <p class="legal"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></form>`;
       const f = root.querySelector("form");
       f.onsubmit = async (e) => { e.preventDefault(); const em = f.hhemail.value.trim();
         busy(true); const { error } = await sb.auth.signInWithPassword({ email: em, password: f.hhpass.value }); busy(false);
@@ -76,6 +78,7 @@
         <input type="email" name="email" id="hhemail" required placeholder="you@example.com" autocomplete="username" value="${esc(email)}">
         <input type="password" id="hhnew" required minlength="8" placeholder="New password" autocomplete="new-password">
         <button type="submit">Make my account</button><p class="msg" role="status"></p>
+        <p class="legal">By making an account you agree to the <a href="terms.html" target="_blank" rel="noopener">terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
         <button type="button" class="link" data-x="back">I already have an account</button></form>`;
       const f = root.querySelector("form");
       f.onsubmit = async (e) => { e.preventDefault(); const em = f.hhemail.value.trim(), pw = f.hhnew.value;

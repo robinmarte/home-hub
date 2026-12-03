@@ -1073,7 +1073,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.11.0";
+const APP_VERSION="0.12.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1184,9 +1184,24 @@ function securityCard(){ if(!HOSTED) return ""; const m=userMeta(), pk=!!(window
    <div class="field"><label for="newpass">${m.has_password?"Change your password":"Save a password, so you never need an emailed link"}</label><input type="password" id="newpass" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
    <div class="btns"><button class="btn" type="submit">Save password</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form></section>`; }
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* Your data (v0.12.0, Robin, Dec 3, 2026: legal pages and delete my data before a public publish). Save a copy, leave a house,
+   delete a house you started, or delete your account. Each destructive step asks for a typed confirmation, removes the
+   house's pictures first (the Storage API; rows alone would leave the files), then calls the checked database functions. */
+function dataCard(){ if(!HOSTED) return ""; const H=window.HOMEHUB_HOUSEHOLD||{}, owner=H.role==="owner", hn=H.name||hub("household")?.name||"this house";
+  return `<section class="sec" id="mydata"><div class="sec-head"><h2>Your data</h2><span class="micro">Yours to keep, or to erase</span></div>
+   <div class="panel"><p class="small">HomeHub does not sell your data and shows no ads. Read the <a href="privacy.html">privacy policy</a> and the <a href="terms.html">terms</a>.</p>
+    <div class="btns"><button class="btn" type="button" data-act="exporthouse">Save a copy of this house</button></div></div>
+   ${owner?`<form class="panel" data-form="erasehouse" autocomplete="off"><b class="small">Delete ${esc(cl(hn))}</b><p class="small">This erases every room, find, chore, receipt, picture and agent key in this house, for everyone in it. It cannot be undone. Save a copy first if you might want it back.</p>
+     <div class="field"><label for="erasename">Type the house name to confirm</label><input type="text" id="erasename" autocomplete="off" placeholder="${esc(cl(hn))}"></div><div class="btns"><button class="btn" type="submit">Delete this house</button></div></form>`
+   :`<div class="panel"><b class="small">Leave ${esc(cl(hn))}</b><p class="small">You stop seeing this house. Its records stay for the people still in it.</p><div class="btns"><button class="btn" type="button" data-act="leavehouse">Leave this house</button></div></div>`}
+   <form class="panel" data-form="eraseaccount" autocomplete="off"><b class="small">Delete my account</b><p class="small">Erases your sign in, your passkeys, your phone notifications, and every house you started that nobody else lives in. Houses you only joined stay for the others. If you started a house other people live in, delete that house first.</p>
+     <div class="field"><label for="eraseacct">Type DELETE to confirm</label><input type="text" id="eraseacct" autocomplete="off" placeholder="DELETE"></div><div class="btns"><button class="btn" type="submit">Delete my account</button></div></form></section>`; }
+async function eraseHousePictures(hid){ const sb=window.HOMEHUB_SB; try{ for(let i=0;i<50;i++){ const {data}=await sb.storage.from("paintings").list(hid,{limit:100}); if(!data||!data.length) break; const {error}=await sb.storage.from("paintings").remove(data.map(f=>hid+"/"+f.name)); if(error) break; } }catch(e){} }
+async function afterErase(msg){ try{ await window.HOMEHUB_SB.auth.signOut(); }catch(e){} try{ ["hh-house","hh-first","hh-first-done","hh-first-hide","hh-push","hh-push-plan","hh-passkey","hh-email"].forEach(k=>localStorage.removeItem(k)); }catch(e){} alert(msg); location.hash="#foyer"; location.reload(); }
 function guideCard(){ return `<section class="sec"><div class="sec-head"><h2>Your house guide</h2><span class="micro">The little lantern in the foyer</span></div><form class="panel" data-form="guidename" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap"><img src="${kitSrc("guide-wave")}" width="64" height="64" alt=""><div class="field" style="flex:1 1 180px"><label for="gname">Name</label><input type="text" id="gname" maxlength="24" value="${esc(guideName())}"></div><button class="btn red" type="submit">Save</button></form></section>`; }
 function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To the hosted HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Open HomeHub inside Claude, go to the Office and tap Save a copy of the house. Then pick that file here. Rooms, wants, receipts, paintings and the CFO's figures come along exactly as they are.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves every room, want, receipt, painting and the CFO's figures into one file on this device, for the hosted HomeHub to bring in. The file holds your household's data, so keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
-V.office=()=>proposalsCard()+housesCard()+inviteCard()+agentKeysCard()+pushCard()+securityCard()+guideCard()+versionCard()+moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
+V.office=()=>proposalsCard()+housesCard()+inviteCard()+agentKeysCard()+pushCard()+securityCard()+dataCard()+guideCard()+versionCard()+moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
   <section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`;
 
 function activityFeed(){
@@ -2674,6 +2689,7 @@ document.addEventListener("click",async e=>{
   if(act==="guide"){guideOpen=!guideOpen; if(guideOpen) ls.set("hh-guide-seen",new Date().toISOString()); render(); return;}
   if(act==="guideclose"){guideOpen=false; if(b.tagName!=="A") {e.preventDefault(); render();} else setTimeout(render,0); return;}
   if(act==="gtourstart"){guideOpen=false; gTour=0; if(route().v!=="foyer"){location.hash="#foyer";} render(); return;}
+  if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
   if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
   if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; ls.set("hh-gtour-done","1");} render(); return;}
   if(act==="gtourend"){gTour=-1; ls.set("hh-gtour-done","1"); render(); return;}
@@ -2892,6 +2908,17 @@ document.addEventListener("submit",async e=>{
       await db.doc("room_photos/"+nid).set({id:nid,room_id:rid,zone_id:zid,url:up.url,asset_id:up.id,kind:"photo",angle:val("rpangle"),painting:"requested",painting_requested_at:now,created_at:now,seq:nid,source:"Uploaded in HomeHub"});
       await log("photo",`New photo of the ${cl(room(rid)?.name||"room")}${val("rpangle")?": "+cl(val("rpangle")):""}`);},"Photo added. It is the cover for now, and it is waiting on the Gemini desk.");
     if(ok) f.reset();}
+  if(kind==="erasehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}, nm=(document.getElementById("erasename")||{}).value||""; if(!nm.trim()){flash("Type the house name to confirm.");return;}
+    flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(cl(error.message));return;}
+    try{localStorage.removeItem("hh-house");}catch(x){} flash("The house is erased."); location.hash="#foyer"; location.reload(); return; }
+  if(kind==="eraseaccount"){ if(((document.getElementById("eraseacct")||{}).value||"").trim()!=="DELETE"){flash("Type DELETE to confirm.");return;}
+    const sb=window.HOMEHUB_SB; flash("Erasing your account."); const {data:hs,error:e0}=await sb.rpc("my_houses"); if(e0){flash(cl(e0.message));return;}
+    const mine=(hs||[]).filter(h=>h.role==="owner"&&h.people<=1); const blocked=(hs||[]).filter(h=>h.role==="owner"&&h.people>1);
+    if(blocked.length){flash("You started "+cl(blocked[0].name)+", and others live there. Delete that house first, or ask them to leave it.");return;}
+    for(const h of mine) await eraseHousePictures(h.household_id);
+    try{ const tok=(await sb.auth.getSession()).data.session.access_token; await fetch("api/push/forget",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok},body:"{}"}); }catch(e){}
+    const {error}=await sb.rpc("delete_my_account"); if(error){flash(cl(error.message));return;}
+    await afterErase("Your account and data are erased."); return; }
   if(kind==="setpass"){ const pw=(document.getElementById("newpass")||{}).value||""; if(pw.length<8){flash("Use at least 8 characters.");return;}
     const {data,error}=await window.HOMEHUB_SB.auth.updateUser({password:pw,data:{has_password:true}}); if(error){flash("Could not save it: "+cl(error.message));return;}
     if(data&&data.user) window.HOMEHUB_USER=data.user; flash("Password saved."); render(); return; }
