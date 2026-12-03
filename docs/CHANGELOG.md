@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.10.1, Dec 3, 2026 (hosted)
+
+- **A guided setup page for a new person** at `/start.html`: five big steps (get the app, join the house, turn on
+  fingerprint or Face ID, connect Muse, say "Start with my house"), tick boxes that remember where they are, Copy buttons
+  for the connector address and the first thing to say, and it knows Android from iPhone. Sharing an invite from the Office
+  now sends this page, with the invite inside it.
+- **The Allow screen is one sentence and one button.** Job and ask first choices sit behind Change.
+- **Android build script:** stops the stuck Gradle process, clears the old build folder and retries, which fixes the
+  "resource busy or locked" error on the Forge.
+
 ## v0.10.0, Dec 3, 2026 (hosted, and live artifact version 1796331949-af01)
 
 - **HomeHub's connector: one address, plug and play.** Agent apps that take a custom connector, such as Meta's Muse

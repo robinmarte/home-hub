@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d0a">
+<title>Get started with HomeHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#120d0a;--ink:#efe4cd;--muted:#b2a088;--line:rgba(240,214,170,.15);--panel:rgba(32,24,18,.72);--red:#8e2c3a;--red2:#6e1f2b;--brass:#d9b77e;--glow:rgba(243,185,96,.14);--ok:#9fc58a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+body{background:radial-gradient(70% 40% at 50% 10%,var(--glow),transparent 70%),radial-gradient(50% 40% at 50% 100%,rgba(142,44,58,.16),transparent 70%),var(--bg);
+  padding:max(24px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{width:min(460px,100%);margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+header img{width:104px;height:104px;filter:drop-shadow(0 0 18px rgba(255,205,130,.45))}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height:1.15;margin:0}
+p{margin:0;color:var(--muted);line-height:1.55;font-size:16px}
+.bar{height:8px;border-radius:99px;background:rgba(240,214,170,.1);overflow:hidden;width:100%}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b0813a,var(--brass));transition:width .3s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.step.done{opacity:.62}.step.done .num{background:var(--ok);color:#10150c}
+.head{display:flex;gap:12px;align-items:center}
+.num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(217,183,126,.18);color:var(--brass)}
+h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:20px;margin:0}
+.step ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:var(--ink);font-size:16px;line-height:1.5}
+.step ol b{color:var(--brass);font-weight:600}
+.say{font-family:Fraunces,Georgia,serif;font-size:22px;text-align:center;padding:16px;border-radius:16px;border:1px dashed rgba(217,183,126,.55);background:rgba(217,183,126,.07);color:var(--ink)}
+.addr{font-size:14px;word-break:break-all;text-align:center;padding:12px;border-radius:12px;background:rgba(10,7,5,.45);border:1px solid var(--line);color:var(--ink);user-select:all}
+.btn,a.btn{display:block;width:100%;text-align:center;text-decoration:none;padding:14px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--red),var(--red2));color:#fbefdc;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.soft{background:rgba(217,183,126,.12);border:1px solid rgba(217,183,126,.45);color:#f0d9a8}
+.link{background:none;border:0;color:var(--brass);font:inherit;font-weight:600;padding:6px;cursor:pointer;text-align:center}
+.small{font-size:14px}.hide{display:none!important}
+.note{padding:12px;border-radius:14px;background:rgba(10,7,5,.35);border:1px solid var(--line);font-size:14px;color:var(--muted);line-height:1.5}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8px;font-size:15px}
+.finish{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}.finish img{width:96px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="kit/guide-wave.webp" alt=""><h1>Welcome to your house</h1>
+<p>Five small steps, about five minutes. Tick each one when you are done and this page remembers where you are.</p>
+<div class="bar"><i id="bar"></i></div><p class="small" id="count"></p></header>
+
+<section class="step" id="s1"><div class="head"><span class="num">1</span><h2>Get the HomeHub app</h2></div>
+<div id="s1android" class="hide"><ol>
+<li>Robin sends you the <b>HomeHub app file</b>. Tap it.</li>
+<li>If your phone asks, tap <b>Settings</b>, allow installs from that source once, then go back and tap <b>Install</b>.</li>
+<li>HomeHub is now on your home screen with Tomo's face.</li></ol>
+<button class="btn soft hide" id="installbtn" type="button">Or install it from here</button>
+<p class="note">No file yet? In Chrome, tap the three dots, then <b>Install app</b>. It is the same HomeHub.</p></div>
+<div id="s1ios" class="hide"><ol>
+<li>Open this page in <b>Safari</b>.</li>
+<li>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</li>
+<li>HomeHub is now on your home screen with Tomo's face.</li></ol></div>
+<button class="btn" data-done="1" type="button">Done, I have it</button></section>
+
+<section class="step" id="s2"><div class="head"><span class="num">2</span><h2>Join the house</h2></div>
+<ol><li>Tap the button below. It opens Robin's invite.</li>
+<li>Tap <b>New here? Make your account</b>.</li>
+<li>Type your email. Let your phone make and save a password for you.</li></ol>
+<a class="btn hide" id="joinbtn" href="./">Join our house</a>
+<p class="note hide" id="nojoin">This page did not come with an invite. Ask Robin to open HomeHub, go to Office, then Invite someone in, and send you the link. It brings you back here.</p>
+<button class="btn soft" data-done="2" type="button">Done, I am in the house</button></section>
+
+<section class="step" id="s3"><div class="head"><span class="num">3</span><h2>Turn on <span class="face">Face ID</span></h2></div>
+<ol><li>HomeHub asks <b>One tap next time?</b></li><li>Tap <b>Turn on</b>, then use <span class="face">Face ID</span> when your phone asks.</li>
+<li>From now on you open HomeHub and you are in. No typing.</li></ol>
+<p class="note">Missed it? Go to Office, then Signing in, and turn it on there.</p>
+<button class="btn soft" data-done="3" type="button">Done</button></section>
+
+<section class="step" id="s4"><div class="head"><span class="num">4</span><h2>Connect Muse</h2></div>
+<p class="small">Tap to copy HomeHub's address:</p>
+<div class="addr" id="addr"></div>
+<button class="btn" id="copyaddr" type="button">Copy the address</button>
+<ol><li>Open the <b>Muse</b> app.</li><li>Go to <b>Settings</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
+<li>Paste the address and save.</li><li>Muse opens HomeHub. Check it says your name, then tap <b>Allow</b>.</li></ol>
+<p class="note">Muse will ask you first before it changes anything in the house. You can turn it off any time in HomeHub under Office.</p>
+<button class="btn soft" data-done="4" type="button">Done, Muse is connected</button></section>
+
+<section class="step" id="s5"><div class="head"><span class="num">5</span><h2>Say hello to your house</h2></div>
+<p class="small">Back in Muse, say this word for word:</p>
+<div class="say" id="say">Start with my house.</div>
+<button class="btn" id="copysay" type="button">Copy it</button>
+<p class="small">Muse reads HomeHub's instructions, then asks you a few easy questions about your home. Answer like you would to a friend. What it learns shows up in HomeHub for you to accept.</p>
+<button class="btn soft" data-done="5" type="button">Done, I said it</button></section>
+
+<section class="finish hide" id="fin"><img src="kit/guide-hop.webp" alt=""><h1>You are all set</h1><p>HomeHub and Muse now work together on your house. Open HomeHub any time to see what Muse suggested.</p></section>
+
+<details><summary>Something not working?</summary>
+<p><b>Muse says it cannot connect:</b> check the address was pasted whole, with nothing before or after it, then try again.</p>
+<p><b>No Allow screen:</b> sign in with the same email you used in step 2.</p>
+<p><b>Anything else:</b> take a screenshot and send it to Robin. That is exactly what he needs.</p></details>
+<button class="link" id="reset" type="button">Start this checklist over</button>
+</main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), join=q.get("join")||"";
+  var android=/Android/i.test(navigator.userAgent), ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var face=android?"your fingerprint":"Face ID";
+  document.querySelectorAll(".face").forEach(function(e){e.textContent=face;});
+  var $=function(i){return document.getElementById(i);};
+  var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+  var origin=location.origin, base=location.pathname.replace(/[^\/]*$/,"");
+  var addr=origin+"/mcp"; $("addr").textContent=addr;
+  $("s1ios").classList.toggle("hide",!ios); $("s1android").classList.toggle("hide",ios);
+  if(join){ $("joinbtn").href=origin+base+"?join="+encodeURIComponent(join); $("joinbtn").classList.remove("hide"); } else $("nojoin").classList.remove("hide");
+  var done={}; try{done=JSON.parse(store.get("hh-start")||"{}");}catch(e){}
+  function paint(){
+    var n=0; for(var i=1;i<=5;i++){ var d=!!done[i]; if(d)n++; $("s"+i).classList.toggle("done",d); }
+    $("bar").style.width=(n*20)+"%"; $("count").textContent=n+" of 5 done";
+    $("fin").classList.toggle("hide",n<5);
+  }
+  document.querySelectorAll("[data-done]").forEach(function(b){ b.onclick=function(){ var i=b.getAttribute("data-done"); done[i]=true; store.set("hh-start",JSON.stringify(done)); paint();
+    var nx=$("s"+(Number(i)+1)); if(nx) nx.scrollIntoView({behavior:"smooth",block:"start"}); }; });
+  $("reset").onclick=function(){ done={}; store.set("hh-start","{}"); paint(); window.scrollTo({top:0,behavior:"smooth"}); };
+  function copier(btn,text,label){ btn.onclick=function(){
+    var ok=function(){ btn.textContent="Copied"; setTimeout(function(){btn.textContent=label;},1800); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok,function(){ btn.textContent="Press and hold the text to copy"; });
+    else btn.textContent="Press and hold the text to copy"; }; }
+  copier($("copyaddr"),addr,"Copy the address"); copier($("copysay"),"Start with my house.","Copy it");
+  var deferred=null; window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; $("installbtn").classList.remove("hide"); });
+  $("installbtn").onclick=function(){ if(deferred){ deferred.prompt(); deferred=null; $("installbtn").classList.add("hide"); } };
+  paint();
+})();
+</script>
+</body>
+</html>

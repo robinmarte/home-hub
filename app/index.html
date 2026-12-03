@@ -1075,6 +1075,7 @@ async function importHouse(file){ let j=null; try{ j=JSON.parse(await file.text(
 /* sharing the house (b014, Dec 3, 2026): on the hosted app the owner makes a one time invite link, good for 7 days;
    whoever signs in through it joins this household. Inside claude.ai, sharing is claude.ai's own. */
 let inviteLink=null;
+function startLink(){ try{ const t=new URL(inviteLink).searchParams.get("join"); return new URL("start.html",location.href).href+"?join="+encodeURIComponent(t); }catch(e){ return inviteLink; } }
 /* several houses (Robin, Dec 3, 2026): anyone can start their own house, be invited into others, switch between them and
    pin one as the default that opens first. Each house is its own place: its own rooms, people, wants and money view. */
 function housesCard(){ if(!HOSTED) return ""; const H=window.HOMEHUB_HOUSES||[], cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id;
@@ -2648,7 +2649,7 @@ document.addEventListener("click",async e=>{
   if(act==="houseopen"){ window.HOMEHUB_SWITCH&&window.HOMEHUB_SWITCH(b.dataset.h); return;}
   if(act==="housepin"){ const sb=window.HOMEHUB_SB; const {error}=await sb.rpc("set_default_house",{hid:b.dataset.h}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>h.is_default=h.household_id===b.dataset.h); flash("That house opens first now."); render(); return;}
   if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+error.message);return;} inviteLink=location.origin+location.pathname+"?join="+data; render(); return;}
-  if(act==="shareinvite"){ if(!inviteLink) return; try{ if(navigator.share){ await navigator.share({title:"Join our HomeHub",text:"Come into our house on HomeHub",url:inviteLink}); } else { await navigator.clipboard.writeText(inviteLink); flash("Link copied."); } }catch(e){} return;}
+  if(act==="shareinvite"){ if(!inviteLink) return; try{ if(navigator.share){ await navigator.share({title:"Join our HomeHub",text:"Come into our house on HomeHub. Open this and follow the steps, it takes about five minutes.",url:startLink()}); } else { await navigator.clipboard.writeText(startLink()); flash("Link copied."); } }catch(e){} return;}
   if(act==="savefile"){const dl=await getDownloads(); if(!dl){flash("Saving is not available here. Drag the picture into Gemini instead.");return;}
     try{const blob=await fetch(b.dataset.u).then(r=>r.blob()); await dl.save({filename:b.dataset.n,data:blob}); flash("Saved.");}catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save it. Drag the picture into Gemini instead."); } return;}
   if(act==="paintnow"){const x=S.room_photos.find(y=>y._id===b.dataset.pid); if(x) paintPhoto(x); return;}
