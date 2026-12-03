@@ -181,8 +181,9 @@ Versions follow what a person can do in the app. Each published version is tagge
 
 ## v0.4.2, Dec 3, 2026 (published, artifact version 1796306555-944f)
 
-- **First real receipt:** an 8 screenshot BJ's Wholesale order history was read on an iPhone into 33
-  lines and filed, which proved the phone path works end to end.
+- **First real receipt:** a long order history, read from screenshots on an iPhone, was filed as
+  grocery lines. That pass proved the phone path works end to end. The pictures and the lines are not
+  in this repository.
 - **Shelves:** the reader now puts each grocery on the right shelf (Fridge, Freezer or Pantry);
   before, every line landed in the Fridge.
 - **Scene art pipeline:** a new studio job type paints each room as a calm, game like evening scene

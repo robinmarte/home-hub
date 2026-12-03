@@ -1,6 +1,8 @@
 # Roadmap — from personal space to standalone app
 
-## Phase 0 — the space (now)
+**Where this stands on December 3, 2026 (v0.12.0).** The phases below are the original direction, written while HomeHub was a single-household prototype. The running app has since shipped a hosted site, accounts, more than one house, an installable home-screen app, phone notifications, and a connector an agent can paste in. The [changelog](docs/CHANGELOG.md) is what shipped. The list at the bottom is what is still ahead. HomeHub Plus is still a proposal. Nothing is for sale.
+
+## Phase 0 — the space (then)
 
 A single-household prototype running as a Muse space: rooms, the pipeline,
 live prices and totals, grouped mockups (rendered by the assistant and paired
@@ -92,19 +94,17 @@ space can go, before any of it is built natively.
 
 ## Toward a phone app (Dec 2026)
 
-1. **Hosted web app first.** The same page served from its own domain, installable to the home screen on
-   iPhone and Android, with a real database and accounts for each household. iPhone first.
-2. **Phone reminders.** Push notifications for the board: what is due today, a bill coming, a delivery
-   arriving. This is what turns HomeHub into something opened every day.
-3. **Direct agent connections.** An MCP server so any agent can file a receipt, add a task or report a
-   balance, with every write landing in To review.
-4. **Share sheet.** Send a receipt or screenshot to HomeHub straight from the camera roll or a store app.
+1. **Hosted web app.** Shipped. [homehub-app-ddm.pages.dev](https://homehub-app-ddm.pages.dev) is the same page on Cloudflare Pages and Supabase, with accounts, and it installs to the home screen. A first Android package exists outside this repository. There is no store listing yet.
+2. **Phone reminders.** Shipped on the installed hosted app. One morning notification covers what is due, including a bill two days out. A delivery alert is not a separate notification yet.
+3. **Direct agent connections.** Shipped. The connector is `/mcp` on the hosted app. The household chooses whether an agent's writes wait for a person or apply immediately. Deletes always wait. The earlier plan that every write would land in To review is now a choice, not the only mode.
+4. **Share sheet.** Not shipped. A receipt or screenshot still has to be dropped in from inside the app.
 
 ## How it pays for itself
 
-- **The cost that grows is reading:** every receipt read by a model costs money once HomeHub is hosted.
-- **Free:** the house, the board, tasks and a monthly allowance of reads.
-- **HomeHub Plus, a monthly plan:** unlimited reads, the full ledger with growth lines, art for every room,
-  and more than one agent connected.
+These are the rules the product is aimed at. No plan is turned on.
+
+- **The cost that grows is reading.** The hosted reader currently runs on Cloudflare's free Workers AI allowance, which covers a few dozen pictures a day and cannot be charged.
+- **Free:** the house, the board, tasks, and that free allowance of reads.
+- **HomeHub Plus, a monthly plan, not for sale:** unlimited reads, the full ledger with growth lines, art for every room, and more than one agent connected.
 - **Bring your own agent:** households that connect their own agent for reading pay nothing for it.
 - **Never:** selling household data, or ads inside the house.
