@@ -8,6 +8,15 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.7.1, Dec 3, 2026 (published, artifact version 1796321766-03b7)
+
+- **The hosted HomeHub is live** at https://homehub-app-ddm.pages.dev on free Supabase and Cloudflare Pages plans:
+  sign in by emailed link, installable to the home screen, private photo storage, updates on every push to the
+  `hosted` branch of the product repo.
+- **Move this house:** the Office in the claude.ai version saves the whole house (paintings and photos included) into
+  one file on your own device; the Office in the hosted version brings that file in.
+- Not in the hosted version yet: reading receipts, which needs a paid AI service there.
+
 ## v0.7.0, Dec 3, 2026 (published, artifact version 1796320186-73a2)
 
 - **Tomo, the house guide:** one HomeHub agent replaces the four plush pets in the foyer. Tomo is a small paper lantern

@@ -1036,7 +1036,27 @@ V.paintings=()=>{
   return h;
 };
 V.rooms=()=>`<section class="sec"><span class="eyebrow">Every door in the house</span><h1>Rooms</h1></section>${SAMPLE&&!S.rooms.length?`<div class="empty"><b>No rooms yet.</b><span>Your house starts empty. Add the first room below; each one becomes a door off the foyer.</span></div>`:""}<section class="doors">${roomDoors()}${door("#room-none",null,"Hallway","Finds without a room",7)}</section>${SAMPLE?addRoomForm():""}`;
-V.office=()=>`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
+/* moving a house (v0.7.1, Dec 3, 2026): the claude.ai version saves the whole house, paintings and photos included,
+   into one file on the person's own device; the hosted version brings that file in. Nothing passes through anyone else. */
+const HOSTED=!!window.HOMEHUB_SUPABASE;
+async function exportHouse(){ const dl=await getDownloads(); if(!dl){flash("Saving a file is not available in this view.");return;}
+  flash("Packing the house. Paintings take a moment.");
+  const out={format:"homehub-house",version:1,exported_at:new Date().toISOString(),collections:{},files:{}};
+  COLS.forEach(c=>{ const m={}; (S[c]||[]).forEach(x=>{const {_id,...rest}=x; m[_id]=rest;}); out.collections[c]=m; });
+  const urls=new Set(); S.room_photos.forEach(x=>x.url&&urls.add(x.url)); S.mockups.forEach(x=>{x.after_url&&urls.add(x.after_url);x.before_url&&urls.add(x.before_url);}); S.items.forEach(x=>x.image_url&&urls.add(x.image_url));
+  for(const u of urls){ if(!/^\/_blob\//.test(u)) continue; try{ const bl=await fetch(u).then(r=>r.blob()); out.files[u]=await new Promise(res=>{const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(bl);}); }catch(e){} }
+  const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
+  try{ await dl.save({filename:"homehub-house-"+today()+".json",data:blob}); flash("Saved. Open the hosted HomeHub and bring it in from the Office."); }catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save the file."); } }
+async function importHouse(file){ let j=null; try{ j=JSON.parse(await file.text()); }catch(e){} if(!j||j.format!=="homehub-house"){flash("That is not a HomeHub house file.");return;}
+  const have=COLS.reduce((n,c)=>n+(S[c]||[]).length,0); if(have>3&&!confirm("This house already has things in it. Bring the file in on top of them?")) return;
+  flash("Bringing the house in. Paintings first.");
+  const ok=await W(async()=>{ const map={}; for(const [u,dataUrl] of Object.entries(j.files||{})){ if(!assets) break; const bl=await fetch(dataUrl).then(r=>r.blob()); const up=await assets.upload(new File([bl],u.split("/").pop()+"."+(bl.type.split("/")[1]||"jpg"),{type:bl.type})); map[u]=up.url; }
+    const fix=v=>typeof v==="string"&&map[v]?map[v]:v;
+    for(const [c,docs] of Object.entries(j.collections||{})){ if(!COLS.includes(c)) continue; for(const [id,d] of Object.entries(docs)){ const x=Object.assign({},d); ["url","after_url","before_url","image_url"].forEach(k=>{if(k in x) x[k]=fix(x[k]);}); await db.collection(c).doc(id).set(x); } }
+    await log("move",`Brought the house in from a file saved ${fd(j.exported_at)}`); },"The house is in.");
+  if(ok) location.hash="#foyer"; }
+function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To the hosted HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Open HomeHub inside Claude, go to the Office and tap Save a copy of the house. Then pick that file here. Rooms, wants, receipts, paintings and the CFO's figures come along exactly as they are.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves every room, want, receipt, painting and the CFO's figures into one file on this device, for the hosted HomeHub to bring in. The file holds your household's data, so keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
+V.office=()=>moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
   <section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`;
 
 function activityFeed(){
@@ -2503,6 +2523,7 @@ document.addEventListener("click",async e=>{
     await W(async()=>{await db.doc("receipts/"+rc._id).update({lines});await log("kitchen",`Used up: ${cl(lines[Number(b.dataset.ix)].name)}`);},"Marked used up.");return;}
   if(act==="water"){const p=S.plants.find(x=>x._id===b.dataset.pid); if(!p) return; const t=today(); const nd=new Date(d(t).getTime()+(Number(p.cadence_days)||7)*864e5);
     await W(async()=>{await db.doc("plants/"+p._id).update({care_log:(p.care_log||[]).concat([{at:new Date().toISOString(),kind:"watered"}]),next_due:localISO(nd)});await log("plant",`Watered ${cl(p.name)}`);},"Watered.");return;}
+  if(act==="exporthouse"){exportHouse(); return;}
   if(act==="savefile"){const dl=await getDownloads(); if(!dl){flash("Saving is not available here. Drag the picture into Gemini instead.");return;}
     try{const blob=await fetch(b.dataset.u).then(r=>r.blob()); await dl.save({filename:b.dataset.n,data:blob}); flash("Saved.");}catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save it. Drag the picture into Gemini instead."); } return;}
   if(act==="paintnow"){const x=S.room_photos.find(y=>y._id===b.dataset.pid); if(x) paintPhoto(x); return;}
@@ -2546,6 +2567,7 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("change",async e=>{
   const el=e.target; const act=el.dataset?.act; if(!act) return;
+  if(act==="importhouse"){const f=el.files&&el.files[0]; if(f) importHouse(f); el.value=""; return;}
   if(act==="psheetfile"){const f=el.files&&el.files[0]; if(f) savePhotoSheet(f); return;} const id=el.dataset.id; const i=id?by("items",id):null;
   if(act==="wants"&&i){const v=el.checked; const patch={wants_it:v}; if(!v&&i.status==="ready") patch.status="keep";
     await W(async()=>{await db.doc("items/"+i._id).update(patch);await log("gate",`Wants it set to ${v?"yes":"no"}: ${cl(i.name)}`,{item_id:i.id});},"Saved.");}

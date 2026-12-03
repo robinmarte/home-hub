@@ -28,7 +28,7 @@
     const { data, error } = await sb.from("members").select("household_id,role").limit(1);
     if (error) throw error;
     if (data && data.length) return data[0];
-    const name = (prompt("Name your household, for example The Lee home") || "Our home").slice(0, 60);
+    const name = "Our home"; // renamed in the app's own setup; no browser dialog on first sign in
     const { data: hid, error: e2 } = await sb.rpc("create_household", { hh_name: name });
     if (e2) throw e2;
     return { household_id: hid, role: "owner" };
