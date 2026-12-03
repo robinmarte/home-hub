@@ -26,17 +26,28 @@
   function ungate() { document.getElementById("hhgate")?.remove(); }
   let alertLater = null;
   async function household() {
+    // an invite first: joining makes that house the one to open
     const join = new URLSearchParams(location.search).get("join") || localStorage.getItem("hh-join");
-    if (join) { const { error: je } = await sb.rpc("join_household", { invite_code: join }); localStorage.removeItem("hh-join");
-      history.replaceState(null, "", location.pathname + location.hash); if (je) alertLater = je.message; }
-    const { data, error } = await sb.from("members").select("household_id,role,joined_at").order("joined_at", { ascending: false }).limit(1);
+    let joined = null;
+    if (join) { const { data: jh, error: je } = await sb.rpc("join_household", { invite_code: join }); localStorage.removeItem("hh-join");
+      history.replaceState(null, "", location.pathname + location.hash); if (je) alertLater = je.message; else joined = jh; }
+    const { data: houses, error } = await sb.rpc("my_houses");
     if (error) throw error;
-    if (data && data.length) return data[0];
-    const name = "Our home"; // renamed in the app's own setup; no browser dialog on first sign in
-    const { data: hid, error: e2 } = await sb.rpc("create_household", { hh_name: name });
-    if (e2) throw e2;
-    return { household_id: hid, role: "owner" };
+    window.HOMEHUB_HOUSES = houses || [];
+    if (!houses || !houses.length) {
+      const { data: hid, error: e2 } = await sb.rpc("create_household", { hh_name: "Our home" });
+      if (e2) throw e2;
+      await sb.rpc("set_default_house", { hid });
+      window.HOMEHUB_HOUSES = [{ household_id: hid, name: "Our home", role: "owner", is_default: true, people: 1 }];
+      return window.HOMEHUB_HOUSES[0];
+    }
+    // which house to open: the one just joined, then the one chosen on this device, then the pinned default, then the newest
+    let pick = null; try { pick = joined || localStorage.getItem("hh-house"); } catch (x) {}
+    const m = houses.find((h) => h.household_id === pick) || houses.find((h) => h.is_default) || houses[0];
+    try { localStorage.setItem("hh-house", m.household_id); } catch (x) {}
+    return m;
   }
+  window.HOMEHUB_SWITCH = (hid) => { try { localStorage.setItem("hh-house", hid); } catch (x) {} location.hash = "#foyer"; location.reload(); };
   async function start(session) {
     await bodyReady();
     if (!session) {

@@ -610,6 +610,7 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 @media (max-width:600px){.noren{width:104px}.noren .cloth{height:164px}.guide{bottom:192px}.sc-level{bottom:208px}}
 /* v0.7.2: the painted foyer comes first on phones too; the setup steps follow it */
 @media (max-width:600px){.setup{order:0!important}}
+.housechip{position:absolute;top:14px;right:16px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(18,13,10,.55);border:1px solid rgba(243,185,96,.2);color:#f1e6cf;text-decoration:none;font-size:13px;backdrop-filter:blur(8px)}
 /* walking between rooms: a slow fade, like a door sliding */
 #view.walk{animation:walkin .6s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion: reduce){.scene-art img,.scene-light::after,.motes i,.scpet img.pet,.noren .cloth,img.pet.working{animation:none!important}.motes{display:none}}
@@ -1040,6 +1041,29 @@ V.paintings=()=>{
   return h;
 };
 V.rooms=()=>`<section class="sec"><span class="eyebrow">Every door in the house</span><h1>Rooms</h1></section>${SAMPLE&&!S.rooms.length?`<div class="empty"><b>No rooms yet.</b><span>Your house starts empty. Add the first room below; each one becomes a door off the foyer.</span></div>`:""}<section class="doors">${roomDoors()}${door("#room-none",null,"Hallway","Finds without a room",7)}</section>${SAMPLE?addRoomForm():""}`;
+/* phone notifications (hosted, Dec 3, 2026): once the app is on the home screen and the person says yes, the guide
+   rings their phone at 9 AM on the day a chore or plant is due and two days before a bill from the CFO. The phone works
+   out these alerts from the house's own records and hands them to the site's sender; nothing is invented. */
+async function pushReg(){ if(!("serviceWorker" in navigator)||!("PushManager" in window)) return null; return navigator.serviceWorker.ready; }
+function at9(day){ const d0=d(day); if(!d0) return null; const x=new Date(d0); x.setHours(9,0,0,0); return x; }
+function pushAlerts(){ const L=[], now=Date.now(), add=(id,when,title,body,url)=>{ if(when&&when.getTime()>now-36e5&&when.getTime()<now+30*864e5) L.push({id,at:when.toISOString(),title,body,url}); };
+  const g=guideName();
+  openTasks().forEach(x=>x.due&&add("task-"+x._id+"-"+x.due,at9(x.due),g+" from HomeHub",`Due today: ${cl(x.title||x.name||"a chore")}`,"./#today"));
+  openMaint().forEach(x=>x.due&&add("maint-"+x._id+"-"+x.due,at9(x.due),g+" from HomeHub",`Due today: ${cl(x.title||x.name||"house care")}`,"./#today"));
+  S.plants.forEach(p=>p.next_due&&add("plant-"+p._id+"-"+p.next_due,at9(p.next_due),g+" from HomeHub",`${cl(p.name)} wants water today`,"./#garden"));
+  if(CFO.status().ok) CFO.bills().forEach(b=>{ const w=at9(b.date); if(w){ w.setDate(w.getDate()-2); add("bill-"+b.date+"-"+learnKey(b.bill),w,g+" from HomeHub",`Bill in two days: ${cl(b.bill)}${b.amount_cents!=null?", "+money(b.amount_cents):""} (CFO, as of ${fd(b.as_of)})`,"./#bank"); } });
+  return L.slice(0,60); }
+async function pushToken(){ const {data}=await window.HOMEHUB_SB.auth.getSession(); return data&&data.session&&data.session.access_token; }
+async function pushPost(route,body){ return fetch("api/push/"+route,{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+(await pushToken())},body:JSON.stringify(body)}).then(r=>r.json().catch(()=>({}))); }
+async function pushOn(){ const reg=await pushReg(); if(!reg){ flash("This phone needs HomeHub on the home screen first: Share, then Add to Home Screen, then open it from there."); return; }
+  const ok=await Notification.requestPermission(); if(ok!=="granted"){ flash("Notifications stay off. You can turn them on later in Settings."); return; }
+  const {key}=await fetch("api/push/key").then(r=>r.json()); const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"==".slice(0,(4-key.length%4)%4)),c=>c.charCodeAt(0))});
+  const j=sub.toJSON(); await pushPost("plan",{subscription:j,alerts:pushAlerts()}); await pushPost("test",{subscription:j,title:guideName()+" from HomeHub",body:"I will ring here when something in the house needs you."});
+  ls.set("hh-push","1"); ls.set("hh-push-plan",String(Date.now())); flash("Notifications are on."); render(); }
+async function pushReplan(){ if(!HOSTED||ls.get("hh-push")!=="1") return; if(Date.now()-Number(ls.get("hh-push-plan")||0)<30*60e3) return; ls.set("hh-push-plan",String(Date.now()));
+  try{ const reg=await pushReg(); const sub=reg&&await reg.pushManager.getSubscription(); if(sub) await pushPost("plan",{subscription:sub.toJSON(),alerts:pushAlerts()}); }catch(e){} }
+function pushCard(){ if(!HOSTED) return ""; const on=ls.get("hh-push")==="1", installed=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  return `<section class="sec"><div class="sec-head"><h2>Notifications</h2><span class="micro">${on?"On for this phone":"Off"}</span></div><div class="panel"><p class="small">${guideName()} rings this phone at 9 AM when a chore or a plant is due, and two days before a bill the CFO reported. ${installed?"":"On an iPhone, add HomeHub to the home screen first (Share, then Add to Home Screen) and open it from there."}</p><button class="btn red" type="button" data-act="pushon" style="align-self:flex-start">${on?"Send a test and refresh the plan":"Let "+esc(guideName())+" ring my phone"}</button></div></section>`; }
 /* moving a house (v0.7.1, Dec 3, 2026): the claude.ai version saves the whole house, paintings and photos included,
    into one file on the person's own device; the hosted version brings that file in. Nothing passes through anyone else. */
 const HOSTED=!!window.HOMEHUB_SUPABASE;
@@ -1062,11 +1086,18 @@ async function importHouse(file){ let j=null; try{ j=JSON.parse(await file.text(
 /* sharing the house (b014, Dec 3, 2026): on the hosted app the owner makes a one time invite link, good for 7 days;
    whoever signs in through it joins this household. Inside claude.ai, sharing is claude.ai's own. */
 let inviteLink=null;
+/* several houses (Robin, Dec 3, 2026): anyone can start their own house, be invited into others, switch between them and
+   pin one as the default that opens first. Each house is its own place: its own rooms, people, wants and money view. */
+function housesCard(){ if(!HOSTED) return ""; const H=window.HOMEHUB_HOUSES||[], cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id;
+  return `<section class="sec" id="houses"><div class="sec-head"><h2>Your houses</h2><span class="micro">${H.length} ${H.length===1?"house":"houses"}</span></div>
+   <div class="rows">${H.map(h=>`<div class="row"><span class="r-main"><b class="small">${esc(h.name||"A house")}${h.household_id===cur?" · open now":""}</b><span class="micro">${h.role==="owner"?"Yours":"You were invited"} · ${h.people} ${h.people===1?"person":"people"}${h.is_default?" · opens first":""}</span></span><span class="btns">${h.household_id===cur?"":`<button class="btn" type="button" data-act="houseopen" data-h="${esc(h.household_id)}">Open</button>`}${h.is_default?"":`<button class="btn ghost" type="button" data-act="housepin" data-h="${esc(h.household_id)}">Open first</button>`}</span></div>`).join("")}</div>
+   <form class="panel" data-form="housenew" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 200px"><label for="hnew">Start another house</label><input type="text" id="hnew" maxlength="60" placeholder="For example, Mom's place"></div><button class="btn red" type="submit">Start it</button></form>
+   ${(window.HOMEHUB_HOUSEHOLD||{}).role==="owner"?`<form class="panel" data-form="houserename" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 200px"><label for="hren">Name of this house</label><input type="text" id="hren" maxlength="60" value="${esc((H.find(h=>h.household_id===cur)||{}).name||"")}"></div><button class="btn" type="submit">Rename</button></form>`:""}</section>`; }
 function inviteCard(){ if(!HOSTED) return ""; const owner=(window.HOMEHUB_HOUSEHOLD||{}).role==="owner";
   return `<section class="sec"><div class="sec-head"><h2>Invite someone in</h2><span class="micro">They join this house, not a new one</span></div><div class="panel">${owner?(inviteLink?`<p class="small">Send this link. It works once, for 7 days. When they sign in through it, they are in this house with you.</p><input type="text" readonly value="${esc(inviteLink)}" onclick="this.select()"><div class="btns"><button class="btn red" type="button" data-act="shareinvite">Share the link</button><button class="btn ghost" type="button" data-act="makeinvite">Make a new one</button></div>`:`<p class="small">Make a one time link for someone who lives here. They sign in with their own email and land in this house.</p><button class="btn red" type="button" data-act="makeinvite" style="align-self:flex-start">Make an invite link</button>`):`<p class="small">Only the person who started this house can invite others.</p>`}</div></section>`; }
 function guideCard(){ return `<section class="sec"><div class="sec-head"><h2>Your house guide</h2><span class="micro">The little lantern in the foyer</span></div><form class="panel" data-form="guidename" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap"><img src="${kitSrc("guide-wave")}" width="64" height="64" alt=""><div class="field" style="flex:1 1 180px"><label for="gname">Name</label><input type="text" id="gname" maxlength="24" value="${esc(guideName())}"></div><button class="btn red" type="submit">Save</button></form></section>`; }
 function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To the hosted HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Open HomeHub inside Claude, go to the Office and tap Save a copy of the house. Then pick that file here. Rooms, wants, receipts, paintings and the CFO's figures come along exactly as they are.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves every room, want, receipt, painting and the CFO's figures into one file on this device, for the hosted HomeHub to bring in. The file holds your household's data, so keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
-V.office=()=>inviteCard()+guideCard()+moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
+V.office=()=>housesCard()+inviteCard()+pushCard()+guideCard()+moveCard()+`<section class="sec"><span class="eyebrow">Behind the scenes</span><h1>The office</h1><p class="muted">Where the hub is kept honest: price freshness, the parity check against the live space, and how Claude and Atlas operate it.</p></section>
   <section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`;
 
 function activityFeed(){
@@ -1574,6 +1605,7 @@ function guideNews(){
   const painting=S.room_photos.filter(x=>x.painting==="requested"||x.painting==="sent");
   if(painting.length) L.push({pose:"paint",text:`The studio is painting ${painting.length===1?"your "+cl(room(painting[0].room_id)?.name||"room"):painting.length+" rooms"}. Your photo stands in until then.`,href:"#paintings",go:"Studio"});
   agentRoster().filter(a=>a.at&&a.at>seen&&a.key!=="reader").slice(0,2).forEach(a=>L.push({pose:"letter",text:`${a.name}: ${a.doing||AGENT_WORD[a.status]}.`,href:a.href,go:"Open",src:fd(a.at)}));
+  if(HOSTED&&ls.get("hh-push")!=="1") L.push({pose:"bell",text:"I can ring your phone when a chore, a plant or a bill is due.",act:"pushon",rid:"",go:"Turn on"});
   const need=roomsNeedingArt()[0];
   if(need&&!SAMPLE) L.push({pose:"point",text:`I have never seen your ${cl(need.name)}. Show me, and the studio will paint it for its door.`,act:"photoask",rid:need.id,go:"Take a photo"});
   return L;
@@ -1616,7 +1648,7 @@ function sceneHTML(fc,names){
   const pets=A.slice(0,5).map(a=>`<div class="scpet"><button class="scpetbtn" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}" aria-label="${esc(a.name)}">${agentPet(a,48)}</button>${petOpen===a.key?`<div class="bubble small" role="status"><b>${esc(a.name)}</b><span>${esc(a.doing||AGENT_WORD[a.status])}</span>${a.at?`<span class="micro">${esc(fd(a.at))}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("");
   return `<section class="scene tod-${T0}" aria-label="The foyer">
     <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div><div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="scene-top"><span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span></div>
+    <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span></div>
     <a class="sc-board" id="scn-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
     <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}</span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
     ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="Lived in: ${L.pct} percent"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
@@ -2489,6 +2521,7 @@ function render(){
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
   lastView=r;
   if(r.v==="parity") dashScan();
+  if(HOSTED&&ready) pushReplan();
 }
 let lastView={}, viewTx=false;
 /* drag and drop onto the screenshot drop zone */
@@ -2540,7 +2573,11 @@ document.addEventListener("click",async e=>{
   if(act==="water"){const p=S.plants.find(x=>x._id===b.dataset.pid); if(!p) return; const t=today(); const nd=new Date(d(t).getTime()+(Number(p.cadence_days)||7)*864e5);
     await W(async()=>{await db.doc("plants/"+p._id).update({care_log:(p.care_log||[]).concat([{at:new Date().toISOString(),kind:"watered"}]),next_due:localISO(nd)});await log("plant",`Watered ${cl(p.name)}`);},"Watered.");return;}
   if(act==="exporthouse"){exportHouse(); return;}
-  if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite"); if(error){flash("Could not make an invite: "+error.message);return;} inviteLink=location.origin+location.pathname+"?join="+data; render(); return;}
+  if(act==="pushon"){ pushOn().catch(x=>flash("Could not turn notifications on: "+(x&&x.message||x))); return;}
+  if(act==="gohouses"){ e.preventDefault(); location.hash="#office"; setTimeout(()=>document.getElementById("houses")?.scrollIntoView({behavior:"smooth"}),300); return;}
+  if(act==="houseopen"){ window.HOMEHUB_SWITCH&&window.HOMEHUB_SWITCH(b.dataset.h); return;}
+  if(act==="housepin"){ const sb=window.HOMEHUB_SB; const {error}=await sb.rpc("set_default_house",{hid:b.dataset.h}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>h.is_default=h.household_id===b.dataset.h); flash("That house opens first now."); render(); return;}
+  if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+error.message);return;} inviteLink=location.origin+location.pathname+"?join="+data; render(); return;}
   if(act==="shareinvite"){ if(!inviteLink) return; try{ if(navigator.share){ await navigator.share({title:"Join our HomeHub",text:"Come into our house on HomeHub",url:inviteLink}); } else { await navigator.clipboard.writeText(inviteLink); flash("Link copied."); } }catch(e){} return;}
   if(act==="savefile"){const dl=await getDownloads(); if(!dl){flash("Saving is not available here. Drag the picture into Gemini instead.");return;}
     try{const blob=await fetch(b.dataset.u).then(r=>r.blob()); await dl.save({filename:b.dataset.n,data:blob}); flash("Saved.");}catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save it. Drag the picture into Gemini instead."); } return;}
@@ -2622,6 +2659,7 @@ document.addEventListener("submit",async e=>{
   if(kind==="jobs"){const jobs={}; JOBS.forEach(([k])=>{jobs[k]=val("job_"+k);});
     const ok=await W(async()=>{await db.doc("hub/agent_setup").set({jobs,updated_at:new Date().toISOString()});await log("agent","Who does what was updated");},"Saved who does what."); if(ok) render(); return;}
   if(kind==="hname"&&EMPTY_HOUSE){const hn=val("hhn"), mn=val("myn"); const me=S.members.find(m=>String(m.id)==="1");
+    if(HOSTED&&hn&&window.HOMEHUB_SB&&(window.HOMEHUB_HOUSEHOLD||{}).role==="owner"){ try{ await window.HOMEHUB_SB.rpc("rename_house",{hid:window.HOMEHUB_HOUSEHOLD.household_id,new_name:hn}); (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===window.HOMEHUB_HOUSEHOLD.household_id)h.name=hn;}); }catch(e){} }
     const ok=await W(async()=>{await db.doc("hub/household").set({name:hn});if(me) await db.doc("members/"+me._id).update({name:mn||"You"});},SAMPLE?"Saved in this tab only.":"Saved.");
     if(ok) render(); return;}
   if(kind==="person"&&EMPTY_HOUSE){const name=val("pn"); if(!name){flash("Give the person a name.");return;} const nid=nextId("members");
@@ -2721,6 +2759,8 @@ document.addEventListener("submit",async e=>{
       await db.doc("room_photos/"+nid).set({id:nid,room_id:rid,zone_id:zid,url:up.url,asset_id:up.id,kind:"photo",angle:val("rpangle"),painting:"requested",painting_requested_at:now,created_at:now,seq:nid,source:"Uploaded in HomeHub"});
       await log("photo",`New photo of the ${cl(room(rid)?.name||"room")}${val("rpangle")?": "+cl(val("rpangle")):""}`);},"Photo added. It is the cover for now, and it is waiting on the Gemini desk.");
     if(ok) f.reset();}
+  if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
+  if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
   if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set({name:n||"Tomo",named_at:new Date().toISOString()});},"Saved."); if(ok) render(); return;}
   if(kind==="plant"){const nid=nextId("plants"); const cad=Number(val("pcad"))||7; const t=today();
     const ok=await W(async()=>{await db.doc("plants/"+nid).set({id:nid,name:val("pname"),room_id:val("proom")?Number(val("proom")):null,zone_id:null,description:val("pdesc"),light:val("plight"),cadence_days:cad,date_added:t,next_due:localISO(new Date(d(t).getTime()+cad*864e5)),care_log:[],health:"healthy",photos:[]});await log("plant",`Plant added: ${cl(val("pname"))}`);},"Plant added.");

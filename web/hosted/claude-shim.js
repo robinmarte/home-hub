@@ -63,7 +63,18 @@
         return { id: path, url: data.signedUrl };
       },
     };
-    return { use: async (k) => (k === "db" ? db : k === "user" ? user : k === "assets" ? assets : null) };
+    // reading pictures on the hosted app: the site's own free reader (functions/api/read.js)
+    const toDataUrl = (b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
+    const sample = async (prompt, o) => {
+      const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token;
+      const images = await Promise.all(((o && o.images) || []).slice(0, 3).map((b) => typeof b === "string" ? b : toDataUrl(b)));
+      const r = await fetch("api/read", { method: "POST", headers: { "content-type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ prompt, images }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { const e = new Error(j.error || "the reader is not available"); e.code = "reader"; throw e; }
+      return { text: j.text };
+    };
+    sample.limits = async () => ({ images: true });
+    return { use: async (k) => (k === "db" ? db : k === "user" ? user : k === "assets" ? assets : k === "sample" ? sample : null) };
   }
   root.HomeHubHosted = { makeClaude };
   if (typeof module !== "undefined") module.exports = { makeClaude };
