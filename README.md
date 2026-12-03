@@ -9,5 +9,13 @@ product for other households.
 - `DESIGN.md` — the visual language
 - `ROADMAP.md` — from personal space to standalone app
 
-Rule for this repo: product notes only. No personal finances, no account
+## The app
+
+`app/index.html` is the product build of HomeHub: one page that opens in an example household, with
+drawn placeholders in `app/art/` instead of any real home's pictures. Every release here is built by
+`tools/make_pack.py` in the private studio repo and must pass its pack check, which refuses household
+data. The release history is in `docs/CHANGELOG.md` and the design of the system in
+`docs/ARCHITECTURE.md`.
+
+Rule for this repo: product notes and household free product builds only. No personal finances, no account
 details, no private household data — the concept, the model, and the design.
