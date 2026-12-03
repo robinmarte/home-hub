@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d0a">
+<title>Connect to HomeHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#120d0a;--ink:#efe4cd;--muted:#b2a088;--line:rgba(240,214,170,.15);--panel:rgba(32,24,18,.72);--red:#8e2c3a;--red2:#6e1f2b;--brass:#d9b77e;--glow:rgba(243,185,96,.14)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+body{background:radial-gradient(70% 45% at 50% 18%,var(--glow),transparent 70%),radial-gradient(50% 40% at 50% 100%,rgba(142,44,58,.16),transparent 70%),var(--bg);
+  padding:max(24px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+main{width:min(440px,100%);margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.pair{display:flex;align-items:center;gap:14px;margin-top:8px}.pair img{width:96px;height:96px;filter:drop-shadow(0 0 18px rgba(255,205,130,.45))}
+.pair .agent{width:72px;height:72px;border-radius:22px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-family:Fraunces,Georgia,serif;font-size:30px;color:var(--brass)}
+.dots{color:var(--brass);letter-spacing:.3em}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;line-height:1.2;margin:0}
+p{margin:0;color:var(--muted);line-height:1.55;font-size:15px}
+.card{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:18px;margin:0}
+label.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;border:1px solid var(--line);cursor:pointer;background:rgba(10,7,5,.35)}
+label.opt:has(input:checked){border-color:rgba(217,183,126,.65);background:rgba(217,183,126,.08)}
+label.opt input{margin-top:4px;accent-color:#b0813a;width:18px;height:18px;flex:none}
+label.opt img{width:44px;height:44px;flex:none}
+label.opt b{display:block;font-weight:600;color:var(--ink)}label.opt span{color:var(--muted);font-size:14px;line-height:1.45}
+label.opt.off{opacity:.45;cursor:not-allowed}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(10,7,5,.4);color:inherit;font:inherit;font-size:16px}
+button{width:100%;padding:14px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--red),var(--red2));color:#fbefdc;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+button.ghost{background:none;color:var(--brass);font-weight:600;padding:8px}
+button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e8a99a}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script>window.HOMEHUB_KIT_BASE="kit/";</script>
+<script src="hosted/signin.js"></script>
+</head>
+<body>
+<main id="main"><div class="pair"><img src="kit/guide-idle.webp" alt=""></div><h1>Connecting</h1><p>One moment.</p></main>
+<script>
+/* HomeHub connect page (Robin, Dec 3, 2026): where an agent app sends a person to let their agent into a house. The
+   person signs in here (no leaving the app), picks the house, the agent's job and whether it asks first, and taps Allow.
+   The page makes the agent's key as that person (create_agent_key) and passes it back to the agent behind a one time
+   code (api/oauth/code). It never sees a password and never moves money. */
+(async function () {
+  const cfg = window.HOMEHUB_SUPABASE || { url: "https://osooqfzpkcgoazuhihdx.supabase.co", anonKey: "sb_publishable_qZ0CU6ni_JbAkP2Q4CwQyw_-gGH4Nub" };
+  const q = new URLSearchParams(location.search), main = document.getElementById("main");
+  const P = { client_id: q.get("client_id") || "", redirect_uri: q.get("redirect_uri") || "", state: q.get("state") || "",
+    code_challenge: q.get("code_challenge") || "", code_challenge_method: q.get("code_challenge_method") || "S256" };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const stop = (title, text) => { main.innerHTML = `<div class="pair"><img src="kit/guide-sleep.webp" alt=""></div><h1>${esc(title)}</h1><p>${esc(text)}</p>`; };
+  if (!P.client_id || !P.redirect_uri || !P.code_challenge) return stop("Start from your agent", "This page connects an agent to a HomeHub house. Open your agent's connector settings, add HomeHub's connector address, and it brings you back here.");
+  const c = await fetch(`api/oauth/client?client_id=${encodeURIComponent(P.client_id)}&redirect_uri=${encodeURIComponent(P.redirect_uri)}`).then((r) => r.json()).catch(() => ({ ok: false, why: "HomeHub did not answer. Try again in a moment." }));
+  if (!c.ok) return stop("That did not work", c.why);
+  const agent = c.client_name || "Your agent";
+  const sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, experimental: { passkey: true } } });
+  let { data: { session } } = await sb.auth.getSession();
+  if (!session) session = await window.HomeHubSignIn.start(sb, { title: "Connect " + agent, lead: `Sign in to HomeHub to let ${agent} help with your house.`, offerPasskey: true });
+  const { data: houses, error } = await sb.rpc("my_houses");
+  if (error) return stop("The house is not answering", error.message);
+  if (!houses || !houses.length) return stop("No house yet", "Open HomeHub once to start your house, then connect your agent again.");
+  const back = (extra) => { const u = new URL(P.redirect_uri); Object.entries(extra).forEach(([k, v]) => u.searchParams.set(k, v)); if (P.state) u.searchParams.set("state", P.state); location.href = u.toString(); };
+  function render(hid) {
+    const h = houses.find((x) => x.household_id === hid) || houses[0], owner = h.role === "owner", viewer = h.role === "viewer";
+    main.innerHTML = `<div class="pair"><div class="agent">${esc(agent.slice(0, 1).toUpperCase())}</div><span class="dots">· · ·</span><img src="kit/guide-wave.webp" alt=""></div>
+      <h1>Let ${esc(agent)} help with your house?</h1>
+      <p>${esc(agent)} will read your house and file things for you, with a note saying why. It can never pay or order, and nothing gets removed without you.</p>
+      <form id="f" style="display:contents">
+      ${houses.length > 1 ? `<div class="card"><h2>Which house</h2><select id="house">${houses.map((x) => `<option value="${esc(x.household_id)}" ${x.household_id === h.household_id ? "selected" : ""}>${esc(x.name || "A house")}</option>`).join("")}</select></div>` : ""}
+      <div class="card"><h2>${esc(agent)}'s job</h2>
+        <label class="opt"><input type="checkbox" name="job" value="keeper" checked><img src="kit/obj-notebook.webp" alt=""><span><b>Household keeper</b>Chores and reminders, wants and what they cost, receipts, what you own, plants and pets.</span></label>
+        <label class="opt ${owner ? "" : "off"}"><input type="checkbox" name="job" value="money" ${owner ? "" : "disabled"}><img src="kit/obj-piggy.webp" alt=""><span><b>Money keeper</b>${owner ? "Your house's CFO: balances, budgets and bills from what you tell it, each with its date. Lights up the Piggy Bank." : "Only the person who started this house can choose this."}</span></label></div>
+      <div class="card"><h2>How it works with you</h2>
+        <label class="opt"><input type="radio" name="mode" value="propose" checked><span><b>Ask us first</b>Its changes wait in the Office until someone taps Accept.</span></label>
+        <label class="opt ${owner ? "" : "off"}"><input type="radio" name="mode" value="trusted" ${owner ? "" : "disabled"}><span><b>Just do it</b>${owner ? "Changes go straight in, with its name on them. Removals still wait for you." : "Only the person who started this house can choose this."}</span></label></div>
+      ${viewer ? `<p class="msg">You can only look at this house, so you cannot connect an agent to it.</p>` : `<button type="submit" id="go">Allow</button>`}
+      <p class="msg" id="msg" role="status"></p>
+      <button type="button" class="ghost" id="no">Not now</button></form>
+      <p class="small">You can turn ${esc(agent)} off any time in HomeHub, under Office, Connect an agent.</p>`;
+    const sel = document.getElementById("house"); if (sel) sel.onchange = () => render(sel.value);
+    document.getElementById("no").onclick = () => back({ error: "access_denied" });
+    const f = document.getElementById("f");
+    f.onsubmit = async (e) => { e.preventDefault();
+      const roles = [...f.querySelectorAll('input[name="job"]:checked')].map((x) => x.value), mode = f.querySelector('input[name="mode"]:checked').value;
+      const msg = document.getElementById("msg"), go = document.getElementById("go");
+      if (!roles.length) { msg.textContent = "Pick at least one job."; return; }
+      go.disabled = true; msg.textContent = "Connecting.";
+      const { data: k, error: e1 } = await sb.rpc("create_agent_key", { hid: h.household_id, key_name: agent, key_mode: mode, key_roles: roles });
+      if (e1) { go.disabled = false; msg.textContent = e1.message.replace(/[-‐-―]/g, " "); return; }
+      const r = await fetch("api/oauth/code", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...P, agent_key: k.key }) }).then((x) => x.json()).catch(() => ({}));
+      if (!r.redirect) { go.disabled = false; msg.textContent = r.error || "HomeHub could not finish. Try again."; return; }
+      main.innerHTML = `<div class="pair"><img src="kit/guide-hop.webp" alt=""></div><h1>${esc(agent)} is in</h1><p>Taking you back to ${esc(agent)}. Ask it to start with your house.</p>`;
+      setTimeout(() => (location.href = r.redirect), 600);
+    };
+  }
+  render((houses.find((x) => x.is_default) || houses[0]).household_id);
+})();
+</script>
+</body>
+</html>

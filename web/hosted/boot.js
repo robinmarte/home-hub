@@ -8,7 +8,7 @@
   let release; const ready = new Promise((r) => (release = r));
   window.claude = { use: async (k) => (await ready).use(k) };
   if (!cfg.url || !cfg.anonKey || !window.supabase) { console.warn("HomeHub hosted: no Supabase config"); return; }
-  const sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+  const sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, detectSessionInUrl: true, experimental: { passkey: true } } });
   window.HOMEHUB_SB = sb;
   const css = `.hh-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 50% at 50% 35%,rgba(243,185,96,.14),transparent 70%),#120d0a;color:#efe4cd;font-family:Figtree,system-ui,sans-serif}
   .hh-gate form{width:min(380px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -51,21 +51,18 @@
   async function start(session) {
     await bodyReady();
     if (!session) {
-      const g = gate(`<form id="hhsign"><img src="kit/guide-wave.webp" alt=""><h1>Welcome home</h1><p>${new URLSearchParams(location.search).get("join")?"You have been invited into a house. ":""}Sign in with your email. I will send you a link; open it on this phone and you are in.</p><input type="email" id="hhemail" required placeholder="you@example.com" autocomplete="email"><button>Send my link</button><p id="hhmsg"></p></form>`);
+      // sign in happens inside the app: password (filled by the phone), or a code typed here (hosted/signin.js)
       const jc = new URLSearchParams(location.search).get("join"); if (jc) { try { localStorage.setItem("hh-join", jc); } catch (x) {} }
-      g.querySelector("form").onsubmit = async (e) => { e.preventDefault(); const email = g.querySelector("#hhemail").value.trim();
-        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-        g.querySelector("#hhmsg").textContent = error ? "That did not send: " + error.message : "Check your email for the link."; };
-      return;
+      ungate();
+      session = await window.HomeHubSignIn.start(sb, { lead: jc ? "You have been invited into a house. Sign in, or get a code if you are new." : "Sign in to your house." });
     }
     try {
       const m = await household(); ungate();
-      window.HOMEHUB_HOUSEHOLD = m; window.HOMEHUB_USER_EMAIL = (session.user && session.user.email) || "";
+      window.HOMEHUB_HOUSEHOLD = m; window.HOMEHUB_USER = session.user || {}; window.HOMEHUB_USER_EMAIL = (session.user && session.user.email) || "";
       release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role }));
       if (alertLater) setTimeout(() => alert("The invite did not work: " + alertLater), 600);
     } catch (e) { gate(`<form><img src="kit/guide-sleep.webp" alt=""><h1>The house is not answering</h1><p>${String(e.message || e).replace(/</g, "&lt;")}</p></form>`); }
   }
-  let started = false;
-  sb.auth.onAuthStateChange((_ev, session) => { if (session && !started) { started = true; start(session); } });
-  sb.auth.getSession().then(({ data }) => { if (!started) { if (data.session) { started = true; start(data.session); } else start(null); } });
+  // a session saved on this device opens the house straight away; an old emailed link still works too
+  sb.auth.getSession().then(({ data }) => start(data.session || null));
 })();

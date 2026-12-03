@@ -8,6 +8,23 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.10.0, Dec 3, 2026 (hosted, and live artifact version 1796331949-af01)
+
+- **HomeHub's connector: one address, plug and play.** Agent apps that take a custom connector, such as Meta's Muse
+  (Settings, then Connectors, then Add custom connector), paste `https://homehub-app-ddm.pages.dev/mcp`. HomeHub opens
+  to sign in, pick the house, the agent's job and whether it asks first; one tap on Allow and the agent is in.
+- **Jobs for agents:** Household keeper (chores, wants, receipts, what you own) and Money keeper (the house's CFO:
+  balances, budgets and bills from figures you give it, each dated, feeding the Piggy Bank and bill reminders). Each job
+  comes with a playbook the agent gets every time it starts: how to set up the house in its first session, what to file
+  and how, its rhythm after that. Only a house's owner can name a money keeper.
+- **Sign in without leaving the app:** Face ID (fingerprint on Android) through a passkey, or a password your phone fills
+  in. New people make an account right in the app; nothing is emailed. The Office has a Signing in card to save a
+  password, turn on Face ID and sign out.
+- **Tomo is Tomo again** in Robin's house.
+- **The installed app looks the part:** an Android icon that keeps Tomo whole inside the round crop, with the lantern
+  glow; shortcuts to Today, Add a find and the Piggy Bank; the Android build job on the Forge fixed for Windows.
+- The Piggy Bank names whichever agent wrote the money picture, instead of always "Grokbot CFO".
+
 ## v0.9.0, Dec 3, 2026 (hosted, and live artifact version 1796329247-07f3)
 
 - **Connect an agent (hosted):** the Office makes a key for any agent a household uses, such as Gio's Muse. A Suggest
