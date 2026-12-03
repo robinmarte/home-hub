@@ -427,6 +427,138 @@ img.lounge{filter:url(#lounge)}
   .hero{padding:7px;border-radius:16px}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+/* ===== v0.6.0 calm layer (Robin, Dec 3, 2026: redo the UI so it all flows with the foyer painting, calm like the
+   summer holiday references). One warm palette taken from the painting, no hard ink outlines or printed offset shadows,
+   soft lamp light, hairline borders, painted medallions from the Gemini kit, and slow motion that stops for reduced motion. */
+:root:not([data-theme="light"]){
+  --ground:#120d0a; --panel:#1c1511; --panel2:#251c16; --trim:#211913;
+  --rule:rgba(240,214,170,.09); --ink:rgba(240,214,170,.10); --ink-soft:rgba(240,214,170,.08); --print:transparent;
+  --fg:#efe4cd; --muted:#b2a088; --faint:#7a6957;
+  --burgundy:#d08466; --lamp:#eeb46a; --gold:#e6b06a; --red:#d9826c; --green:#9fb88a; --brass:#dcae6a;
+  --shadow:0 12px 34px rgba(0,0,0,.34); --glow:0 0 0 1px rgba(243,185,96,.10),0 14px 34px rgba(0,0,0,.4);
+  --wash:linear-gradient(180deg,rgba(243,190,120,.05),rgba(243,190,120,0) 46%);
+  --r:18px;
+}
+body{background:radial-gradient(900px 520px at 50% -6%,rgba(243,185,96,.08),transparent 70%),radial-gradient(1400px 900px at 50% 115%,rgba(0,0,0,.55),transparent 70%),var(--ground)!important}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{gap:48px}
+.top{background:rgba(18,13,10,.78);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);border-bottom:1px solid var(--rule);box-shadow:none}
+.sec-head{border-bottom:1px solid var(--rule)}
+h1,h2{letter-spacing:-.01em}
+.eyebrow{letter-spacing:.2em;color:var(--burgundy);opacity:.9}
+
+/* one material for every surface: a dark lacquered panel lit faintly from above */
+.gcard,.lcard,.acc,.member,.tile,.zone,.hero,.panel,.rows,.tabs,.tablewrap,.step,.tour,.day,.petcard,.finder-in,.verdict{
+  background:var(--wash),var(--panel);border:1px solid var(--rule)!important;box-shadow:var(--shadow);border-radius:var(--r)}
+.gcard::before{height:1px;border:0;background:linear-gradient(90deg,transparent,rgba(243,185,96,.38),transparent);inset:0 18px auto}
+.gcard,.tile,.acc,.member{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s}
+.gcard:hover,.tile:hover,a.acc:hover,.member:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.42);border-color:rgba(243,185,96,.22)!important}
+.row{border-top:1px solid var(--rule)}
+.empty{border:1px dashed var(--rule);background:var(--wash),rgba(28,21,17,.6)}
+.btn{border:1px solid var(--rule);background:var(--panel2);box-shadow:none;transition:background .4s,border-color .4s,transform .4s}
+.btn:hover{transform:translateY(-1px);box-shadow:none;border-color:rgba(243,185,96,.3)}
+.btn:active{transform:none}
+.btn.red{background:linear-gradient(180deg,#8e2c3a,#6e1f2b);border-color:rgba(255,200,180,.12);box-shadow:0 6px 16px rgba(110,31,43,.35)}
+input[type=text],input[type=number],input[type=date],input[type=url],select,textarea{background:rgba(10,7,5,.35);border:1px solid var(--rule);border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:rgba(243,185,96,.4)!important}
+.stamp{border-width:1.5px;transform:none;border-radius:999px;letter-spacing:.12em;opacity:.9}
+.chip{border-color:var(--rule)}
+
+/* price tags become quiet lacquered tickets */
+.stub{background:var(--wash),var(--panel);color:var(--fg);box-shadow:inset 0 0 0 1px var(--rule)}
+.stub-bar{background:rgba(110,31,43,.55);color:#f3e2cf;border-bottom:1px solid var(--rule);letter-spacing:.16em}
+.stub-label,.stub-tear .micro{color:var(--muted)}
+.stub-note{color:var(--muted)}
+.stub-tear{border-left:1px dashed rgba(240,214,170,.16)}
+.stub-tear .stamp{color:var(--lamp)}
+.catbar{background:rgba(110,31,43,.78);border-bottom:1px solid var(--rule)}
+@media (max-width:760px){.stub-tear{border-top:1px dashed rgba(240,214,170,.16)}}
+
+/* framed paintings */
+.hero{padding:8px}.hero>img,.hero>svg.scene{border:0;border-radius:13px;box-shadow:inset 0 0 0 1px var(--rule)}
+.zone-photo{border:0;box-shadow:var(--shadow)}
+
+/* the wood floor, quieter */
+.floor{height:48px;border-top:1px solid var(--rule);background:repeating-linear-gradient(90deg,transparent 0 179px,rgba(0,0,0,.25) 179px 180px),linear-gradient(180deg,#3b291c,#24180f);box-shadow:inset 0 1px 0 rgba(255,220,170,.08)}
+.floor-in{padding-top:14px;font-size:13px;color:var(--muted)}
+
+/* navigation with painted medallions */
+.nav a{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;transition:color .4s,background .4s}
+.nav a .navk{width:24px;height:24px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4)) saturate(.85) brightness(.85);transition:filter .4s,transform .4s}
+.nav a[aria-current="page"]{background:rgba(243,185,96,.08);border-color:rgba(243,185,96,.16);color:var(--fg)}
+.nav a[aria-current="page"] .navk{filter:drop-shadow(0 0 8px rgba(243,185,96,.45)) saturate(1) brightness(1.05);transform:translateY(-1px)}
+.nav a.add{background:linear-gradient(180deg,#8e2c3a,#6e1f2b);border-color:rgba(255,200,180,.12);box-shadow:0 6px 16px rgba(110,31,43,.35)}
+@media (max-width:640px){
+  .nav{background:rgba(18,13,10,.84);backdrop-filter:blur(16px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);border-top:1px solid var(--rule);box-shadow:0 -10px 30px rgba(0,0,0,.35);padding-top:7px}
+  .nav a{flex-direction:column;gap:2px;padding:4px 6px;font-size:11px;border-radius:14px}
+  .nav a .navk{width:28px;height:28px}
+  .nav a[aria-current="page"]{background:transparent;border-color:transparent;color:var(--lamp)}
+  .nav a.add{align-self:center;padding:9px 13px;font-size:12.5px}
+  .floor{margin-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  .flash{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}
+
+/* the foyer: lamp light breathes, dust drifts, curtains stir in a slow breeze */
+.scene{box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(243,185,96,.10)}
+.scene-art img{filter:saturate(.9) brightness(.88);animation:drift 60s ease-in-out infinite alternate;transform-origin:60% 40%}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.07) translate(-1%,-.5%)}}
+.scene-light::after{content:"";position:absolute;inset:0;background:radial-gradient(45% 38% at 72% 30%,rgba(243,170,90,.16),transparent 70%);animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
+.motes{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.motes i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:rgba(255,226,170,.75);filter:blur(.6px);box-shadow:0 0 6px rgba(255,210,140,.6);opacity:0;animation:mote 22s linear infinite}
+.motes i:nth-child(1){left:12%;animation-delay:0s}.motes i:nth-child(2){left:28%;animation-delay:-4s;animation-duration:26s}
+.motes i:nth-child(3){left:44%;animation-delay:-9s}.motes i:nth-child(4){left:58%;animation-delay:-13s;animation-duration:30s}
+.motes i:nth-child(5){left:67%;animation-delay:-2s;animation-duration:19s}.motes i:nth-child(6){left:76%;animation-delay:-16s}
+.motes i:nth-child(7){left:86%;animation-delay:-7s;animation-duration:28s}.motes i:nth-child(8){left:35%;animation-delay:-19s;animation-duration:24s}
+@keyframes mote{0%{transform:translate(0,0);opacity:0}12%{opacity:.7}50%{transform:translate(18px,-45vh)}88%{opacity:.5}100%{transform:translate(-8px,-85vh);opacity:0}}
+.sc-board{box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 0 0 1px #d8c39c;background:linear-gradient(180deg,#f3e9d4,#e8dbbf)}
+.sb-due{background:#8e2c3a}
+.sc-drop,.sc-level{background:rgba(18,13,10,.5);border:1px solid rgba(243,185,96,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.sc-drop{gap:6px;padding:12px 16px 14px}
+.basket-art img{display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.sc-drop:hover .basket-art img{transform:rotate(-4deg);transition:transform .5s}
+.scpet img.pet{display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));animation:rest 5s ease-in-out infinite;transform-origin:50% 90%}
+.scpet:nth-child(2) img.pet{animation-delay:-1.2s}.scpet:nth-child(3) img.pet{animation-delay:-2.5s}.scpet:nth-child(4) img.pet{animation-delay:-3.7s}
+@keyframes rest{50%{transform:scale(1.035,.98)}}
+img.pet.working{animation:bob 3s ease-in-out infinite}
+img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.scpetbtn{filter:none}
+.scpet .bubble{background:linear-gradient(180deg,#f3e9d4,#e8dbbf);border-radius:16px}
+.norens{gap:12px}
+.noren{width:112px}
+.noren .rod{height:5px;background:linear-gradient(#c9935f,#6e4528)}
+.noren .cloth{height:150px;min-height:0;justify-content:flex-start;padding:12px 8px 12px;gap:6px;border-radius:0 0 10px 10px;
+  background:linear-gradient(90deg,transparent 0 49.6%,rgba(0,0,0,.22) 49.6% 50.4%,transparent 50.4%),linear-gradient(180deg,rgba(255,240,215,.07),rgba(0,0,0,.25)),var(--cloth);
+  box-shadow:0 14px 24px rgba(0,0,0,.42);filter:saturate(.82);animation:breeze 9s ease-in-out infinite;transform-origin:top center}
+.noren:nth-child(2n) .cloth{animation-delay:-3s}.noren:nth-child(3n) .cloth{animation-delay:-5.5s}
+@keyframes breeze{0%,100%{transform:skewX(0)}50%{transform:skewX(-1.2deg) translateY(1px)}}
+.noren:hover .cloth,.noren:focus-visible .cloth{animation:none;transform:skewX(-3deg) translateY(3px);filter:saturate(1)}
+.noren .mon{width:50px;height:50px;background:none;flex:none}
+.noren .mon img.kit{width:50px;height:50px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.noren .mon svg{width:40px;height:40px;padding:8px;border-radius:50%;background:rgba(241,230,207,.9);color:#2a1f19}
+.noren b{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.nsub{font-size:11.5px;opacity:.78;margin-top:auto}
+@media (max-width:600px){.noren{width:96px}.noren .cloth{height:138px}.noren .mon,.noren .mon img.kit{width:44px;height:44px}}
+
+/* the Piggy Bank, calmer */
+.unk{font-style:normal;font-family:var(--f-body)}
+.acc-v .unk{font-size:14px}
+.bankmore>summary{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border:1px solid var(--rule);border-radius:var(--r);background:var(--wash),var(--panel);color:var(--fg);font-size:14px}
+.bankmore>summary::after{content:"";width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .4s}
+.bankmore[open]>summary::after{transform:rotate(45deg)}
+.sbar .track i,.fbar i{background:linear-gradient(90deg,#a8774c,var(--lamp))}
+
+.calmplate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;padding:18px;text-align:center;
+  background:radial-gradient(55% 50% at 50% 42%,rgba(243,180,100,.16),transparent 70%),linear-gradient(180deg,#221a14,#16110d)}
+.calmplate img.kit{width:min(96px,40%);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.calmplate.hero-plate{aspect-ratio:16/9;max-height:min(64vh,560px);border-radius:13px;box-shadow:inset 0 0 0 1px var(--rule)}
+.tile-img .calmplate,.entry-img .calmplate{position:absolute;inset:0}
+.entry-img:has(.calmplate){position:relative;aspect-ratio:4/5}
+/* walking between rooms: a slow fade, like a door sliding */
+#view.walk{animation:walkin .6s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion: reduce){.scene-art img,.scene-light::after,.motes i,.scpet img.pet,.noren .cloth,img.pet.working{animation:none!important}.motes{display:none}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -710,7 +842,8 @@ function stub(o){
 }
 function totalStub(list,o){
   const t=total(list);
-  const fig=t.n===0?"$0.00":(t.lo===t.hi?money(t.lo):`${money(t.lo)}<small class="hi">to ${money(t.hi)}</small>`);
+  if(t.n===0) return stub(Object.assign({label:"Saving for",fig:'<span style="font-size:.55em;font-style:italic">Nothing to buy</span>',note:"All set here for now",stamp:"Settled",tear:""},o));
+  const fig=(t.lo===t.hi?money(t.lo):`${money(t.lo)}<small class="hi">to ${money(t.hi)}</small>`);
   const bits=[`${t.n} thing${t.n===1?"":"s"} to buy`]; if(t.unpriced) bits.push(`${t.unpriced} unpriced`); if(t.gift) bits.push(`${t.gift} on gift card, counted in the pool`);
   const lr=hub("meta")?.last_refresh;
   return stub(Object.assign({label:"Saving for",fig,note:esc(bits.join(" · ")),tear:lr?`Prices as of<br>${esc(fd(lr.ran_at))}`:"Prices unchecked"},o));
@@ -725,7 +858,7 @@ function tile(i){
   if(i.mockup_requested&&!S.mockups.some(m=>String(m.item_id)===String(i.id))) chips.push('<span class="chip">Mockup pending</span>');
   if(isClinician(i)) chips.push('<span class="chip">Clinician step</span>');
   const priceTxt=i.status==="bought"&&i.price_paid_cents===0?"Owned":p?(p.lo===p.hi?money(p.lo):money(p.lo)):"Unpriced";
-  return `<a class="tile" href="#item-${i.id}"><div class="tile-img">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:`<div class="plate">${scene(i.id,{k:"t",noDoor:true,num:pad(i.id)})}</div>`}${stageStamp(i)}</div>
+  return `<a class="tile" href="#item-${i.id}"><div class="tile-img">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:calmPlate(itemKey(i),"",`plate`)}${stageStamp(i)}</div>
   <div class="catbar"><span>No. ${pad(i.id)}</span><span>${esc(where)}</span></div>
   <div class="tile-cap"><span class="tile-name">${T(i.name)}</span><div class="tile-meta"><span class="poster sm num">${esc(priceTxt)}</span>${p&&p.lo!==p.hi&&i.status!=="bought"?`<span class="chip">to ${esc(money(p.hi))}</span>`:""}</div><div class="tile-meta">${chips.join("")}</div></div></a>`;
 }
@@ -748,6 +881,10 @@ const PAL=[{wall:"#ead7b4",shade:"#e1caa1",trim:"#fdf6e8",door:"#6e1f2b",floor:"
  {wall:"#e4c797",shade:"#d8b781",trim:"#fbf1dc",door:"#2e2c4b",floor:"#a5622f",floor2:"#8a5027"},
  {wall:"#dcc6b2",shade:"#cfb59e",trim:"#faf0e4",door:"#7a3a28",floor:"#b06c38",floor2:"#93572b"},
  {wall:"#e8dbbd",shade:"#dccba6",trim:"#fdf6e8",door:"#4f6b4e",floor:"#9c5a2c",floor2:"#844b24"}];
+/* calm plate (v0.6.0): where there is no painting yet, a dark lamp lit plate with the painted medallion, in place of the
+   older flat drawn scenes, so every page keeps the foyer's light. */
+function calmPlate(k,line,cls){return `<div class="calmplate ${cls||""}" role="img" aria-label="${esc(line||"No painting yet")}">${kitImg(KIT_ICON[k]?k:"door",96)}${line?`<span class="micro">${esc(line)}</span>`:""}</div>`;}
+function itemKey(i){const r=i&&i.room_id!=null?S.rooms.find(x=>String(x.id)===String(i.room_id)):null;return r?roomIcon(r):"door";}
 function scene(seed,opt){
   opt=opt||{}; const p=PAL[Math.abs(seed)%PAL.length]; const id="wp"+seed+(opt.k||""); const L="#2b201a";
   const stripe=`<pattern id="${id}" width="22" height="22" patternUnits="userSpaceOnUse"><rect x="0" y="0" width="8" height="22" fill="${p.shade}" opacity=".55"/></pattern>`;
@@ -869,13 +1006,13 @@ function activityRows(n){
 V.room=(id)=>{
   if(id==="none"){
     const L=items().filter(i=>i.room_id==null);
-    return `<section class="hero" style="min-height:260px">${scene(7,{k:"h",cls:"scene"})}<h1 class="mark">Hallway</h1><div class="hero-in"><span class="micro">No room yet</span></div></section><section class="sec"><p class="muted">Finds that have not been placed in a room yet. Give each one a room from its page.</p></section><section class="stubs">${totalStub(L,{bar:"Unfiled",bar2:"Subtotal"})}</section><section class="sec">${stageGroups(L)}</section>`;
+    return `<section class="hero" style="min-height:260px">${calmPlate("door","No room yet","hero-plate")}<h1 class="mark">Hallway</h1><div class="hero-in"><span class="micro">No room yet</span></div></section><section class="sec"><p class="muted">Finds that have not been placed in a room yet. Give each one a room from its page.</p></section><section class="stubs">${totalStub(L,{bar:"Unfiled",bar2:"Subtotal"})}</section><section class="sec">${stageGroups(L)}</section>`;
   }
   const r=room(id); if(!r) return notFound();
   const L=items().filter(i=>String(i.room_id)===String(r.id));
   const Z=S.zones.filter(z=>String(z.room_id)===String(r.id)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
   const cv=cover(r.id);
-  let html=`<section class="hero ${cv&&cv.kind!=="painting"?"lit":""}" style="min-height:320px">${cv?coverImg(cv):scene(r.id,{k:"h",cls:"scene"})}<h1 class="mark">${esc(cl(r.name).replace(/ \/ .*/,""))}</h1><div class="hero-in"><span class="micro">Room ${r.id}${r.kind!=="room"&&r.kind!=="lab"?" · "+esc(r.kind):""}</span></div></section>
+  let html=`<section class="hero ${cv&&cv.kind!=="painting"?"lit":""}" style="min-height:320px">${cv?coverImg(cv):calmPlate(roomIcon(r),"Add a photo of this room and Gemini paints it","hero-plate")}<h1 class="mark">${esc(cl(r.name).replace(/ \/ .*/,""))}</h1><div class="hero-in"><span class="micro">Room ${r.id}${r.kind!=="room"&&r.kind!=="lab"?" · "+esc(r.kind):""}</span></div></section>
   <section class="sec"><p class="muted">${T(r.notes)}</p></section>`;
   if(r.kind==="kitchen") html+=kitchenBlock(r);
   if(isBath(r)) html+=cabinetBlock(r);
@@ -951,7 +1088,7 @@ async function paintPhoto(x){
 function roomPhotosBlock(r,Z){
   const P=photosOf(r.id); const zoneOpts=`<option value="">Whole room</option>`+Z.map(z=>`<option value="${z.id}">${T(z.name)}</option>`).join("");
   const figs=P.map(x=>{const zn=x.zone_id!=null?cl(zone(x.zone_id)?.name||""):"Whole room";
-    const status=x.kind==="painting"?(/gemini/i.test(x.source||"")?"painted by Gemini":/HomeHub by Claude/.test(x.source||"")?"quick sketch by Claude":"painting")+", from photo "+(x.from_photo_id??"?"):painting&&painting.pid===x._id?"Claude is sketching it now":x.painting==="requested"||x.painting==="sent"?"waiting on the Gemini desk":x.painting==="done"?"photo, painted":"photo";
+    const status=x.kind==="painting"?(/gemini/i.test(x.source||"")?"painted by Gemini":/HomeHub by Claude/.test(x.source||"")?"quick sketch by Claude":"painting")+(x.from_photo_id!=null?", from photo "+x.from_photo_id:", from a description of the room"):painting&&painting.pid===x._id?"Claude is sketching it now":x.painting==="requested"||x.painting==="sent"?"waiting on the Gemini desk":x.painting==="done"?"photo, painted":"photo";
     return `<figure><div class="${x.kind!=="painting"?"lit":""}" style="position:relative">${coverImg(x)}</div><figcaption><b>${T(x.angle||"Untitled angle")}</b><span class="micro">${esc(zn)} · ${esc(status)}${x.created_at?" · "+esc(fd(x.created_at)):""}</span>${x.kind!=="painting"?`<span class="btns">${x.painting!=="requested"&&x.painting!=="sent"?`<button class="btn red" style="padding:5px 12px" data-act="paintreq" data-pid="${esc(x._id)}">${x.painting==="done"?"Paint again with Gemini":"Paint with Gemini"}</button>`:`<a class="btn red" style="padding:5px 12px" href="#paintings">Open the Gemini desk</a>`}<button class="btn ghost" style="padding:5px 12px" data-act="paintnow" data-pid="${esc(x._id)}" ${painting?"disabled":""}>Quick sketch</button></span>`:""}</figcaption></figure>`}).join("");
   return `<section class="sec">${paintStatus()}<div class="sec-head"><h2>The room as it really is</h2><span class="micro">${P.length} photo${P.length===1?"":"s"} · newest one becomes the cover</span></div>
    ${P.length?`<div class="mock">${figs}</div>`:`<div class="empty"><b>No photos of this room yet.</b><span>Add one below and it becomes this room's cover, and its door in the foyer.</span></div>`}
@@ -1266,7 +1403,7 @@ V.item=(id)=>{
   const age=p?.at?ageDays(p.at):null;
   let priceLine=p?(p.src==="checked"?`Checked ${fd(p.at)}${age>7?`, ${age} days old`:""} · ${cl(p.source||"")}`:p.src==="listed"?"Listed price, not yet checked by a refresh":"Price paid"):"Unpriced";
   if(i.status==="bought"&&i.price_paid_cents===0) priceLine="Owned stock, filed at $0.00 so buy totals stay clean";
-  let h=`<section class="entry"><div class="sec" style="gap:10px"><div class="entry-img">${img?`<img src="${esc(img)}" alt="">`:`<div class="plate">${scene(i.id,{k:"e",noDoor:true,num:pad(i.id)})}</div>`}</div>${gal?`<div class="thumbs">${gal.map(s=>`<img src="${s}" alt="">`).join("")}</div>`:""}</div>
+  let h=`<section class="entry"><div class="sec" style="gap:10px"><div class="entry-img">${img?`<img src="${esc(img)}" alt="">`:calmPlate(itemKey(i),"No picture yet","plate")}</div>${gal?`<div class="thumbs">${gal.map(s=>`<img src="${s}" alt="">`).join("")}</div>`:""}</div>
   <div class="entry-main"><div class="catbar" style="font-size:11px;padding:7px 12px"><span>Catalog no. ${pad(i.id)}</span><span>${esc(z?cl(z.name):r?cl(r.name):"No room yet")}</span></div>
   <h1 style="font-size:clamp(26px,3.6vw,40px)">${T(i.name)}</h1>
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span class="poster num">${esc(i.status==="bought"&&i.price_paid_cents===0?"Owned":p?moneyR(p.lo,p.hi):"Unpriced")}</span>${stageStamp(i)}${i.status==="bought"&&i.price_paid_cents===0&&ownedStamp(i)?`<span class="stamp ${ownedStamp(i)==="KEEP"?"green":""}">${esc(ownedStamp(i))}</span>`:""}</div>
@@ -1313,10 +1450,16 @@ function shipTrack(i,big){const k=shipIx(i), w=big?320:200;
    door; the agents sit on the floor; rooms are noren curtains you walk through. Time of day tints the light. ---------- */
 function tod(){const h=Number(new Date().toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ}))%24; return h<5?"night":h<11?"morning":h<17?"day":h<20?"evening":"night";}
 const TOD_HELLO={morning:"Good morning",day:"Good afternoon",evening:"Good evening",night:"Good night"};
+/* the painted UI kit (v0.6.0, Dec 3, 2026): Gemini painted these from text only, in the foyer painting's style, so they
+   hold no household data and ship in the product pack. Each is a small cream medallion. */
+const KIT_ICON={lab:"room-lab",living:"room-living",gym:"room-gym",kitchen:"room-kitchen",garden:"room-plant",bank:"obj-piggy",pets:"pet-gold",tasks:"obj-notebook",owned:"room-blanket",agents:"pet-blue",office:"room-books",bedroom:"room-blanket",door:"obj-lantern",home:"obj-lantern",rooms:"room-living",cart:"obj-groceries",basket:"obj-basket"};
+const KIT_PETS=["pet-red","pet-green","pet-gold","pet-blue"];
+const kitSrc=n=>"kit/"+n+".webp";
+function kitImg(k,size,cls){const n=KIT_ICON[k]||k; return `<img class="kit ${cls||""}" src="${kitSrc(n)}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;}
 const ROOM_ICON={kitchen:'<path d="M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z M3 11h18 M9 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4"/>',bathroom:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M6 12V6a2 2 0 0 1 4 0 M8 19l-1 2 M16 19l1 2"/>',gym:'<path d="M3 10v4 M6 8v8 M18 8v8 M21 10v4 M6 12h12"/>',bedroom:'<path d="M15 4a7 7 0 1 0 5 12A8 8 0 0 1 15 4z"/>',living:'<path d="M4 13v-2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2 M3 13h18v4H3z M5 17v2 M19 17v2"/>',office:'<path d="M4 6h16v10H4z M9 20h6 M12 16v4"/>',lab:'<path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',bank:'<path d="M5 11a7 6 0 0 1 14 0v4H5z M8 15v3 M16 15v3 M12 7V5"/>',garden:'<path d="M12 21V11 M12 11c-4 0-6-3-6-7 4 0 6 3 6 7z M12 14c3 0 5-2 5-5-3 0-5 2-5 5z"/>',pets:'<path d="M7 14c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5z M7 9a1.5 2 0 1 0 0 .1 M17 9a1.5 2 0 1 0 0 .1 M10 6a1.5 2 0 1 0 0 .1 M14 6a1.5 2 0 1 0 0 .1"/>',tasks:'<path d="M5 5h14v14H5z M8 12l3 3 5-6"/>',door:'<path d="M6 21V4h12v17 M15 12h.01 M3 21h18"/>',care:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',agents:'<path d="M6 14a6 6 0 0 1 12 0v3H6z M9 12h.01 M15 12h.01 M8 8 6 5 M16 8l2-3"/>',owned:'<path d="M4 8l8-4 8 4v10l-8 4-8-4z M4 8l8 4 8-4 M12 12v10"/>',maint:'<path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>'};
 const NOREN_COLORS=["#2f3f5c","#6b2b22","#3f5a3c","#5a3d2a","#3b3050","#6a5122","#2d4a4a"];
 function iconFor(k){return `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ROOM_ICON[k]||ROOM_ICON.door}</svg>`;}
-function noren(href,label,sub,icon,n){return `<a class="noren" href="${href}" style="--cloth:${NOREN_COLORS[n%NOREN_COLORS.length]}"><span class="rod" aria-hidden="true"></span><span class="cloth"><span class="mon">${iconFor(icon)}</span><b>${esc(label)}</b>${sub?`<span class="nsub">${esc(sub)}</span>`:""}</span></a>`;}
+function noren(href,label,sub,icon,n){return `<a class="noren" href="${href}" style="--cloth:${NOREN_COLORS[n%NOREN_COLORS.length]}"><span class="rod" aria-hidden="true"></span><span class="cloth"><span class="mon">${KIT_ICON[icon]?kitImg(icon,46):iconFor(icon)}</span><b>${esc(label)}</b>${sub?`<span class="nsub">${esc(sub)}</span>`:""}</span></a>`;}
 function roomIcon(r){const k=String(r.kind||"").toLowerCase(), nm=String(r.name||"").toLowerCase(); return isBath(r)?"bathroom":k==="kitchen"||/kitchen/.test(nm)?"kitchen":k==="gym"||/gym/.test(nm)?"gym":/bed/.test(k+nm)?"bedroom":/living/.test(k+nm)?"living":/lab|studio/.test(k+nm)?"lab":/office/.test(k+nm)?"office":"door";}
 function norenRow(){ const R=S.rooms.slice().sort((a,b)=>a.id-b.id); let i=0;
   const rooms=R.map(r=>{const L=S.items.filter(x=>String(x.room_id)===String(r.id)&&TO_BUY.has(x.status)).length; return noren("#room-"+r.id,cl(r.name),L?L+" to buy":"",roomIcon(r),i++);}).join("");
@@ -1328,10 +1471,10 @@ function sceneHTML(fc,names){
   const A=agentRoster();
   const pets=A.slice(0,5).map(a=>`<div class="scpet"><button class="scpetbtn" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}" aria-label="${esc(a.name)}">${agentPet(a,48)}</button>${petOpen===a.key?`<div class="bubble small" role="status"><b>${esc(a.name)}</b><span>${esc(a.doing||AGENT_WORD[a.status])}</span>${a.at?`<span class="micro">${esc(fd(a.at))}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("");
   return `<section class="scene tod-${T0}" aria-label="The foyer">
-    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>
+    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div><div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top"><span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span></div>
     <a class="sc-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
-    <a class="sc-drop" href="#drop" data-act="godrop"><span class="basket" aria-hidden="true"></span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
+    <a class="sc-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}</span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
     ${(L=>`<a class="sc-level" href="#level" aria-label="Lived in: ${L.pct} percent"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
     <div class="scpets">${pets}</div>
     ${norenRow()}
@@ -1588,12 +1731,8 @@ function agentRoster(){
   return A.map((a,n)=>Object.assign(a,{color:AGENT_COLORS[n%AGENT_COLORS.length],n}));
 }
 function agentPet(a,size){
-  const c=a.color, s=size||64, n=a.n||0, ear=n%3;
-  const ears=ear===0?`<path d="M20 22 L16 8 L28 18 Z M44 22 L48 8 L36 18 Z" fill="${c}"/>`:ear===1?`<circle cx="18" cy="16" r="7" fill="${c}"/><circle cx="46" cy="16" r="7" fill="${c}"/>`:`<path d="M32 10 q4 -8 8 -4" stroke="${c}" stroke-width="3" fill="none"/><circle cx="41" cy="5" r="3" fill="${c}"/>`;
-  return `<svg class="pet ${a.status}" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true">${ears}<ellipse cx="32" cy="38" rx="22" ry="20" fill="${c}"/><ellipse cx="32" cy="44" rx="13" ry="10" fill="#fdf6e8" opacity=".35"/>
-   <circle cx="24" cy="34" r="4" fill="#fdf6e8"/><circle cx="40" cy="34" r="4" fill="#fdf6e8"/><circle cx="25" cy="35" r="2" fill="#2b201a"/><circle cx="41" cy="35" r="2" fill="#2b201a"/>
-   ${a.status==="waiting"?`<path d="M27 45 h10" stroke="#2b201a" stroke-width="2" stroke-linecap="round"/>`:`<path d="M27 44 q5 4 10 0" stroke="#2b201a" stroke-width="2" fill="none" stroke-linecap="round"/>`}
-   <ellipse cx="32" cy="60" rx="16" ry="2.5" fill="#2b201a" opacity=".15"/></svg>`;
+  const s=size||64, n=a.n||0;
+  return `<img class="pet ${a.status}" src="${kitSrc(KIT_PETS[n%KIT_PETS.length])}" width="${s}" height="${s}" alt="" decoding="async">`;
 }
 const AGENT_WORD={working:"Working",waiting:"Waiting on you",idle:"Resting"};
 /* ---------- drop it in: the house's catch all (Robin, Dec 3, 2026) ----------
@@ -2159,7 +2298,8 @@ function nav(r){
   /* Today is reached from the Foyer: with it, the phone bottom bar overflowed by 47px (t012). */
   const L=[["foyer","Home"],["rooms","Rooms"],["cart","Cart"],["bank","Piggy Bank"],["office","Office"]];
   const cur=r.v==="room"?"rooms":["refresh","parity","actions","inspo","paintings"].includes(r.v)?"office":r.v;
-  document.getElementById("nav").innerHTML=L.map(([k,l])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${esc(l)}</a>`).join("")+`<a class="add" href="#add">+ Add</a>`;
+  const NI={foyer:"home",rooms:"rooms",cart:"cart",bank:"bank",office:"office"};
+  document.getElementById("nav").innerHTML=L.map(([k,l])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${kitImg(NI[k],26,"navk")}<span>${esc(l)}</span></a>`).join("")+`<a class="add" href="#add">+ Add</a>`;
 }
 function render(){
   const view=document.getElementById("view"); const r=route(); setConn(); nav(r);

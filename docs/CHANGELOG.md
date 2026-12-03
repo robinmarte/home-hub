@@ -8,7 +8,24 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
-## v0.5.1, Dec 3, 2026 (published)
+## v0.6.0, Dec 3, 2026 (published, artifact version 1796314268-d77f)
+
+- **A calm, painted look everywhere:** one warm palette taken from the foyer painting, hairline borders and soft
+  lamp light in place of ink outlines and printed shadows. Price tags on the Rooms page and the Piggy Bank cards
+  now use the same dark lacquered panels as the rest of the house.
+- **Painted UI kit:** Gemini painted the room medallions on the doors, the navigation icons, the four pets, the drop
+  basket and the piggy bank in the foyer's style, from text only. They live in `app/kit` and ship with the product.
+- **Slow motion:** the foyer's lamp light breathes, dust drifts, the curtains stir; all of it stops for reduced motion.
+- **Rooms without a painting** show a lamp lit plate with their medallion instead of the older drawn door.
+- **The Home Lab** has a new scene painting in the foyer style, painted from a description of the room.
+
+## v0.5.2, Dec 3, 2026 (published, artifact version 1796311117-b813)
+
+- The demo's foyer now shows its painted art (sample mode was swapping it for a drawn placeholder).
+- The greeting leaves out the placeholder "You" in a new house.
+- The product repo gained a portfolio README with screenshots and a roadmap toward a phone app.
+
+## v0.5.1, Dec 3, 2026 (published, artifact version 1796310440-4625)
 
 - **A first visit starts at zero:** the demo opens as a new household, empty and 0 percent lived in, with a button
   to see the example house and one to come back. "People in the house" now counts only once someone is named.
@@ -16,20 +33,21 @@ Versions follow what a person can do in the app. Each published version is tagge
   more draws a small line. Nothing is filled in between snapshots.
 - **Demo art:** the demo's foyer is an invented home painted by Gemini from text alone.
 
-## v0.5.0, Dec 3, 2026 (published)
+## v0.5.0, Dec 3, 2026 (published, artifact version 1796309318-f9b7)
 
 - **Piggy Bank as the house ledger:** spending over the last 30 days from receipts and drop ins, split
   into groceries, care, home and finds bought; this month's budget from the CFO with its date; every
   account in one row of cards, each opening its own bank or broker's site; the biggest lines.
 - **CFO contract:** an optional `accounts` list (label, institution, kind, balance, date) so a CFO can
   send every account; the app checks each one and shows Unknown when it fails.
-- **Studio:** the first room was painted as an evening scene by the image studio.
+- **Studio:** the Living Room was painted as an evening scene by Gemini on the Forge and is now the foyer.
 - **Public demo:** a household free copy is published on its own as "HomeHub demo", opening in the
   example household.
 
-## v0.4.2, Dec 3, 2026 (published)
+## v0.4.2, Dec 3, 2026 (published, artifact version 1796306555-944f)
 
-- **First real receipt:** a long multi screenshot grocery order was read on a phone and filed end to end.
+- **First real receipt:** an 8 screenshot BJ's Wholesale order history was read on an iPhone into 33
+  lines and filed, which proved the phone path works end to end.
 - **Shelves:** the reader now puts each grocery on the right shelf (Fridge, Freezer or Pantry);
   before, every line landed in the Fridge.
 - **Scene art pipeline:** a new studio job type paints each room as a calm, game like evening scene
@@ -37,7 +55,7 @@ Versions follow what a person can do in the app. Each published version is tagge
 - **Product pack:** `tools/make_pack.py` builds a copy with no household data that opens in the example
   household, for the product and portfolio repo.
 
-## v0.4.1, Dec 3, 2026 (published)
+## v0.4.1, Dec 3, 2026 (published, artifact version 1796304708-052e)
 
 - **Filling the house:** sending pictures opens a full screen card that shows each step (reading
   pictures 1 to 3 of 9, lines so far, putting things away), then what went where (Kitchen +12, What
@@ -48,7 +66,7 @@ Versions follow what a person can do in the app. Each published version is tagge
   is kept (counts, step and error only, never the pictures) so a failure can be traced.
 - Pictures are read three at a time, and files from a phone with no type label are accepted.
 
-## v0.4.0, Dec 3, 2026 (published)
+## v0.4.0, Dec 3, 2026 (published, artifact version 1796302800-bd6d)
 
 The first step toward a house you walk through.
 
@@ -59,13 +77,13 @@ The first step toward a house you walk through.
 - **Walking:** each page fades in like stepping through a doorway, and every room ends with Walk to,
   curtains to the other rooms.
 
-## v0.3.1, Dec 3, 2026 (published)
+## v0.3.1, Dec 3, 2026 (published, artifact version 1796302401-e025)
 
 - **Several screenshots, one order:** the drop in box takes up to 24 screenshots of one long receipt or order
   history. They are read in groups of five, in order, and overlapping lines are counted once.
 - A past order or order history files as a receipt; only an order not yet arrived starts the arriving tracker.
 
-## v0.3.0, Dec 3, 2026 (published)
+## v0.3.0, Dec 3, 2026 (published, artifact version 1796293169-4bf7)
 
 The house fills itself, and it works with whatever agents you use.
 
@@ -99,7 +117,7 @@ tour, the medicine cabinet, maintenance, care and weekly review, price freshness
 preflight, the totals formula recorded as the working rule, and a UTF 8 fix that cleared false hits in
 the dash scan.
 
-## v0.1.0, Dec 2, 2026 (published)
+## v0.1.0, Dec 2, 2026 (published, artifact version 1796256083-bad0)
 
 Batch b001: parity with the earlier prototype (rooms, finds, verdicts, prices, gift card pools,
 mockups), money read only through one CFO adapter with dated figures or Unknown, screenshot intake
