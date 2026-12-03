@@ -43,12 +43,7 @@ async function readPictures(env, prompt, images) {
   }
   return JSON.stringify(Object.assign({}, head || {}, { lines }));
 }
-export async function onRequestGet({ env, request }) {
-  // a one line health check that reads the site's own icon, so the owner can see the reader works without signing in
-  if (!env.AI) return json({ ok: false, why: "no AI binding" });
-  const png = await fetch(new URL("/icons/icon-192.png", request.url)).then((r) => r.arrayBuffer());
-  const url = "data:image/png;base64," + btoa(String.fromCharCode(...new Uint8Array(png)));
-  try { const t = await readPictures(env, "In five words, what is in this picture? Reply with JSON only: {\"lines\":[{\"name\":\"...\"}]}", [url]); return json({ ok: true, sample: String(t).slice(0, 160) }); }
-  catch (e) { return json({ ok: false, why: String(e && e.message || e).slice(0, 200) }); }
+export async function onRequestGet({ env }) {
+  // health check without spending any of the free allowance (an open check that read a picture could be run by anyone)
+  return json({ ok: !!env.AI, reader: env.AI ? "on" : "off" });
 }
-const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
