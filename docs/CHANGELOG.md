@@ -8,6 +8,22 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.7.0, Dec 3, 2026 (published, artifact version 1796320186-73a2)
+
+- **Tomo, the house guide:** one HomeHub agent replaces the four plush pets in the foyer. Tomo is a small paper lantern
+  painted by Gemini from text. Tap it for what is new (chores due, receipts to check, bills from the CFO with their
+  date, orders on the way, studio paintings, other agents' updates), a five step tour, and requests for missing photos.
+  Its pose follows the house: a bell when something is due, a letter for news, a brush while the studio paints, asleep
+  late at night. Alerts are in the app for now; phone notifications come with the hosted app.
+- **Doors show your own rooms:** each curtain shows its room's painting (or photo until it is painted), and tapping
+  zooms that picture into the room's own view.
+- **Asking for room photos:** Tomo asks for rooms it has never seen; one button opens the phone camera. The photo is
+  shrunk on the phone, becomes the room's door and cover at once, and goes on the studio desk to be painted.
+- **Receipts match wants more carefully:** a suggested match is kept only when the names share real words (or some
+  words and a close price); a checked off want now wins over a learned shelf; pictures holding more than one order
+  keep each line's own store and date. Matches show as "Checked off your want" under To review.
+- **Agents page:** each helper shows what it does (piggy bank, studio brush, basket) instead of a plush pet.
+
 ## v0.6.1, Dec 3, 2026 (published, artifact version 1796314559-fa0f)
 
 - **Your accounts are in the Piggy Bank:** the CFO's Dec 3 snapshot (19 accounts, each with its own date) was

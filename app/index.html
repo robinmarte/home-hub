@@ -558,6 +558,43 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .entry-img:has(.calmplate){position:relative;aspect-ratio:4/5}
 .accgroup{display:flex;flex-direction:column;gap:8px}.accgroup>.acc-k{padding-left:2px}
 @media (max-width:600px){.accs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acc{padding:12px}.acc-v{font-size:19px}.acc b.small{font-size:13px;line-height:1.25}}
+.placechip.want{border-color:rgba(159,184,138,.55)!important;color:var(--green)!important}
+
+/* Tomo the guide */
+.guide{position:absolute;right:clamp(10px,4%,40px);bottom:168px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.guidebtn{position:relative;background:none;border:0;padding:0;cursor:pointer}
+.guide-img{display:block;width:92px;height:92px;filter:drop-shadow(0 0 16px rgba(255,205,130,.45)) drop-shadow(0 10px 12px rgba(0,0,0,.45));animation:float 6s ease-in-out infinite;transform-origin:50% 90%}
+.guide-img.pose-sleep{filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));animation:rest 6s ease-in-out infinite}
+.guide-img.pose-bell{animation:ring 2.8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes ring{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-5deg)}82%{transform:rotate(5deg)}88%{transform:rotate(-3deg)}}
+.gbadge{position:absolute;top:4px;right:2px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#8e2c3a;color:#fbefdc;font-size:12px;font-weight:700;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.gcard-bubble{width:min(320px,82vw);display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:linear-gradient(180deg,#f3e9d4,#e8dbbf);color:#2a1f19;box-shadow:0 18px 40px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,.7,.2,1)}
+.gcard-bubble .micro{color:#6b5a4d}.gcard-bubble .btn.ghost{color:#2a1f19;border-color:rgba(42,31,25,.2);background:transparent}
+.gnews{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.gnews li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;line-height:1.35}
+.glink{flex:none;font:inherit;font-size:13px;font-weight:700;color:#8e2c3a;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@media (max-width:600px){.guide{bottom:162px}.guide-img{width:76px;height:76px}}
+.tour-veil{position:fixed;inset:0;z-index:80;background:rgba(8,6,4,.55)}
+.tour-lit{position:relative;z-index:81!important;box-shadow:0 0 0 3px rgba(243,185,96,.75),0 0 40px rgba(243,185,96,.35)!important;border-radius:16px}
+.tour-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:82;width:min(440px,92vw);display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,#f3e9d4,#e8dbbf);color:#2a1f19;box-shadow:0 18px 40px rgba(0,0,0,.5);animation:pop .35s}
+.tour-tip img{flex:none;filter:drop-shadow(0 0 10px rgba(255,205,130,.5))}.tour-tip .micro{color:#6b5a4d}.tour-tip .btn.ghost{color:#2a1f19;border-color:rgba(42,31,25,.2);background:transparent}.tour-tip div{display:flex;flex-direction:column;gap:8px}
+.psheet{position:fixed;inset:0;z-index:85;display:grid;place-items:end center;background:rgba(8,6,4,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.psheet-in{width:min(480px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--wash),var(--panel);border:1px solid var(--rule);animation:sheetup .45s cubic-bezier(.2,.7,.2,1)}
+.psheet-in img{filter:drop-shadow(0 0 14px rgba(255,205,130,.45))}.psheet-in .bigbtn{width:100%;justify-content:center;padding:14px;font-size:16px}.psheet-in label.btn{cursor:pointer;width:100%;justify-content:center}
+@keyframes sheetup{from{transform:translateY(40px);opacity:0}}
+/* doors with the room's own art */
+.noren.art .cloth{background:var(--cloth);padding:0;justify-content:flex-end;overflow:hidden}
+.noren .door-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .6s;filter:saturate(.9) brightness(.92)}
+.noren .door-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,0) 35%,rgba(12,8,5,.78) 100%),linear-gradient(90deg,transparent 0 49.6%,rgba(0,0,0,.25) 49.6% 50.4%,transparent 50.4%),repeating-linear-gradient(90deg,rgba(255,240,215,.04) 0 2px,transparent 2px 6px)}
+.noren.art .mon{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:36px;height:36px;z-index:1}.noren.art .mon img.kit{width:36px;height:36px}
+.noren.art b,.noren.art .nsub{position:relative;z-index:1;text-shadow:0 2px 8px rgba(0,0,0,.7);padding:0 6px}.noren.art b{margin-top:auto}.noren.art .nsub{margin:2px 0 10px}
+.noren.art:hover .door-art,.noren.art:focus-visible .door-art{transform:scale(1.08);filter:saturate(1) brightness(1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion: reduce){.guide-img{animation:none!important}.gcard-bubble,.tour-tip,.psheet-in{animation:none}}
+.noren .cloth{height:176px}.noren{width:118px}.guide{bottom:206px}
+@media (max-width:600px){.noren{width:104px}.noren .cloth{height:164px}.guide{bottom:192px}.sc-level{bottom:208px}}
 /* walking between rooms: a slow fade, like a door sliding */
 #view.walk{animation:walkin .6s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion: reduce){.scene-art img,.scene-light::after,.motes i,.scpet img.pet,.noren .cloth,img.pet.working{animation:none!important}.motes{display:none}}
@@ -1014,7 +1051,7 @@ V.room=(id)=>{
   const L=items().filter(i=>String(i.room_id)===String(r.id));
   const Z=S.zones.filter(z=>String(z.room_id)===String(r.id)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
   const cv=cover(r.id);
-  let html=`<section class="hero ${cv&&cv.kind!=="painting"?"lit":""}" style="min-height:320px">${cv?coverImg(cv):calmPlate(roomIcon(r),"Add a photo of this room and Gemini paints it","hero-plate")}<h1 class="mark">${esc(cl(r.name).replace(/ \/ .*/,""))}</h1><div class="hero-in"><span class="micro">Room ${r.id}${r.kind!=="room"&&r.kind!=="lab"?" · "+esc(r.kind):""}</span></div></section>
+  let html=`<section class="hero ${cv&&cv.kind!=="painting"?"lit":""}" style="min-height:320px">${cv?coverImg(cv).replace("<img ",`<img style="view-transition-name:room-art-${r.id}" `):calmPlate(roomIcon(r),"No picture yet","hero-plate")}${cv?"":`<button class="btn red" type="button" data-act="photoask" data-rid="${r.id}" style="align-self:flex-start;margin:10px 12px 0">Take a photo of this room</button>`}<h1 class="mark">${esc(cl(r.name).replace(/ \/ .*/,""))}</h1><div class="hero-in"><span class="micro">Room ${r.id}${r.kind!=="room"&&r.kind!=="lab"?" · "+esc(r.kind):""}</span></div></section>
   <section class="sec"><p class="muted">${T(r.notes)}</p></section>`;
   if(r.kind==="kitchen") html+=kitchenBlock(r);
   if(isBath(r)) html+=cabinetBlock(r);
@@ -1461,12 +1498,74 @@ function kitImg(k,size,cls){const n=KIT_ICON[k]||k; return `<img class="kit ${cl
 const ROOM_ICON={kitchen:'<path d="M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z M3 11h18 M9 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4"/>',bathroom:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M6 12V6a2 2 0 0 1 4 0 M8 19l-1 2 M16 19l1 2"/>',gym:'<path d="M3 10v4 M6 8v8 M18 8v8 M21 10v4 M6 12h12"/>',bedroom:'<path d="M15 4a7 7 0 1 0 5 12A8 8 0 0 1 15 4z"/>',living:'<path d="M4 13v-2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2 M3 13h18v4H3z M5 17v2 M19 17v2"/>',office:'<path d="M4 6h16v10H4z M9 20h6 M12 16v4"/>',lab:'<path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',bank:'<path d="M5 11a7 6 0 0 1 14 0v4H5z M8 15v3 M16 15v3 M12 7V5"/>',garden:'<path d="M12 21V11 M12 11c-4 0-6-3-6-7 4 0 6 3 6 7z M12 14c3 0 5-2 5-5-3 0-5 2-5 5z"/>',pets:'<path d="M7 14c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5z M7 9a1.5 2 0 1 0 0 .1 M17 9a1.5 2 0 1 0 0 .1 M10 6a1.5 2 0 1 0 0 .1 M14 6a1.5 2 0 1 0 0 .1"/>',tasks:'<path d="M5 5h14v14H5z M8 12l3 3 5-6"/>',door:'<path d="M6 21V4h12v17 M15 12h.01 M3 21h18"/>',care:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',agents:'<path d="M6 14a6 6 0 0 1 12 0v3H6z M9 12h.01 M15 12h.01 M8 8 6 5 M16 8l2-3"/>',owned:'<path d="M4 8l8-4 8 4v10l-8 4-8-4z M4 8l8 4 8-4 M12 12v10"/>',maint:'<path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>'};
 const NOREN_COLORS=["#2f3f5c","#6b2b22","#3f5a3c","#5a3d2a","#3b3050","#6a5122","#2d4a4a"];
 function iconFor(k){return `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ROOM_ICON[k]||ROOM_ICON.door}</svg>`;}
-function noren(href,label,sub,icon,n){return `<a class="noren" href="${href}" style="--cloth:${NOREN_COLORS[n%NOREN_COLORS.length]}"><span class="rod" aria-hidden="true"></span><span class="cloth"><span class="mon">${KIT_ICON[icon]?kitImg(icon,46):iconFor(icon)}</span><b>${esc(label)}</b>${sub?`<span class="nsub">${esc(sub)}</span>`:""}</span></a>`;}
+/* doors (v0.7.0, Robin, Dec 3, 2026: bring back the art of the household's own rooms in the curtains, chosen for that spot,
+   and walk into the full room on tap). A room with a painting or photo shows it through the curtain, cropped to the door
+   (focus from the record when set); the medallion hangs on the cloth. Tapping zooms the art into the room's own view. */
+function noren(href,label,sub,icon,n,art){const vt=art&&route().v==="foyer"?` style="view-transition-name:${art.vt}"`:"";
+  return `<a class="noren${art?" art":""}" href="${href}" data-act="walk" style="--cloth:${NOREN_COLORS[n%NOREN_COLORS.length]}"><span class="rod" aria-hidden="true"></span><span class="cloth">${art?`<img class="door-art${art.kind==="painting"?"":" lounge"}" src="${esc(art.url)}" alt="" loading="lazy" decoding="async"${vt}${art.pos?` data-pos="${esc(art.pos)}"`:""}><span class="door-veil" aria-hidden="true"></span>`:""}<span class="mon">${KIT_ICON[icon]?kitImg(icon,46):iconFor(icon)}</span><b>${esc(label)}</b>${sub?`<span class="nsub">${esc(sub)}</span>`:""}</span></a>`;}
 function roomIcon(r){const k=String(r.kind||"").toLowerCase(), nm=String(r.name||"").toLowerCase(); return isBath(r)?"bathroom":k==="kitchen"||/kitchen/.test(nm)?"kitchen":k==="gym"||/gym/.test(nm)?"gym":/bed/.test(k+nm)?"bedroom":/living/.test(k+nm)?"living":/lab|studio/.test(k+nm)?"lab":/office/.test(k+nm)?"office":"door";}
 function norenRow(){ const R=S.rooms.slice().sort((a,b)=>a.id-b.id); let i=0;
-  const rooms=R.map(r=>{const L=S.items.filter(x=>String(x.room_id)===String(r.id)&&TO_BUY.has(x.status)).length; return noren("#room-"+r.id,cl(r.name),L?L+" to buy":"",roomIcon(r),i++);}).join("");
+  const rooms=R.map(r=>{const L=S.items.filter(x=>String(x.room_id)===String(r.id)&&TO_BUY.has(x.status)).length; const c=cover(r.id); return noren("#room-"+r.id,cl(r.name).replace(/ \/ .*/,""),L?L+" to buy":"",roomIcon(r),i++,c?{url:c.url,kind:c.kind,pos:c.door_focus||null,vt:"room-art-"+r.id}:null);}).join("");
   const more=[["#garden","Garden",S.plants.length?S.plants.length+" plants":"","garden"],["#pets","Pets",S.pets.length?S.pets.length+" filed":"","pets"],["#bank","Piggy Bank","","bank"],["#care","Care","","care"],["#tasks","Chores",(n=>n?n+" open":"")(openTasks().length+openMaint().length),"tasks"],["#owned","What we own","","owned"],["#agents","Agents","","agents"]].map(([h,l,sb,ic])=>noren(h,l,sb,ic,i++)).join("");
   return `<nav class="norens" aria-label="Rooms of the house">${rooms}${more}</nav>`;}
+/* ---------- Tomo, the house guide (v0.7.0, Robin, Dec 3, 2026: one HomeHub agent as a virtual pet that guides people
+   through the app in a minimal, fun way and brings the household's news and alerts). Painted by Gemini from text only.
+   Tomo only relays what is on record: every line it says comes from a task, a review, a room, the CFO feed or an agent's
+   own update, with its date where there is one. It never moves money. Alerts are in the app for now; phone notifications
+   come with the hosted app. ---------- */
+const GUIDE_NAME="Tomo";
+let guideOpen=false, gTour=-1, photoSheet=null;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function roomsNeedingArt(){return S.rooms.filter(r=>!photosOf(r.id).length);}
+function guideNews(){
+  const t=today(), seen=ls.get("hh-guide-seen")||"", L=[];
+  const due=openTasks().filter(x=>x.due&&x.due<=t).length+openMaint().filter(x=>x.due&&x.due<=t).length;
+  if(due) L.push({pose:"bell",text:`${due} chore${due===1?" is":"s are"} due today or late.`,href:"#today",go:"See them"});
+  const R=S.reviews.filter(x=>!x.reviewed).length;
+  if(R) L.push({pose:"letter",text:`${R} thing${R===1?"":"s"} from your receipts to check.`,href:"#drop",go:"Check them"});
+  const pl=S.plants.filter(p=>p.next_due&&p.next_due<=t).length;
+  if(pl) L.push({pose:"bell",text:`${pl} plant${pl===1?" wants":"s want"} water.`,href:"#garden",go:"Garden"});
+  if(!SAMPLE&&CFO.status().ok){ const soon=new Date(d(t).getTime()+7*864e5); CFO.bills().filter(b=>d(b.date)>=d(t)&&d(b.date)<=soon).slice(0,2).forEach(b=>L.push({pose:"letter",text:`Bill on ${fd(b.date)}: ${cl(b.bill)}${b.covered===false?", not covered yet":""}.`,href:"#bank",go:"Piggy Bank",src:"From the CFO, as of "+fd(b.as_of)})); }
+  const arr=S.items.filter(i=>i.delivery&&shipIx(i)>=0&&shipIx(i)<3).length;
+  if(arr) L.push({pose:"letter",text:`${arr} order${arr===1?" is":"s are"} on the way.`,href:"#foyer",go:"Track"});
+  const painting=S.room_photos.filter(x=>x.painting==="requested"||x.painting==="sent");
+  if(painting.length) L.push({pose:"paint",text:`The studio is painting ${painting.length===1?"your "+cl(room(painting[0].room_id)?.name||"room"):painting.length+" rooms"}. Your photo stands in until then.`,href:"#paintings",go:"Studio"});
+  agentRoster().filter(a=>a.at&&a.at>seen&&a.key!=="reader").slice(0,2).forEach(a=>L.push({pose:"letter",text:`${a.name}: ${a.doing||AGENT_WORD[a.status]}.`,href:a.href,go:"Open",src:fd(a.at)}));
+  const need=roomsNeedingArt()[0];
+  if(need&&!SAMPLE) L.push({pose:"point",text:`I have never seen your ${cl(need.name)}. Show me, and the studio will paint it for its door.`,act:"photoask",rid:need.id,go:"Take a photo"});
+  return L;
+}
+function guidePose(N){ const h=Number(new Date().toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ}))%24;
+  if(dropState&&dropState.state==="reading") return "paint"; if(N.some(n=>n.pose==="bell")) return "bell"; if(N.length) return N[0].pose==="paint"?"paint":"letter";
+  return h>=23||h<6?"sleep":"idle"; }
+function guideHTML(){ const N=guideNews(), pose=guidePose(N), first=!ls.get("hh-gtour-done");
+  const card=guideOpen?`<div class="gcard-bubble" role="dialog" aria-label="${GUIDE_NAME}">
+    <b>${N.length?`Here is what is new`:first?`Hi, I am ${GUIDE_NAME}`:`All calm at home`}</b>
+    ${N.length?`<ul class="gnews">${N.slice(0,4).map(n=>`<li><span>${esc(n.text)}${n.src?`<span class="micro"> ${esc(n.src)}</span>`:""}</span>${n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid}">${esc(n.go)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose">${esc(n.go)}</a>`}</li>`).join("")}</ul>`:`<p class="small">${first?"I look after this house with you. I can show you around in a minute.":"Nothing needs you right now. I will ring my bell when something does."}</p>`}
+    <div class="btns"><button class="btn red" type="button" data-act="gtourstart">${first?"Show me around":"Tour again"}</button><button class="btn ghost" type="button" data-act="guideclose">Later</button></div></div>`:"";
+  return `<div class="guide${guideOpen?" open":""}">${card}<button class="guidebtn" type="button" data-act="guide" aria-expanded="${guideOpen}" aria-label="${GUIDE_NAME}, the house guide${N.length?": "+N.length+" new":""}"><img class="guide-img pose-${pose}" src="${kitSrc("guide-"+pose)}" width="92" height="92" alt="" decoding="async">${N.length?`<span class="gbadge num">${N.length}</span>`:""}</button></div>`; }
+const GTOUR=[["#scn-board","This is today's note. Tap it for chores, plants and bills on their days."],["#scn-drop","Drop receipts, orders or screenshots here. I read them and put everything away; you just check."],["#scn-level","Lived in grows as the house fills in. It starts at zero and only counts what is really there."],[".norens","Each curtain is a room. Walk through one to see it, its paintings and what it needs."],["#nav","Piggy Bank shows money from your CFO; Cart holds what you are thinking of buying. Plus Add is for anything new."]];
+function tourHTML(){ if(gTour<0||gTour>=GTOUR.length) return ""; const [sel,txt]=GTOUR[gTour];
+  return `<div class="tour-veil" data-act="gtournext"></div><div class="tour-tip" id="tourtip" role="dialog" aria-live="polite"><img src="${kitSrc(gTour===GTOUR.length-1?"guide-hop":"guide-point")}" width="72" height="72" alt=""><div><p class="small">${esc(txt)}</p><div class="btns"><button class="btn red" type="button" data-act="gtournext">${gTour===GTOUR.length-1?"Got it":"Next"}</button><button class="btn ghost" type="button" data-act="gtourend">Skip</button></div><span class="micro">${gTour+1} of ${GTOUR.length}</span></div></div>`; }
+function placeTour(){ document.querySelectorAll(".tour-lit").forEach(e=>e.classList.remove("tour-lit")); if(gTour<0) return; const el=document.querySelector(GTOUR[gTour][0]); if(!el) return; el.classList.add("tour-lit"); el.scrollIntoView({block:"center",behavior:"smooth"}); }
+/* asking for a room photo from the phone: one big button opens the camera; the photo is shrunk on the phone, saved, shown at
+   once as the room's cover and door, and put on the studio desk to be painted. */
+function photoSheetHTML(){ if(!photoSheet) return ""; const r=room(photoSheet.rid); if(!r) return ""; const st=photoSheet.state||"ask";
+  return `<div class="psheet" role="dialog" aria-label="Photo of the ${esc(cl(r.name))}"><div class="psheet-in">
+   <img src="${kitSrc(st==="done"?"guide-hop":st==="saving"?"guide-paint":"guide-wave")}" width="96" height="96" alt="">
+   ${st==="ask"?`<h2>Show me your ${esc(cl(r.name))}</h2><p class="small muted">Stand in the doorway, hold the phone sideways, and fit as much of the room as you can. Good light helps. No people needed.</p>
+     <label class="btn red bigbtn">Take a photo<input type="file" accept="image/*" capture="environment" data-act="psheetfile" hidden></label>
+     <label class="btn ghost">Choose from your photos<input type="file" accept="image/*" data-act="psheetfile" hidden></label>`
+   :st==="saving"?`<h2>Hanging it up</h2><p class="small muted">Saving your photo of the ${esc(cl(r.name))}.</p><div class="fspin"></div>`
+   :st==="done"?`<h2>Thank you</h2><p class="small">Your photo is the ${esc(cl(r.name))} door for now. It is on the studio desk, and when the painting comes back it takes its place on the door and in the room. I will tell you when it lands.</p><div class="btns"><a class="btn red" href="#room-${r.id}" data-act="psheetclose">Walk in</a><button class="btn ghost" type="button" data-act="psheetclose">Close</button></div>`
+   :`<h2>That did not save</h2><p class="small">${esc(photoSheet.msg||"Try again in a moment.")}</p><div class="btns"><button class="btn red" type="button" data-act="photoask" data-rid="${r.id}">Try again</button><button class="btn ghost" type="button" data-act="psheetclose">Close</button></div>`}
+   ${st==="ask"?`<button class="btn ghost" type="button" data-act="psheetclose">Not now</button>`:""}</div></div>`; }
+async function savePhotoSheet(file){ const r=room(photoSheet?.rid); if(!r||!file) return; photoSheet.state="saving"; render();
+  const ok=await W(async()=>{ if(!assets) throw {code:"assets"}; const {bmp,c}=await shrink(file,2000); const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",.86)); bmp.close&&bmp.close();
+    const up=await assets.upload(new File([blob],"room"+r.id+".jpg",{type:"image/jpeg"})); const nid=nextId("room_photos"), now=new Date().toISOString();
+    await db.doc("room_photos/"+nid).set({id:nid,room_id:r.id,zone_id:null,url:up.url,asset_id:up.id,kind:"photo",angle:"From the doorway",painting:"requested",painting_requested_at:now,created_at:now,seq:nid,source:"Taken in HomeHub when "+GUIDE_NAME+" asked"});
+    await log("photo",`New photo of the ${cl(r.name)}, on the studio desk to be painted`); });
+  photoSheet.state=ok?"done":"fail"; if(!ok) photoSheet.msg="The photo did not save. Check the connection and try again."; render(); }
 function sceneHTML(fc,names){
   const t=today(), dd=d(t), T0=tod(), due=openTasks().filter(x=>x.due&&x.due<=t).length+openMaint().filter(x=>x.due&&x.due<=t).length+S.plants.filter(p=>p.next_due&&p.next_due<=t).length;
   const R=S.reviews.filter(x=>!x.reviewed).length;
@@ -1475,10 +1574,10 @@ function sceneHTML(fc,names){
   return `<section class="scene tod-${T0}" aria-label="The foyer">
     <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div><div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top"><span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span></div>
-    <a class="sc-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
-    <a class="sc-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}</span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
-    ${(L=>`<a class="sc-level" href="#level" aria-label="Lived in: ${L.pct} percent"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
-    <div class="scpets">${pets}</div>
+    <a class="sc-board" id="scn-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
+    <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}</span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
+    ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="Lived in: ${L.pct} percent"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
+    ${guideHTML()}
     ${norenRow()}
   </section>`;}
 function arrivingStrip(){const L=S.items.filter(i=>i.delivery&&shipIx(i)>=0&&shipIx(i)<3);
@@ -1734,7 +1833,10 @@ function agentRoster(){
 }
 function agentPet(a,size){
   const s=size||64, n=a.n||0;
-  return `<img class="pet ${a.status}" src="${kitSrc(KIT_PETS[n%KIT_PETS.length])}" width="${s}" height="${s}" alt="" decoding="async">`;
+  /* each helper shows what it does: the CFO a piggy bank, the studio Tomo with a brush, the price checker a basket of goods,
+     the reader the drop basket, any other agent a lantern (v0.7.0, Robin: the plush pets did not read as agents at work) */
+  const k={cfo:"obj-piggy",studio:"guide-paint",prices:"obj-groceries",reader:"obj-basket"}[a.key]||"obj-lantern";
+  return `<img class="pet ${a.status}" src="${kitSrc(k)}" width="${s}" height="${s}" alt="" decoding="async">`;
 }
 const AGENT_WORD={working:"Working",waiting:"Waiting on you",idle:"Resting"};
 /* ---------- drop it in: the house's catch all (Robin, Dec 3, 2026) ----------
@@ -1749,7 +1851,8 @@ const bathRoom=()=>S.rooms.find(isBath);
 const DROP_ACTS=[["bought","Mark a find bought"],["fridge","Stock the fridge"],["cabinet","Medicine cabinet"],["owned","What we own"],["find","New find to think about"],["skip","Skip"]];
 function dropRules(){ const L=toBuy().slice(0,80).map(i=>`${i.id}: ${cl(i.name)}`).join("\n");
   return `You read one photo or screenshot for a household app: a store receipt, an online order or order history, a product listing, or something else. Use kind "receipt" for anything already bought and received, including a past order or order history; use "order" only for an order that has not arrived yet. Reply with JSON only:
-{"kind": "receipt" or "order" or "product" or "other", "store": string or null, "date": "YYYY-MM-DD" or null, "lines": [{"name": short plain item name, "qty": number or null, "unit": string or null, "price_cents": integer paid for the line or null, "category": "grocery" or "health_body" or "household" or "other", "health_kind": "medicine" or "care" or null, "shelf": "Fridge" or "Freezer" or "Pantry" or null, "match_item_id": number or null}]}
+{"kind": "receipt" or "order" or "product" or "other", "store": string or null, "date": "YYYY-MM-DD" or null, "lines": [{"name": short plain item name, "qty": number or null, "unit": string or null, "price_cents": integer paid for the line or null, "category": "grocery" or "health_body" or "household" or "other", "health_kind": "medicine" or "care" or null, "shelf": "Fridge" or "Freezer" or "Pantry" or null, "match_item_id": number or null, "store": string or null, "date": "YYYY-MM-DD" or null}]}
+The pictures can hold more than one receipt or order. When they do, set store and date on every line from the receipt or order that line belongs to; never copy one order's store or date onto another.
 For grocery lines set shelf: Freezer for frozen food, Fridge for fresh meat, fish, dairy and produce that needs cold, Pantry for cans, dry goods, snacks, bread and anything shelf stable.
 grocery is food and drink. health_body is medicine, vitamins, toothpaste, shampoo, skincare, soap and similar. For each line, set match_item_id only when the line is clearly the same thing as one of these things the household was thinking about buying, otherwise null:
 ${L||"(none)"}
@@ -1766,7 +1869,17 @@ const learnKey=n=>foodKey(n).replace(/\b\d+(\.\d+)?\s*(oz|fl oz|ml|l|lb|g|kg|ct|
 async function learnFrom(name,pl){ const k=learnKey(name); if(!k||!pl||!["fridge","cabinet","owned","skip"].includes(pl.kind)) return;
   const R=Object.assign({},learned()); const was=R[k]; R[k]={kind:pl.kind,shelf:pl.shelf||null,room_id:pl.room_id??null,n:(was&&was.kind===pl.kind?was.n:0)+1,at:new Date().toISOString(),name:cl(name)};
   await db.doc("hub/learned").set({rules:R,updated_at:new Date().toISOString()}); }
-function dropDefault(l){ const lr=learned()[learnKey(l.name)]; if(lr&&(lr.kind!=="cabinet"||bathRoom())){ l.learn=lr; return lr.kind; } if(l.match_item_id&&toBuy().some(i=>String(i.id)===String(l.match_item_id))) return "bought";
+/* receipt to want matching (v0.7.0, after Robin's Amazon test on Dec 3, 2026): Claude's suggested match is only kept when the
+   names really share words (or share some and the price is close); otherwise the closest want by name is used, and only when
+   it is a strong match. A want that is checked off always wins over a learned shelf. */
+const MATCH_STOP=new Set(["the","and","with","for","pack","set","piece","pieces","edition","new","count","inch","size","oz","fl","lbs","ml"]);
+function mtoks(s){return new Set(String(s||"").toLowerCase().replace(/&/g," ").replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(w=>w.length>2&&!MATCH_STOP.has(w)));}
+function nameHits(a,b){const A=mtoks(a),B=mtoks(b); let n=0; A.forEach(w=>{if(B.has(w))n++}); return {n,sim:A.size&&B.size?n/Math.min(A.size,B.size):0};}
+function nameSim(a,b){return nameHits(a,b).sim;}
+function verifyMatch(l){ const it=l.match_item_id!=null?toBuy().find(i=>String(i.id)===String(l.match_item_id)):null;
+  if(it){ const h=nameHits(l.name,it.name), ref=it.price_low_cents??it.checked_low_cents, near=l.price_cents!=null&&ref?Math.abs(l.price_cents-ref)/ref<=0.2:false; if((h.n>=2&&h.sim>=0.34)||(h.n>=1&&near)) return it.id; }
+  let best=null,bh={n:0,sim:0}; toBuy().forEach(i=>{const h=nameHits(l.name,i.name); if(h.sim>bh.sim||(h.sim===bh.sim&&h.n>bh.n)){bh=h;best=i;}}); return bh.n>=2&&bh.sim>=0.6?best.id:null; }
+function dropDefault(l){ if(l.match_item_id&&toBuy().some(i=>String(i.id)===String(l.match_item_id))) return "bought"; const lr=learned()[learnKey(l.name)]; if(lr&&(lr.kind!=="cabinet"||bathRoom())){ l.learn=lr; return lr.kind; }
   return l.category==="grocery"?"fridge":l.category==="health_body"?(bathRoom()?"cabinet":"owned"):l.category==="household"?"owned":"skip"; }
 /* Several screenshots of one order (Robin, Dec 3, 2026: a long order history he could not export). They are read in groups of
    five, in order; lines already read are passed along so overlapping screenshots do not count a line twice. */
@@ -1817,7 +1930,7 @@ async function dropPhotos(files){
       if(!j) return fail("Claude could not make out those pictures.","the answer was not readable","parse");
       if(files.length===1&&j.kind==="product"){ fill=null; fillShow(); location.hash="#add"; intakeShots(files); flash("That looks like a product. It is a draft on the Add page."); return; }
       if(!head&&(j.store||j.date)) head=j; if(!head) head=j;
-      const got=(Array.isArray(j.lines)?j.lines:[]).slice(0,80).map(l=>{const x={name:scrubShot(l.name),qty:Number(l.qty)>0?Number(l.qty):1,unit:scrubShot(l.unit)||"unit",price_cents:Number.isInteger(l.price_cents)&&l.price_cents>=0?l.price_cents:null,category:["grocery","health_body","household","other"].includes(l.category)?l.category:"other",health_kind:l.health_kind==="medicine"?"medicine":"care",shelf:["Fridge","Freezer","Pantry"].includes(l.shelf)?l.shelf:null,match_item_id:Number.isInteger(l.match_item_id)?l.match_item_id:null}; x.act=dropDefault(x); x.item=x.match_item_id; return x;}).filter(l=>l.name);
+      const got=(Array.isArray(j.lines)?j.lines:[]).slice(0,80).map(l=>{const x={name:scrubShot(l.name),qty:Number(l.qty)>0?Number(l.qty):1,unit:scrubShot(l.unit)||"unit",price_cents:Number.isInteger(l.price_cents)&&l.price_cents>=0?l.price_cents:null,category:["grocery","health_body","household","other"].includes(l.category)?l.category:"other",health_kind:l.health_kind==="medicine"?"medicine":"care",shelf:["Fridge","Freezer","Pantry"].includes(l.shelf)?l.shelf:null,match_item_id:Number.isInteger(l.match_item_id)?l.match_item_id:null,store:scrubShot(l.store)||null,date:/^\d{4}-\d{2}-\d{2}$/.test(l.date||"")?l.date:null}; x.match_item_id=verifyMatch(x); x.act=dropDefault(x); x.item=x.match_item_id; return x;}).filter(l=>l.name);
       const key=l=>learnKey(l.name)+"|"+l.price_cents; const have=new Set(lines.map(key));
       got.forEach(l=>{ if(!have.has(key(l))){ lines.push(l); have.add(key(l)); } });
     }
@@ -1827,8 +1940,9 @@ async function dropPhotos(files){
     const ctx={kind:j.kind==="order"?"order":"receipt",store:scrubShot(j.store)||"a store",date:/^\d{4}-\d{2}-\d{2}$/.test(j.date||"")?j.date:today(),receipt:null};
     ctx.src=`${ctx.kind==="order"?"Order page":"Receipt"} from ${ctx.store}, ${fd(ctx.date)}`;
     let n=0; const placed=[]; const ok=await W(async()=>{ for(const l of lines){ const dest={kind:l.act,item_id:l.item,shelf:l.learn?.shelf||(l.category==="grocery"?(l.shelf||"Fridge"):null),room_id:l.learn&&l.learn.room_id!=null?l.learn.room_id:(l.act==="cabinet"?bathRoom()?.id:null)};
-        const pl=await placeLine(l,dest,ctx); placed.push(pl); const rid=nextId("reviews");
-        await db.doc("reviews/"+rid).set({id:rid,at:new Date().toISOString(),day:today(),date:ctx.date,kind:ctx.kind,store:ctx.store,source:ctx.src,name:l.name,qty:l.qty,unit:l.unit,price_cents:l.price_cents,health_kind:l.health_kind,place:pl,reviewed:false}); n++; }
+        const lk=(l.store||ctx.store)+"|"+(l.date||ctx.date); ctx.sub=ctx.sub||{}; const lc=(l.store&&l.store!==ctx.store)||(l.date&&l.date!==ctx.date)?(ctx.sub[lk]||(ctx.sub[lk]=(o=>Object.assign(o,{src:`${o.kind==="order"?"Order page":"Receipt"} from ${o.store}, ${fd(o.date)}`}))(Object.assign({},ctx,{store:l.store||ctx.store,date:l.date||ctx.date,receipt:null,sub:null})))):ctx;
+        const pl=await placeLine(l,dest,lc); placed.push(pl); const rid=nextId("reviews");
+        await db.doc("reviews/"+rid).set({id:rid,at:new Date().toISOString(),day:today(),date:lc.date,kind:lc.kind,store:lc.store,source:lc.src,name:l.name,qty:l.qty,unit:l.unit,price_cents:l.price_cents,health_kind:l.health_kind,place:pl,reviewed:false}); n++; }
       await log("intake",`Read ${ctx.kind==="order"?"an order":"a receipt"} from ${cl(ctx.store)}: filed ${n} line${n===1?"":"s"} to review`);});
     if(!ok) return fail("The house could not save what was read.","a save to the database failed","save");
     const by={}; placed.forEach(pl=>{const k=pl.kind==="fridge"?"Kitchen":pl.kind==="cabinet"?"Medicine cabinet":pl.kind==="owned"?"What we own":pl.kind==="bought"?"Finds bought":pl.kind==="find"?"New finds":"Skipped"; by[k]=(by[k]||0)+1;});
@@ -1897,7 +2011,7 @@ function placeLabel(pl){ if(!pl) return "Not placed";
   if(pl.kind==="fridge") return "Kitchen, "+(pl.shelf||"Fridge");
   if(pl.kind==="cabinet") return "Medicine cabinet, "+cl(room(pl.room_id)?.name||"a bathroom");
   if(pl.kind==="owned") return "Owned, "+(pl.room_id!=null?cl(room(pl.room_id)?.name||"a room"):"no room yet");
-  if(pl.kind==="bought") return "Bought: "+cl(by("items",pl.item_id)?.name||"a find");
+  if(pl.kind==="bought") return "Checked off your want: "+cl(by("items",pl.item_id)?.name||"a find");
   return PLACE_WORD[pl.kind]||"Skipped"; }
 async function placeLine(l,dest,ctx){ const now=new Date().toISOString();
   if(dest.kind==="fridge"){ const uid="L"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); const line={uid,name:l.name,qty:l.qty,unit:l.unit,price_cents:l.price_cents,shelf:dest.shelf||"Fridge",used:false};
@@ -1932,7 +2046,7 @@ function reviewBlock(){ const R=S.reviews.filter(x=>!x.reviewed).sort((a,b)=>Str
     <div class="btns"><button class="btn red" data-act="revmove" data-tid="${esc(x._id)}">Move it</button><button class="btn ghost" data-act="revok" data-tid="${esc(x._id)}">Looks right</button></div></div>`;};
   return `<section class="sec review"><div class="sec-head"><h2>To review</h2><span class="micro">${R.length} from what you dropped in · tap one to move it</span></div>
    ${Object.entries(days).map(([dk,L])=>`<div class="revday"><div class="sec-head"><b class="small">${esc(fd(dk))}</b><button class="btn ghost" data-act="revday" data-day="${esc(dk)}">All look right</button></div>
-    <div class="rows">${L.map(x=>`<div class="revrow"><button type="button" class="row revbtn" data-act="revopen" data-tid="${esc(x._id)}" aria-expanded="${revOpen===x._id}"><span class="r-main"><b class="small">${esc(x.name)}</b><span class="micro">${esc(x.store||"")}${x.price_cents!=null?" · "+esc(money(x.price_cents)):""}</span></span><span class="placechip">${esc(placeLabel(x.place))}${learned()[learnKey(x.name)]?" · learned":""}</span></button>${revOpen===x._id?editor(x):""}</div>`).join("")}</div></div>`).join("")}</section>`; }
+    <div class="rows">${L.map(x=>`<div class="revrow"><button type="button" class="row revbtn" data-act="revopen" data-tid="${esc(x._id)}" aria-expanded="${revOpen===x._id}"><span class="r-main"><b class="small">${esc(x.name)}</b><span class="micro">${esc(x.store||"")}${x.price_cents!=null?" · "+esc(money(x.price_cents)):""}</span>${x.note?`<span class="micro" style="color:var(--lamp)">${esc(x.note)}</span>`:""}</span><span class="placechip${x.place&&x.place.kind==="bought"?" want":""}">${esc(placeLabel(x.place))}${learned()[learnKey(x.name)]?" · learned":""}</span></button>${revOpen===x._id?editor(x):""}</div>`).join("")}</div></div>`).join("")}</section>`; }
 async function revMove(x){ const ed=document.querySelector(`.reved[data-rv="${x._id}"]`); if(!ed) return; const g=sel=>ed.querySelector(sel)?.value||"";
   const dest={kind:g("#rvk"),shelf:g("#rvs"),room_id:g("#rvr")?Number(g("#rvr")):null,item_id:g("#rvi")?Number(g("#rvi")):null};
   if(dest.kind==="cabinet"&&dest.room_id==null) dest.room_id=bathRoom()?.id;
@@ -2322,12 +2436,14 @@ function render(){
   if(r.v!=="foyer") html=`<a class="homecrumb" href="#foyer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8 L8 2 L14 8 M4 7 V14 H12 V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back to the foyer</a>`+html;
   if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+tourCard(r)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
   view.innerHTML=html;
+  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML(); placeTour();
+  view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
-  else { window.scrollTo(0,0); view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); }
+  else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
   lastView=r;
   if(r.v==="parity") dashScan();
 }
-let lastView={};
+let lastView={}, viewTx=false;
 /* drag and drop onto the screenshot drop zone */
 ["dragover","dragleave","drop"].forEach(t=>document.addEventListener(t,e=>{const z=e.target.closest&&e.target.closest("#dropzone"); if(!z) return; e.preventDefault();
   if(t==="dragover") z.classList.add("over"); else z.classList.remove("over"); if(t==="drop") intakeShots(e.dataTransfer?.files||[]);}));
@@ -2347,6 +2463,15 @@ document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
+  if(act==="walk"){ const href=b.getAttribute("href"); let rm=false; try{rm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(x){}
+    if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
+  if(act==="guide"){guideOpen=!guideOpen; if(guideOpen) ls.set("hh-guide-seen",new Date().toISOString()); render(); return;}
+  if(act==="guideclose"){guideOpen=false; if(b.tagName!=="A") {e.preventDefault(); render();} else setTimeout(render,0); return;}
+  if(act==="gtourstart"){guideOpen=false; gTour=0; if(route().v!=="foyer"){location.hash="#foyer";} render(); return;}
+  if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; ls.set("hh-gtour-done","1");} render(); return;}
+  if(act==="gtourend"){gTour=-1; ls.set("hh-gtour-done","1"); render(); return;}
+  if(act==="photoask"){guideOpen=false; photoSheet={rid:Number(b.dataset.rid),state:"ask"}; render(); return;}
+  if(act==="psheetclose"){photoSheet=null; if(b.tagName!=="A") render(); else setTimeout(render,0); return;}
   if(act==="copy"){try{await navigator.clipboard.writeText(b.dataset.t);flash("Copied.");}catch(x){const ta=document.getElementById("reqtxt");if(ta){ta.select();flash("Selected. Copy it from the box.");}}return;}
   if(act==="stage"){const i=by("items",id); if(!i) return; const s=b.dataset.s;
     if(s==="ready"&&!(i.wants_it&&i.finance_checked)){flash("Ready needs both gates.");return;}
@@ -2409,7 +2534,8 @@ document.addEventListener("click",async e=>{
     await W(async()=>{await db.doc("hub/gymplan").set({days,reset:"weekly",updated_at:new Date().toISOString()});await log("gym",`Plan changed for ${k}`);});return;}
 });
 document.addEventListener("change",async e=>{
-  const el=e.target; const act=el.dataset?.act; if(!act) return; const id=el.dataset.id; const i=id?by("items",id):null;
+  const el=e.target; const act=el.dataset?.act; if(!act) return;
+  if(act==="psheetfile"){const f=el.files&&el.files[0]; if(f) savePhotoSheet(f); return;} const id=el.dataset.id; const i=id?by("items",id):null;
   if(act==="wants"&&i){const v=el.checked; const patch={wants_it:v}; if(!v&&i.status==="ready") patch.status="keep";
     await W(async()=>{await db.doc("items/"+i._id).update(patch);await log("gate",`Wants it set to ${v?"yes":"no"}: ${cl(i.name)}`,{item_id:i.id});},"Saved.");}
   if(act==="mockreq"&&i){await W(async()=>{await db.doc("items/"+i._id).update({mockup_requested:el.checked});await log("mockup",`${el.checked?"Mockup requested":"Mockup request withdrawn"}: ${cl(i.name)}`,{item_id:i.id});},"Saved.");}
