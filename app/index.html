@@ -726,6 +726,21 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .wxchip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(12,8,5,.45);color:#f6ead2;font:600 13px var(--f-body);backdrop-filter:blur(4px)}
 .scene-top .hello+.wxchip{display:flex;width:max-content}
 @media (prefers-reduced-motion: reduce){.wx i,.wx-fog,.wx-storm::after{animation:none!important;display:none}}
+
+/* seasons (v0.19.0) */
+.ssn{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ssn-lights{bottom:auto;height:70px}.ssn-lights::before{content:"";position:absolute;left:0;right:0;top:8px;height:30px;border-bottom:1.5px solid rgba(40,26,16,.8);border-radius:0 0 50% 50%}
+.ssn-lights i{position:absolute;width:8px;height:11px;border-radius:50% 50% 45% 45%;background:hsl(var(--h) 90% 65%);box-shadow:0 0 10px 3px hsl(var(--h) 95% 60% / .55);animation:twinkle 3s ease-in-out infinite}
+.ssn-frost{background:radial-gradient(40% 30% at 0 0,rgba(230,240,255,.20),transparent 70%),radial-gradient(40% 30% at 100% 0,rgba(230,240,255,.18),transparent 70%),radial-gradient(30% 25% at 0 100%,rgba(230,240,255,.12),transparent 70%)}
+.ssn-petals i{position:absolute;top:-5%;width:9px;height:7px;border-radius:70% 0 70% 0;background:rgba(246,196,206,.85);animation:petal linear infinite}
+.ssn-leaves i{position:absolute;top:-6%;width:12px;height:9px;border-radius:80% 0 80% 0;background:var(--c);opacity:.85;animation:leaf linear infinite}
+.ssn-flies i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3a6;box-shadow:0 0 10px 4px rgba(255,236,140,.55);animation:fly ease-in-out infinite alternate}
+@media (min-width:900px){body[data-view="foyer"] .ssn-lights{top:78px}}
+@keyframes twinkle{50%{opacity:.45;filter:brightness(.8)}}
+@keyframes petal{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,55vh) rotate(160deg)}100%{transform:translate(-20px,115vh) rotate(320deg)}}
+@keyframes leaf{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(-30px,35vh) rotate(120deg)}70%{transform:translate(30px,80vh) rotate(260deg)}100%{transform:translate(-10px,118vh) rotate(380deg)}}
+@keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(24px,-30px);opacity:.3}}
+@media (prefers-reduced-motion: reduce){.ssn i{animation:none!important}.ssn-petals,.ssn-leaves,.ssn-flies{display:none}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1193,7 +1208,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.18.0";
+const APP_VERSION="0.19.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1904,6 +1919,45 @@ function wxChip(){ const w=wxNow(); return w?`<span class="wxchip">${esc(wxWord(
 function weatherCard(){ const pl=hub("place"); return `<section class="sec" id="weather"><div class="sec-head"><h2>Weather in the foyer</h2><span class="micro">${pl&&pl.name?esc(pl.name):"Off"}</span></div>
   <form class="panel" data-form="wxplace" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 220px"><label for="wxtown">Your town, so the foyer shows the real weather outside</label><input type="text" id="wxtown" maxlength="60" placeholder="For example, Bronx" value="${esc(pl&&pl.name||"")}"></div><button class="btn red" type="submit">Show it</button>${pl&&pl.name?`<button class="btn ghost" type="button" data-act="wxoff">Turn off</button>`:""}</form>
   <p class="small muted">Free, from Open Meteo. Only the town's rough location is sent, never anything from your house.</p></section>`; }
+
+/* Add to my calendar (v0.19.0): a calendar file of the next 60 days, made on this device, so chores, house care, plant care
+   and the CFO's bills show up in the phone's own calendar with a 9 AM reminder. Nothing is sent anywhere. Bills carry their
+   amount only with the CFO's source and date, the same rule as everywhere else. Export again after the plan changes. */
+function icsText(){ const t=today(), end=(x=>{x.setDate(x.getDate()+60); return localISO(x);})(d(t)), ev=[], g=guideName(), hn=hub("household")?.name||"HomeHub";
+  const add=(iso,title,desc,uid)=>{ if(iso&&iso>=t&&iso<=end) ev.push({iso,title,desc,uid}); };
+  openTasks().forEach(x=>add(x.due<t?t:x.due,cl(x.title||"A chore"),x.due<t?"Was due "+fd(x.due)+". From HomeHub.":"From HomeHub.","task-"+x._id));
+  openMaint().forEach(x=>add(x.due<t?t:x.due,cl(x.title||"House care"),"House care, from HomeHub.","maint-"+x._id));
+  S.plants.forEach(p=>add(p.next_due&&p.next_due<t?t:p.next_due,"Water "+cl(p.name),"Plant care, from HomeHub.","plant-"+p._id));
+  if(!SAMPLE&&CFO.status().ok) CFO.bills().forEach(b=>add(b.date,"Bill: "+cl(b.bill),(b.amount_cents!=null?money(b.amount_cents)+", ":"")+"from the CFO, as of "+fd(b.as_of)+". HomeHub never pays bills.","bill-"+b.date+"-"+learnKey(b.bill)));
+  const esc2=v=>String(v).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+  const fold=l=>{ const o=[]; let x=l; while(x.length>73){ o.push(x.slice(0,73)); x=" "+x.slice(73);} o.push(x); return o.join("\r\n"); };
+  const ymd=iso=>iso.replace(/-/g,""), next=iso=>{const x=d(iso); x.setDate(x.getDate()+1); return ymd(localISO(x));}, stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//HomeHub//Home calendar//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:"+esc2(cl(hn))];
+  ev.forEach(e=>L.push("BEGIN:VEVENT","UID:"+e.uid+"-"+ymd(e.iso)+"@homehub","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(e.iso),"DTEND;VALUE=DATE:"+next(e.iso),"SUMMARY:"+esc2(e.title),"DESCRIPTION:"+esc2(e.desc),"TRANSP:TRANSPARENT","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc2(g+": "+e.title),"TRIGGER:PT9H","END:VALARM","END:VEVENT"));
+  L.push("END:VCALENDAR"); return {text:L.map(fold).join("\r\n")+"\r\n",n:ev.length}; }
+async function exportCalendar(){ const dl=await getDownloads(); if(!dl){flash("Saving a file is not available in this view.");return;} const {text,n}=icsText();
+  if(!n){flash("Nothing is due in the next 60 days yet.");return;}
+  try{ await dl.save({filename:"HomeHub calendar "+today()+".ics",data:new Blob([text],{type:"text/calendar"})}); flash(`${n} thing${n===1?"":"s"} ready for your calendar. Open the file to add them.`); }catch(e){ flash("Could not save the calendar file."); } }
+const calBtn=()=>`<button class="btn ghost" type="button" data-act="icsout">Add to my calendar</button>`;
+
+/* seasons in the foyer (v0.19.0): December strings warm lights along the top of the scene; January and February frost the
+   corners; spring lets a few petals drift; summer evenings bring fireflies; autumn drops leaves. Real weather, when the
+   household chose its town, wins over the season's drift. Motion stops for people who ask their phone for less motion. */
+function seasonLayer(){ const m=Number(new Date().toLocaleDateString("en-US",{month:"numeric",timeZone:TZ})), w=wxNow(), wet=w&&(WX_RAIN.has(w.code)||WX_SNOW.has(w.code)||WX_STORM.has(w.code)), T0=tod();
+  const n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join("");
+  let out="";
+  if(m===12) out+=`<div class="ssn ssn-lights" aria-hidden="true">${n(26,i=>`<i style="left:${2+i*3.8}%;top:${10+Math.round(14*Math.sin(i/25*Math.PI))}px;--h:${[38,8,145,48,200][i%5]};animation-delay:-${(i*7)%30/10}s"></i>`)}</div>`;
+  if(m===1||m===2) out+=`<div class="ssn ssn-frost" aria-hidden="true"></div>`;
+  if(wet) return out;
+  if(m>=3&&m<=5) out+=`<div class="ssn ssn-petals" aria-hidden="true">${n(14,i=>`<i style="left:${(i*41)%100}%;animation-duration:${14+(i*5)%10}s;animation-delay:-${(i*9)%20}s"></i>`)}</div>`;
+  if(m>=6&&m<=8&&(T0==="evening"||T0==="night")) out+=`<div class="ssn ssn-flies" aria-hidden="true">${n(16,i=>`<i style="left:${(i*37)%96}%;top:${40+(i*23)%45}%;animation-delay:-${(i*13)%9}s;animation-duration:${6+(i*3)%5}s"></i>`)}</div>`;
+  if(m>=9&&m<=11) out+=`<div class="ssn ssn-leaves" aria-hidden="true">${n(12,i=>`<i style="left:${(i*43)%100}%;--c:${["#b5562b","#c98a2c","#8a3a22","#d9a04a"][i%4]};animation-duration:${12+(i*7)%9}s;animation-delay:-${(i*11)%18}s"></i>`)}</div>`;
+  return out; }
+function calmLine(first){ if(first) return "I look after this house with you.";
+  const w=wxNow(), T0=tod(); if(w){ if(WX_STORM.has(w.code)) return "Storm outside. Everything is in, and I am keeping watch."; if(WX_SNOW.has(w.code)) return "Snow outside. Warm socks weather.";
+    if(WX_RAIN.has(w.code)) return T0==="night"||T0==="evening"?"Rain on the windows. A good night to stay in.":"Rainy day. I will keep an eye on things.";
+    if(WX_FOG.has(w.code)) return "Misty out there. Nothing needs you in here."; }
+  return T0==="morning"?"A clear start. Nothing needs you yet.":T0==="night"?"The house is quiet. Nothing needs you.":"Nothing needs you. I will ring when something does."; }
 /* the house kept (v0.11.0, Robin, Dec 3, 2026: make HomeHub sticky). A day is "kept" when someone ticked a chore, did a
    piece of house care or watered a plant. The streak counts kept days in a row, ending today, or yesterday if today is
    still open. It is worked out from the records themselves, so nothing is invented and it is the same on every device. */
@@ -2045,7 +2099,7 @@ function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=
   const card=guideOpen?`<div class="gcard-bubble" role="dialog" aria-label="${guideName()}">
     <div class="gc-head"><b>${N.length?"For you":first?`Hi, I am ${guideName()}`:"All calm at home"}</b><button class="gx" type="button" data-act="guideclose" aria-label="Close">×</button></div>
     ${N.length?`<ul class="gnews">${N.slice(0,4).map(n=>`<li><span class="gt">${esc(n.text)}${n.src?`<span class="micro">${esc(n.src)}</span>`:""}</span>${n.go?(n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`):""}<button class="gx sm" type="button" data-act="gdismiss" data-gk="${esc(n.k)}" aria-label="Put this away">×</button></li>`).join("")}</ul>${N.length>4?`<span class="micro">and ${N.length-4} more</span>`:""}`
-      :`<p class="small">${first?"I look after this house with you.":"Nothing needs you. I will ring when something does."}</p>${first?`<div class="btns"><button class="btn red" type="button" data-act="gtourstart">Show me around</button></div>`:""}`}
+      :`<p class="small">${esc(calmLine(first))}</p>${first?`<div class="btns"><button class="btn red" type="button" data-act="gtourstart">Show me around</button></div>`:""}`}
     ${!first&&!N.length?`<button class="glink" type="button" data-act="gtourstart" style="align-self:flex-start">Tour again</button>`:""}</div>`:"";
   return `<div class="guide${guideOpen?" open":""}">${card}<button class="guidebtn" type="button" data-act="guide" aria-expanded="${guideOpen}" aria-label="${guideName()}, the house guide${N.length?": "+N.length+" for you":""}"><img class="guide-img pose-${pose}" src="${kitSrc("guide-"+pose)}" width="92" height="92" alt="" decoding="async">${N.length?`<span class="gbadge num">${N.length}</span>`:""}</button></div>`; }
 const GTOUR=[["#scn-board","This is today's note. Tap it for chores, plants and bills on their days."],["#scn-drop","Drop receipts, orders or screenshots here. I read them and put everything away; you just check."],["#scn-level","Lived in grows as the house fills in. It starts at zero and only counts what is really there."],[".norens","Each curtain is a room. Walk through one to see it, its paintings and what it needs."],["#nav","Piggy Bank shows money from your CFO; Cart holds what you are thinking of buying. Plus Add is for anything new."]];
@@ -2076,7 +2130,7 @@ function sceneHTML(fc,names){
   const A=agentRoster();
   const pets=A.slice(0,5).map(a=>`<div class="scpet"><button class="scpetbtn" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}" aria-label="${esc(a.name)}">${agentPet(a,48)}</button>${petOpen===a.key?`<div class="bubble small" role="status"><b>${esc(a.name)}</b><span>${esc(a.doing||AGENT_WORD[a.status])}</span>${a.at?`<span class="micro">${esc(fd(a.at))}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("");
   return `<section class="scene tod-${T0}" aria-label="The foyer">
-    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span>${wxChip()}</div>
     <a class="sc-board" id="scn-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
     <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}</span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
@@ -2307,7 +2361,7 @@ function taskRow(x,withAssign){
 V.tasks=()=>{
   const O=openTasks(), D=S.tasks.filter(x=>x.status==="done").sort((a,b)=>String(b.done_at||"").localeCompare(String(a.done_at||""))).slice(0,20);
   const memOpts=`<option value="">The household</option>`+S.members.map(m=>`<option value="${m.id}">${T(m.name)}</option>`).join("");
-  return `<section class="sec"><span class="eyebrow">Shared list</span><h1>Household tasks</h1><p class="muted">Chores anyone in the house can add, hand to someone, and tick off. Money stays in the Piggy Bank.</p></section>
+  return `<section class="sec"><span class="eyebrow">Shared list</span><h1>Household tasks</h1><p class="muted">Chores anyone in the house can add, hand to someone, and tick off. Money stays in the Piggy Bank.</p><div class="btns">${calBtn()}</div></section>
   <section class="sec"><div class="sec-head"><h2>Open</h2><span class="micro">${O.length}</span></div>${O.length?`<div class="rows">${O.map(x=>taskRow(x,true)).join("")}</div>`:`<div class="empty"><b>No household tasks are filed yet.</b><span>Add the first one below. Nothing is filled in for you.</span></div>`}</section>
   <form class="panel" data-form="task"><h3>Add a task</h3><div class="form">
    <div class="field wide"><label for="tt">Task</label><input type="text" id="tt" maxlength="140" required placeholder="What needs doing"></div>
@@ -2758,7 +2812,7 @@ V.today=()=>{
   const st=CFO.status(); const soon=new Date(dd.getTime()+14*864e5); const B=CFO.bills().filter(b=>d(b.date)>=dd&&d(b.date)<=soon);
   const billB=!st.ok?none("Bills unknown.",esc(st.why)):B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:none(`No bills due in the next 14 days, per the ${st.sample?"example":"CFO"} snapshot.`);
   const count=dueNow.length+dueP.length+todays.filter(w=>!ticks[dayKey+"_"+w.id]).length+B.filter(b=>b.date===t).length;
-  return `<section class="sec"><span class="eyebrow">The foyer</span><h1>Today</h1><p class="muted">${count?`${count} thing${count===1?"":"s"} due today or overdue.`:"Nothing is due today or overdue."} Everything here comes from records in the hub.</p></section>
+  return `<section class="sec"><span class="eyebrow">The foyer</span><h1>Today</h1><p class="muted">${count?`${count} thing${count===1?"":"s"} due today or overdue.`:"Nothing is due today or overdue."} Everything here comes from records in the hub.</p><div class="btns">${hourNow()>=17?`<a class="btn red" href="#close">Close the house</a>`:""}${calBtn()}</div></section>
   ${boardHTML(true)}
   <p class="micro"><a href="#review">Open the weekly review</a></p>
   ${sec("Waiting on a decision",`${dq.length}`,decB)}
@@ -2986,6 +3040,7 @@ document.addEventListener("click",async e=>{
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
+  if(act==="icsout"){ exportCalendar(); return;}
   if(act==="wxoff"){ await W(async()=>{await db.doc("hub/place").set({name:null,lat:null,lon:null});},"Weather is off."); try{localStorage.removeItem("hh-wx");}catch(x){} return;}
   if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":cl(e.message)); } return;}
   if(act==="vaultcode"){ if(!confirm("Show this house's recovery code? Anyone who sees it can open the house.")) return; const c=await window.HomeHubVault.recoveryCode((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(c) showRecovery(c,null); return;}

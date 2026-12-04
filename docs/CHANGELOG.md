@@ -8,6 +8,20 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.19.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Add to my calendar.** On Today and Chores, one tap saves a calendar file of the next 60 days: chores, house care, plant
+  care and the CFO's bills, each with a 9 AM reminder. Open it and the phone adds them to its own calendar. Made on the
+  device; nothing is sent anywhere.
+- **Seasons in the foyer.** December strings warm lights along the top of the scene; January and February frost the corners;
+  spring petals drift; summer evenings bring fireflies; autumn drops leaves. Real weather wins when the house chose its town.
+- **Tomo reads the room.** When nothing needs you, Tomo's line follows the weather and the hour: "Rain on the windows. A good
+  night to stay in."
+- **The home connector runs in the background.** `setup/forge_connector.ps1` (the Forge) and `setup/mac_connector.sh` (a
+  Mac) make it start at sign in with no window, and keep Tailscale Funnel on. New `status` and `unpair` commands.
+- **Fix: Save a copy of this house works on the hosted app** (it needed a way to save files, which the calendar uses too).
+  On phones it opens the share sheet.
+
 ## v0.18.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **The home connector: agents for a private house.** `connector/homehub-home.mjs` runs on a computer you own (the Forge or

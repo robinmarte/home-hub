@@ -177,7 +177,14 @@
       return { text: j.text };
     };
     sample.limits = async () => ({ images: true });
-    return { use: async (k) => (k === "db" ? db : k === "user" ? user : k === "assets" ? assets : k === "sample" ? sample : null) };
+    // saving a file to the person's own device (a house copy, a calendar file): the phone's share sheet where it has one,
+    // otherwise an ordinary download. Nothing passes through any server.
+    const downloads = { async save({ filename, data }) {
+      const blob = data instanceof Blob ? data : new Blob([data]); const file = typeof File === "function" ? new File([blob], filename, { type: blob.type || "application/octet-stream" }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent || "")) { try { await navigator.share({ files: [file], title: filename }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    } };
+    return { use: async (k) => (k === "db" ? db : k === "user" ? user : k === "assets" ? assets : k === "sample" ? sample : k === "downloads" ? downloads : null) };
   }
   root.HomeHubHosted = { makeClaude, forgetLocal: (hid) => local.forget(hid) };
   if (typeof module !== "undefined") module.exports = { makeClaude, forgetLocal: (hid) => local.forget(hid) };
