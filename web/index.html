@@ -13,7 +13,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.19.0",built:"2026-12-04T01:57:03Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.20.0",built:"2026-12-04T02:03:42Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -759,6 +759,9 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 @keyframes leaf{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(-30px,35vh) rotate(120deg)}70%{transform:translate(30px,80vh) rotate(260deg)}100%{transform:translate(-10px,118vh) rotate(380deg)}}
 @keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(24px,-30px);opacity:.3}}
 @media (prefers-reduced-motion: reduce){.ssn i{animation:none!important}.ssn-petals,.ssn-leaves,.ssn-flies{display:none}}
+.yah{display:flex;direction:rtl;gap:3px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.yah::-webkit-scrollbar{display:none}.yah-c{display:flex;flex-direction:column;gap:3px;direction:ltr}
+.yah i{display:block;width:13px;height:13px;border-radius:3px;background:rgba(190,170,130,.14)}.yah i.l1{background:rgba(147,178,127,.45)}.yah i.l2{background:rgba(147,178,127,.72)}.yah i.l3{background:#93b27f}.yah i.now{outline:2px solid var(--lamp);outline-offset:1px}
+.micbtn{flex:none;padding:8px 10px!important}.micbtn.on{color:#fbefdc;background:linear-gradient(180deg,#8e2c3a,#6e1f2b)!important;animation:breathe 1.2s ease-in-out infinite}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1226,7 +1229,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.19.0";
+const APP_VERSION="0.20.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1976,11 +1979,26 @@ function calmLine(first){ if(first) return "I look after this house with you.";
     if(WX_RAIN.has(w.code)) return T0==="night"||T0==="evening"?"Rain on the windows. A good night to stay in.":"Rainy day. I will keep an eye on things.";
     if(WX_FOG.has(w.code)) return "Misty out there. Nothing needs you in here."; }
   return T0==="morning"?"A clear start. Nothing needs you yet.":T0==="night"?"The house is quiet. Nothing needs you.":"Nothing needs you. I will ring when something does."; }
+
+/* the year at home (v0.20.0): every kept day of the last 26 weeks as a square, darker on busier days, with the current and
+   longest streaks. Built only from the house's own records. */
+function keptByDay(){ const M={}, add=v=>{ const x=d(v); if(x){ const k=localISO(x); M[k]=(M[k]||0)+1; } };
+  S.tasks.forEach(x=>x.status==="done"&&(SAMPLE||!x.example)&&add(x.done_at)); S.maintenance.forEach(x=>x.status==="done"&&add(x.done_at)); S.plants.forEach(p=>(p.care_log||[]).forEach(c=>add(c.at))); return M; }
+function yearAtHome(){ const M=keptByDay(), t=today(), weeks=26, end=d(t), start=new Date(end); start.setDate(start.getDate()-weeks*7+1); start.setDate(start.getDate()-((start.getDay()+6)%7));
+  const days=[]; for(let x=new Date(start);localISO(x)<=t;x.setDate(x.getDate()+1)) days.push(localISO(x));
+  let best=0, run=0; Object.keys(M).sort().reduce((prev,k)=>{ const p=d(k); p.setDate(p.getDate()-1); run=prev===localISO(p)?run+1:1; best=Math.max(best,run); return k; },null);
+  const total=days.filter(k=>M[k]).length, st=keptStreak();
+  if(!Object.keys(M).length) return "";
+  const lvl=n=>!n?0:n===1?1:n<=3?2:3;
+  const cols=[]; for(let i=0;i<days.length;i+=7) cols.push(days.slice(i,i+7));
+  return `<section class="sec"><div class="sec-head"><h2>The year at home</h2><span class="micro">${total} kept day${total===1?"":"s"} in 26 weeks · streak ${st.n} · best ${best}</span></div>
+   <div class="yah" role="img" aria-label="${total} kept days in the last 26 weeks">${cols.slice().reverse().map(c=>`<div class="yah-c">${c.map(k=>`<i class="l${lvl(M[k])}${k===t?" now":""}" title="${esc(fd(k))}: ${M[k]||0} done"></i>`).join("")}</div>`).join("")}</div>
+   <p class="micro muted">Each square is a day. It fills in when someone ticks a chore, does house care or waters a plant.</p></section>`; }
 /* the house kept (v0.11.0, Robin, Dec 3, 2026: make HomeHub sticky). A day is "kept" when someone ticked a chore, did a
    piece of house care or watered a plant. The streak counts kept days in a row, ending today, or yesterday if today is
    still open. It is worked out from the records themselves, so nothing is invented and it is the same on every device. */
 function keptDays(){ const K=new Set(), add=v=>{ const x=d(v); if(x) K.add(localISO(x)); };
-  S.tasks.forEach(x=>x.status==="done"&&!x.example&&add(x.done_at));
+  S.tasks.forEach(x=>x.status==="done"&&(SAMPLE||!x.example)&&add(x.done_at));
   S.maintenance.forEach(x=>x.status==="done"&&add(x.done_at));
   S.plants.forEach(p=>(p.care_log||[]).forEach(c=>add(c.at)));
   return K; }
@@ -2551,7 +2569,7 @@ function dropProposals(){ if(!dropState) return "";
     <span class="dropctl"><select data-act="dropact" data-n="${n}" aria-label="What to do with ${esc(l.name)}">${DROP_ACTS.filter(([k])=>k!=="bought"||TB.length).filter(([k])=>k!=="cabinet"||bathRoom()).map(([k,w])=>`<option value="${k}" ${l.act===k?"selected":""}>${w}</option>`).join("")}</select>
     ${l.act==="bought"?`<select data-act="dropitem" data-n="${n}" aria-label="Which find">${itemOpts(l.item)}</select>`:""}</span></div>`).join("")||'<p class="micro">No lines were read.</p>'}</div>
    ${dropState.kind==="order"?`<p class="micro">Finds marked bought from an order start their arriving tracker at Ordered.</p>`:""}${foot}</div>`; }
-function dropBox(){ return `<section class="drop" aria-label="Drop it in"><form class="quick" data-form="quick"><label class="sr" for="qn">Tell the house</label><input type="text" id="qn" maxlength="200" placeholder="Tell the house: we need paper towels, change the filter monthly" required>
+function dropBox(){ return `<section class="drop" aria-label="Drop it in"><form class="quick" data-form="quick"><label class="sr" for="qn">Tell the house</label><input type="text" id="qn" maxlength="200" placeholder="Tell the house: we need paper towels, change the filter monthly" required>${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="btn ghost micbtn" type="button" data-act="mic" aria-label="Speak instead of typing"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3" fill="currentColor"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`:""}
   <select id="qk" aria-label="Where it goes"><option value="auto">Let Claude sort it</option><option value="task">Household task</option><option value="maint">Maintenance</option><option value="find">A find</option><option value="next">Next run list</option></select><button class="btn red" type="submit">Send</button></form>
   <label class="dropzone slim" for="dpfile"><b>Add a receipt, order or screenshots</b><span class="micro">Take a photo, or pick several screenshots of one long order. Claude reads it and files each thing where it most likely goes; then you check them under To review and move any that are wrong. The picture is not kept.</span></label><input type="file" id="dpfile" class="sr" accept="image/*" multiple data-act="dpfile">${dropProposals()}${reviewBlock()}</section>`; }
 async function dropApply(){ const st=dropState; if(!st) return; const now=new Date().toISOString(); let n=0;
@@ -2837,7 +2855,7 @@ V.today=()=>{
   ${sec("Plants to water","",plantB)}
   ${sec("Gym today",esc(DAYS[tdx][1]),gymB)}
   ${sec("Pet care","",petB)}
-  ${sec("Bills coming up","Next 14 days · card numbers hidden",billB)}`;
+  ${sec("Bills coming up","Next 14 days · card numbers hidden",billB)}${yearAtHome()}`;
 };
 
 /* first run flow (t028): the new household empty house only. Four steps in order, built from the existing forms.
@@ -3058,6 +3076,12 @@ document.addEventListener("click",async e=>{
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
+  if(act==="mic"){ const R=window.SpeechRecognition||window.webkitSpeechRecognition, inp=document.getElementById("qn"); if(!R||!inp) return;
+    if(window.__rec){ window.__rec.stop(); return; } const rec=new R(); window.__rec=rec; rec.lang=navigator.language||"en-US"; rec.interimResults=true; rec.continuous=false;
+    b.classList.add("on"); flash("Listening. Say what the house needs.");
+    rec.onresult=ev=>{ inp.value=[...ev.results].map(r=>r[0].transcript).join(" ").trim().slice(0,200); };
+    rec.onerror=ev=>{ flash(ev.error==="not-allowed"?"The microphone is off for HomeHub in this browser's settings.":"Did not catch that. Try again."); };
+    rec.onend=()=>{ window.__rec=null; b.classList.remove("on"); if(inp.value.trim()) inp.focus(); }; try{ rec.start(); }catch(x){ window.__rec=null; b.classList.remove("on"); } return;}
   if(act==="icsout"){ exportCalendar(); return;}
   if(act==="wxoff"){ await W(async()=>{await db.doc("hub/place").set({name:null,lat:null,lon:null});},"Weather is off."); try{localStorage.removeItem("hh-wx");}catch(x){} return;}
   if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":cl(e.message)); } return;}

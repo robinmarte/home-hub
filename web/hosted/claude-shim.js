@@ -167,7 +167,7 @@
     const sample = async (prompt, o) => {
       const imgs = (o && o.images) || [];
       if (imgs.length && readerMode() === "device" && isReceiptAsk(prompt) && root.HomeHubReader) return { text: await root.HomeHubReader.read(imgs, o && o.onProgress) };
-      if (vk && imgs.length && !(typeof confirm === "function" && confirm("This is a private house. Send this picture to HomeHub's cloud reader to be read? It is not kept there, but it does leave this device."))) {
+      if (vk && !(typeof confirm === "function" && confirm(imgs.length ? "This is a private house. Send this picture to HomeHub's cloud reader to be read? It is not kept there, but it does leave this device." : "This is a private house. Send what you typed to HomeHub's cloud helper to be sorted? It is not kept there, but it does leave this device."))) {
         const e = new Error("kept on this device"); e.code = "not_granted"; throw e; }
       const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token;
       const images = await Promise.all(((o && o.images) || []).slice(0, 3).map((b) => typeof b === "string" ? b : toDataUrl(b)));

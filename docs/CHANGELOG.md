@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.20.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Privacy fix for private houses:** what you type into Tell the house is no longer sent to the cloud helper without asking.
+  Private houses now ask first for typed notes too, the same as for pictures.
+- **The year at home.** On Today, every kept day of the last 26 weeks as a square, greener on busier days, with today's
+  streak and the best one. Built only from the house's records.
+- **Speak to the house.** A microphone next to Tell the house fills it in by voice where the browser supports it (the
+  phone's own speech service hears it, as with any dictation).
+- The sample house now shows streaks and the year at home from its example chores.
+
 ## v0.19.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **Add to my calendar.** On Today and Chores, one tap saves a calendar file of the next 60 days: chores, house care, plant
