@@ -798,6 +798,18 @@ body.lantern-open .guide{opacity:0}
 .qs-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .qs-tile{display:flex;flex-direction:column;gap:2px;padding:13px 14px;border-radius:16px;background:rgba(42,31,25,.06);border:1px solid rgba(42,31,25,.12);color:#2a1f19;text-decoration:none;cursor:pointer}
 .qs-tile b{font-size:14.5px}
+.mdots{display:inline-flex!important;align-items:center;justify-content:center;gap:3px;width:26px;height:26px;border-radius:50%;background:#efe4cd;box-shadow:inset 0 0 0 1px rgba(90,61,42,.25)}
+.mdots i{width:4px;height:4px;border-radius:50%;background:#5a3d2a}
+.mm-veil{position:fixed;inset:0;z-index:58}
+.mm{position:fixed;z-index:59;right:14px;bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 72px);width:min(240px,calc(100vw - 28px));padding:6px;border-radius:22px;
+  background:rgba(26,19,14,.92);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(243,214,170,.12);
+  box-shadow:0 16px 40px rgba(0,0,0,.55);transform-origin:85% 100%;animation:mmin .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes mmin{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.mm a{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:16px;text-decoration:none;color:#efe4cd;-webkit-tap-highlight-color:transparent}
+.mm a>span{display:flex;flex-direction:column;min-width:0}.mm a b{font-size:15px;font-weight:600}.mm a .micro{color:rgba(236,222,198,.55);font-size:12px}
+.mm a:active,.mm a:focus-visible{background:rgba(243,214,170,.08);outline:none}.mm a[aria-current="page"] b{color:var(--lamp)}
+.mm .mmk{width:30px;height:30px;flex:none}
+@media (prefers-reduced-motion: reduce){.mm{animation:none}}
 /* the phone tab bar (v0.23.0): pinned to the bottom with Add raised in the middle. The top bar is solid on phones, since a
    blur there would make the bar's "fixed" position relative to the top bar. */
 @media (max-width:640px){
@@ -828,6 +840,8 @@ body.lantern-open .guide{opacity:0}
   .flash{bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 74px)}
   body.sheet-open .nav,body.sheet-open .top::after{visibility:hidden}
   body[data-view="foyer"] main{padding-top:0}   /* the painting starts right under the top bar */
+}
+@media (max-width:350px){ .nav{left:8px;right:8px;padding:6px 5px} .nav a{padding:0 1px} .nav a.add{flex-basis:44px;width:44px;height:44px;margin:0 1px} .nav a.add::before{font-size:25px} .mm{right:8px}
 }
 /* no sideways wiggle (v0.23.0, Robin, Dec 4: "make sure that the app doesn't wiggle from side to side at all both on iphone
    and android"): the page can never scroll or bounce sideways; rows meant to scroll sideways (the doors) still do */
@@ -1307,7 +1321,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.26.0";
+const APP_VERSION="0.27.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -2102,7 +2116,12 @@ function weNeedCard(){ const N=S.next_run.filter(x=>x.status!=="done").sort((a,b
 
 /* today's sheet (v0.23.0): tapping the calendar note on the foyer opens today right there, as a sheet from the bottom:
    what is due, plants to water, and the we need list, each done with one tap, without leaving the foyer. */
-let todayOpen=false, quickOpen=false;
+let todayOpen=false, quickOpen=false, moreOpen=false;
+/* the phone bar's More (v0.27.0): a small card above the bar with the rest of the house */
+const MORE_VIEWS=["cart","office","today","close","letter"];
+function moreMenuHTML(){ if(!moreOpen) return ""; const cur=route().v;
+  const row=(h,ic,l,sub)=>`<a href="#${h}" data-act="moreclose"${cur===h?' aria-current="page"':""}>${kitImg(ic,30,"mmk").replace('loading="lazy"','loading="eager"')}<span><b>${l}</b><span class="micro">${sub}</span></span></a>`;
+  return `<div class="mm-veil" data-act="moreclose"></div><nav class="mm" aria-label="More">${row("cart","cart","Cart","What to buy")}${row("today","tasks","Today","Due and done")}${row("office","office","Office","Settings and the book")}${row("close","guide-sleep","Close the house","Wind down for the night")}</nav>`; }
 /* quick add (v0.26.0): on phones the centred + opens this sheet under the thumb. One line, a place for it, Send. The same
    filing as the foyer's drop box; the full find form is one tap further. */
 function quickSheetHTML(){ if(!quickOpen) return ""; const ai=!!(sampleFn||window.claude?.use);
@@ -3196,14 +3215,15 @@ function notFound(){return `<div class="empty"><b>That page is not in the house.
 function route(){const h=(location.hash||"#foyer").slice(1);const m=h.match(/^([a-z]+)(?:-(.+))?$/);return m?{v:m[1],a:m[2]}:{v:"foyer"};}
 function nav(r){
   /* Today is reached from the Foyer: with it, the phone bottom bar overflowed by 47px (t012). */
-  /* phones (v0.26.0, Robin, Dec 4: "make the bottom bar's red add button a little more centered. Take out one of the other
-     buttons"): four tabs with Add in the middle; Piggy Bank stays one tap away on its own door in the foyer */
+  /* phones (v0.27.0, Robin, Dec 4: "leaving piggy bank, rooms, and home is key and the fourth button can be a 'more' sort of
+     button that then shows the other options in a minimalistic way"): Home, Rooms, Add, Piggy Bank, More */
   const phone=matchMedia("(max-width:640px)").matches;
-  const L=[["foyer","Home"],["rooms","Rooms"],["cart","Cart"],...(phone?[]:[["bank","Piggy Bank"]]),["office","Office"]];
+  const L=phone?[["foyer","Home"],["rooms","Rooms"],["bank","Piggy Bank"]]:[["foyer","Home"],["rooms","Rooms"],["cart","Cart"],["bank","Piggy Bank"],["office","Office"]];
   let cur=r.v==="room"?"rooms":["refresh","parity","actions","inspo","paintings"].includes(r.v)?"office":r.v;
-  if(phone&&cur==="bank") cur="foyer";
   const NI={foyer:"home",rooms:"rooms",cart:"cart",bank:"bank",office:"office"};
-  document.getElementById("nav").innerHTML=L.map(([k,l])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${kitImg(NI[k],26,"navk").replace('loading="lazy"','loading="eager"')}<span>${esc(l)}</span></a>`).join("")+`<a class="add" href="#add"${phone?' data-act="quickadd" aria-label="Add"':""}>+ Add</a>`;
+  const moreOn=phone&&(moreOpen||MORE_VIEWS.includes(cur));
+  document.getElementById("nav").innerHTML=L.map(([k,l])=>`<a href="#${k}" ${cur===k&&!moreOpen?'aria-current="page"':""}>${kitImg(NI[k],26,"navk").replace('loading="lazy"','loading="eager"')}<span>${esc(l)}</span></a>`).join("")
+    +(phone?`<a href="#more" class="more" data-act="moremenu" aria-haspopup="true" aria-expanded="${moreOpen}"${moreOn?' aria-current="page"':""}><span class="navk mdots" aria-hidden="true"><i></i><i></i><i></i></span><span>More</span></a>`:"")+`<a class="add" href="#add"${phone?' data-act="quickadd" aria-label="Add"':""}>+ Add</a>`;
 }
 try{matchMedia("(max-width:640px)").addEventListener("change",()=>nav(route()));}catch(e){}
 function render(){
@@ -3241,7 +3261,7 @@ function render(){
       if(from.dataset&&from.dataset.vbg&&(to.getAttribute("style")||"").includes(from.dataset.vbg)){ to.setAttribute("style",from.getAttribute("style")); to.dataset.vbg=from.dataset.vbg; }
       return true; }}); }
   else view.innerHTML=html;
-  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML()+quickSheetHTML(); document.body.classList.toggle("sheet-open",todayOpen||quickOpen); placeTour();
+  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML()+quickSheetHTML()+moreMenuHTML(); document.body.classList.toggle("sheet-open",todayOpen||quickOpen); placeTour();
   view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
@@ -3267,7 +3287,7 @@ function dashScan(){
 
 /* ---------- events ---------- */
 document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[role=button][data-act]')){e.preventDefault();t.click();}});
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickOpen)){ todayOpen=false; quickOpen=false; render(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickOpen||moreOpen)){ todayOpen=false; quickOpen=false; moreOpen=false; render(); } });
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
@@ -3276,7 +3296,9 @@ document.addEventListener("click",async e=>{
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
   if(act==="todaysheet"){ e.preventDefault(); todayOpen=true; render(); setTimeout(()=>document.querySelector(".ts .gx")?.focus(),50); return;}
-  if(act==="quickadd"){ e.preventDefault(); todayOpen=false; quickOpen=true; render(); const q=document.getElementById("qsn"); if(q) q.focus(); return;}
+  if(act==="moremenu"){ e.preventDefault(); moreOpen=!moreOpen; render(); if(moreOpen) document.querySelector(".mm a")?.focus({preventScroll:true}); return;}
+  if(act==="moreclose"){ moreOpen=false; if(b.tagName!=="A") e.preventDefault(); render(); return;}
+  if(act==="quickadd"){ e.preventDefault(); todayOpen=false; moreOpen=false; quickOpen=true; render(); const q=document.getElementById("qsn"); if(q) q.focus(); return;}
   if(act==="quickclose"){ quickOpen=false; if(b.tagName!=="A") e.preventDefault(); render(); return;}
   if(act==="todayclose"){ todayOpen=false; if(b.tagName!=="A") e.preventDefault(); render(); return;}
   if(act==="awaydone"){ awayDone=true; try{ localStorage.setItem("hh-lastseen",new Date().toISOString()); }catch(x){} render(); return;}

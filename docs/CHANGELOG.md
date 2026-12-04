@@ -8,6 +8,14 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.27.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Piggy Bank is back in the phone bar, with More beside it.** The phone bar is now Home, Rooms, Add, Piggy Bank and More,
+  with Add still exactly in the middle. More opens a small card just above the bar with Cart, Today, Office and Close the
+  house. Tap outside it to close it. When you are on one of those pages, More is the tab that glows. Computers keep the
+  full row of tabs.
+- On the smallest phones the bar tightens slightly so Piggy Bank's name fits.
+
 ## v0.26.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Add sits in the middle on phones.** The phone bar now has four tabs, Home, Rooms, Cart and Office, with the red Add
