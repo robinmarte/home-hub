@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.17.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Open a private house with Face ID** (a fingerprint on Android). In the Office under The vault, turn it on once; on a new
+  device, Face ID opens the house instead of typing the passphrase. It uses a passkey's built in secret (the WebAuthn PRF
+  extension, on iOS 18 and later and current Chrome) that never leaves the phone's secure chip; the server keeps only a
+  locked copy of the house key and the passkey's id. Phones without it keep using the passphrase.
+- **HomeHub knows who you are in each house.** Under Houses and people, pick which member is you (or add yourself), once.
+  Chores you tick and thanks you send then carry your name on every device you sign in to. Tomo asks once if you have not
+  chosen.
+
 ## v0.16.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **Private houses (household vault, phase 3).** Start one in the Office under Houses and people. Every record and picture

@@ -81,6 +81,40 @@
     _code: { toCode, fromCode },
   };
 
+
+  // ---- Face ID or a fingerprint (v0.17.0): a passkey's PRF secret locks a copy of the house key ----
+  const rnd = (n) => root.crypto.getRandomValues(new Uint8Array(n));
+  async function prfKey(secret) { const base = await C.importKey("raw", secret, "HKDF", false, ["deriveKey"]);
+    return C.deriveKey({ name: "HKDF", hash: "SHA-256", salt: enc.encode("homehub-vault"), info: enc.encode("house key") }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+  V.prfMaybe = async () => { if (!root.PublicKeyCredential || !navigator.credentials) return false;
+    try { if (PublicKeyCredential.getClientCapabilities) { const c = await PublicKeyCredential.getClientCapabilities(); if (c && c["extension:prf"] === false) return false; } } catch (e) {} return true; };
+  V.passkeyCount = async (sb, hid) => { const { data } = await sb.from("vault_passkeys").select("cred_id").eq("household_id", hid); return (data || []).length; };
+  V.addPasskey = async (sb, hid, label) => {
+    const key = await deviceKey(hid); if (!key) throw new Error("open the house on this device first");
+    const salt = rnd(32), { data: u } = await sb.auth.getUser(); const uid = u && u.user && u.user.id;
+    const cred = await navigator.credentials.create({ publicKey: { rp: { name: "HomeHub", id: location.hostname }, user: { id: rnd(16), name: (u && u.user && u.user.email) || "HomeHub", displayName: label || "HomeHub private house" },
+      challenge: rnd(32), pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { residentKey: "preferred", userVerification: "required" }, extensions: { prf: { eval: { first: salt } } } } });
+    const ext = (cred.getClientExtensionResults && cred.getClientExtensionResults().prf) || {};
+    if (ext.enabled === false) throw new Error("this phone or browser cannot unlock a house with a passkey yet; your passphrase still works");
+    let first = ext.results && ext.results.first;
+    if (!first) { const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: cred.rawId }], userVerification: "required", extensions: { prf: { eval: { first: salt } } } } });
+      const r = a.getClientExtensionResults && a.getClientExtensionResults().prf; first = r && r.results && r.results.first; }
+    if (!first) throw new Error("this phone or browser cannot unlock a house with a passkey yet; your passphrase still works");
+    const iv = rnd(12), ct = await C.encrypt({ name: "AES-GCM", iv }, await prfKey(first), new Uint8Array(await C.exportKey("raw", key)));
+    const { error } = await sb.from("vault_passkeys").upsert({ household_id: hid, user_id: uid, cred_id: b64u(new Uint8Array(cred.rawId)), salt: b64(salt), wrapped: b64(iv) + "." + b64(ct) });
+    if (error) throw new Error("could not save it: " + error.message); return true;
+  };
+  V.unlockPasskey = async (sb, hid) => {
+    const { data: rows, error } = await sb.from("vault_passkeys").select("cred_id,salt,wrapped").eq("household_id", hid); if (error) throw error;
+    if (!rows || !rows.length) throw new Error("no passkey is set up for this house yet");
+    const byCred = {}; rows.forEach((r) => (byCred[r.cred_id] = { first: unb64(r.salt) }));
+    const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), userVerification: "required", allowCredentials: rows.map((r) => ({ type: "public-key", id: unb64u(r.cred_id) })), extensions: { prf: { evalByCredential: byCred } } } });
+    const id = b64u(new Uint8Array(a.rawId)), row = rows.find((r) => r.cred_id === id), res = a.getClientExtensionResults && a.getClientExtensionResults().prf;
+    const first = res && res.results && res.results.first; if (!row || !first) throw new Error("that passkey did not give the house key; use your passphrase");
+    const [iv, ct] = row.wrapped.split(".").map(unb64); let raw; try { raw = await C.decrypt({ name: "AES-GCM", iv }, await prfKey(first), ct); } catch (e) { throw new Error("that passkey does not open this house"); }
+    await keep(hid, await importRaw(raw)); return true;
+  };
   // ---- the unlock screen, shown when a private house opens on a device that does not hold its key yet ----
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function screen(html) { root.HomeHubSignIn && root.HomeHubSignIn.ensureStyle && root.HomeHubSignIn.ensureStyle();
@@ -90,17 +124,21 @@
   async function gate(sb, hid, name) {
     let key = await deviceKey(hid);
     const hasPass = await V.hasPassphrase(sb, hid).catch(() => true);
+    const pkN = !key && (await V.prfMaybe()) ? await V.passkeyCount(sb, hid).catch(() => 0) : 0;
+    const face = /Android/i.test(navigator.userAgent || "") ? "your fingerprint" : "Face ID";
     if (!key) key = await new Promise((done) => {
       const ask = (mode, msg) => {
         const el = screen(`<form autocomplete="on"><img src="kit/guide-sleep.webp" alt=""><h1>${esc(name || "Your house")} is private</h1>
           <p>${mode === "code" ? "Type the recovery code you saved when the house was made." : hasPass ? "Type your passphrase to open it on this device. It stays open here after that." : "This device does not hold the house key yet. Open the invite link again, or use the recovery code."}</p>
           ${mode === "code" ? `<input id="vcode" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-..." style="font-family:ui-monospace,monospace">` : hasPass ? `<input type="password" id="vpass" autocomplete="current-password" placeholder="Passphrase">` : ""}
-          ${mode === "code" || hasPass ? `<button type="submit">Open the house</button>` : ""}<p class="msg" role="status">${esc(msg || "")}</p>
+          ${mode === "code" || hasPass ? `<button type="submit">Open the house</button>` : ""}${pkN && mode !== "code" ? `<button type="button" class="soft" data-x="pk">Open with ${face}</button>` : ""}<p class="msg" role="status">${esc(msg || "")}</p>
           <button type="button" class="link" data-x="swap">${mode === "code" ? "Use my passphrase instead" : "Use the recovery code"}</button>
           <button type="button" class="link" data-x="other">Open a different house</button></form>`);
         const f = el.querySelector("form"), say = (t) => (el.querySelector(".msg").textContent = t);
         f.onsubmit = async (e) => { e.preventDefault(); const btn = f.querySelector('button[type="submit"]'); btn.disabled = true; say("Opening. This takes a second on purpose.");
           try { if (mode === "code") await V.fromCode(hid, f.vcode.value); else await V.unlock(sb, hid, f.vpass.value); done(await deviceKey(hid)); } catch (x) { btn.disabled = false; say(x.message); } };
+        const pkb = el.querySelector('[data-x="pk"]'); if (pkb) pkb.onclick = async () => { pkb.disabled = true; say("Waiting for " + face + ".");
+          try { await V.unlockPasskey(sb, hid); done(await deviceKey(hid)); } catch (x) { pkb.disabled = false; say(/cancel|abort|not allowed/i.test(String(x.message)) ? "Not opened. Try again, or use your passphrase." : x.message); } };
         el.querySelector('[data-x="swap"]').onclick = () => ask(mode === "code" ? "pass" : "code");
         el.querySelector('[data-x="other"]').onclick = () => { try { localStorage.removeItem("hh-house"); } catch (x) {} location.reload(); };
       };

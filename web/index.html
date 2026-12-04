@@ -13,7 +13,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.16.0",built:"2026-12-04T01:15:22Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.17.0",built:"2026-12-04T01:31:30Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -1182,7 +1182,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.16.0";
+const APP_VERSION="0.17.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1356,7 +1356,7 @@ function vaultCard(){ const pv=(window.HOMEHUB_HOUSEHOLD||{}).private, rm=(()=>{
   const reader=HOSTED?`<form class="panel" data-form="readermode"><b class="small">Reading receipts</b><label class="small"><input type="radio" name="rmode" value="device" ${rm==="device"?"checked":""}> On this device. Free and private; the picture never leaves. Plainer: you sort more by hand.</label><label class="small"><input type="radio" name="rmode" value="cloud" ${rm==="cloud"?"checked":""}> HomeHub's cloud reader. Smarter; the picture is sent to Cloudflare's AI service to be read and is not kept.${pv?" In this private house it asks you each time.":""}</label><div class="btns"><button class="btn" type="submit">Save</button></div></form>`:"";
   if(pv) return `<section class="sec" id="vault"><div class="sec-head"><h2>This house is private</h2><span class="micro">Locked with your household's key</span></div><div class="panel">
    <p class="small">Every record and picture in this house is encrypted on your device before it is sent. The server holds only sealed data, and nobody at HomeHub can read it. This device keeps the key, so the house opens here without typing.</p>
-   <div class="btns"><button class="btn" type="button" data-act="vaultcode">Show the recovery code</button><button class="btn ghost" type="button" data-act="vaultlock">Lock this device</button></div></div>
+   <div class="btns">${window.PublicKeyCredential?`<button class="btn red" type="button" data-act="vaultpk">Open it with ${esc(faceWord())} too</button>`:""}<button class="btn" type="button" data-act="vaultcode">Show the recovery code</button><button class="btn ghost" type="button" data-act="vaultlock">Lock this device</button></div></div>
    <form class="panel" data-form="vaultpass" autocomplete="off"><b class="small">Your passphrase</b><p class="small">Opens this house on your other devices. Set it, or change it, here.</p><div class="field"><label for="vpn1">New passphrase</label><input type="password" id="vpn1" autocomplete="new-password"></div><div class="field"><label for="vpn2">Again</label><input type="password" id="vpn2" autocomplete="new-password"></div><div class="btns"><button class="btn" type="submit">Save</button></div></form>${reader}</section>`;
   return `<section class="sec" id="vault"><div class="sec-head"><h2>Where your house lives</h2><span class="micro">Plainly, today</span></div><div class="panel">
   <p class="small">${HOSTED?"Your records and pictures are kept on Supabase, behind rules that let only the people in this house read them. The app runs on Cloudflare. Nobody at HomeHub reads your house, but today the service could, so we do not call it a private vault yet.":"This copy keeps your house inside your Claude account, readable only by you and the people you share the artifact with."}</p>
@@ -1364,7 +1364,7 @@ function vaultCard(){ const pv=(window.HOMEHUB_HOUSEHOLD||{}).private, rm=(()=>{
   <p class="small"><b>Want it locked?</b> Start a private house in Houses and people. It is encrypted on your devices with a key only your household holds, and receipts are read right on the device.</p></div>${reader}</section>`; }
 const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"waiting",n:"I",t:"Waiting for you",sub:"Suggestions from your agents, and this week's letter",badge:aw,html:letterTeaser()+proposalsCard()},
-  {k:"house",n:"II",t:"Houses and people",sub:"Your houses, and who lives in them",html:housesCard()+inviteCard()},
+  {k:"house",n:"II",t:"Houses and people",sub:"Your houses, and who lives in them",html:whoCard()+housesCard()+inviteCard()},
   {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
   {k:"bells",n:"IV",t:"Bells and keys",sub:"Notifications and signing in",html:pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
@@ -1998,6 +1998,7 @@ function guideNews(){
   agentRoster().filter(a=>a.at&&a.at>seen&&a.key!=="reader").slice(0,2).forEach(a=>P({k:"agent:"+a.key+":"+a.at,pose:"letter",text:`${a.name}: ${a.doing||AGENT_WORD[a.status]}.`,href:a.href,go:"Open"}));
   if(HOSTED&&window.HOMEHUB_USER&&!userMeta().has_password&&!userMeta().has_passkey) P({k:"nag:signin",nag:1,pose:"point",text:"Sign in faster with "+faceWord()+".",href:"#office-bells",go:"Set up"});
   if(HOSTED&&ls.get("hh-push")!=="1") P({k:"nag:push",nag:1,pose:"bell",text:"Want a ring when things are due?",act:"pushon",go:"Turn on"});
+  if(myUid()&&S.members.length&&!S.members.some(x=>x.user_id===myUid())) P({k:"nag:whoami",nag:1,pose:"point",text:"Which one is you?",href:"#office-house",go:"Choose"});
   if(HOSTED&&!SAMPLE&&!S.rooms.length&&!S.items.length) P({k:"nag:import",nag:1,pose:"point",text:"Your house lives in Claude? Bring it here.",href:"#office-vault",go:"How"});
   const need=roomsNeedingArt()[0];
   if(need&&!SAMPLE) P({k:"nag:photo:"+need.id,nag:1,pose:"point",text:`Show me your ${cl(need.name)}?`,act:"photoask",rid:need.id,go:"Photo"});
@@ -2528,7 +2529,16 @@ function newFind(name,source,room_id){return {id:null,name,room_id,zone_id:null,
 function quickNote(){ return dropBox(); }
 let petOpen=null;
 /* who is using this tab (testing with two people): a light per browser preference, never shared, never a login */
-function meId(){let v=null; try{v=localStorage.getItem("hh-me");}catch(e){} return S.members.some(m=>String(m.id)===String(v))?String(v):null;}
+/* who is using HomeHub (v0.17.0): on the hosted app each signed in person is tied to their member record (member.user_id), so
+   "who did it", thanks and the letter work on every device without choosing a name. Otherwise, the tab's choice. */
+const myUid=()=>HOSTED&&window.HOMEHUB_USER&&window.HOMEHUB_USER.id||null;
+function meId(){ const u=myUid(); if(u){ const m=S.members.find(x=>x.user_id===u); if(m) return String(m.id); }
+  let v=null; try{v=localStorage.getItem("hh-me");}catch(e){} return S.members.some(m=>String(m.id)===String(v))?String(v):null;}
+function whoCard(){ if(!HOSTED||!myUid()) return ""; const u=myUid(), mine=S.members.find(x=>x.user_id===u), free=S.members.filter(x=>!x.user_id);
+  return `<section class="sec" id="whoami"><div class="sec-head"><h2>You in this house</h2><span class="micro">${mine?"You are "+esc(cl(mine.name)):"Not chosen yet"}</span></div>
+   <form class="panel" data-form="whoami" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 200px"><label for="whosel">Which one is you?</label><select id="whosel">${mine?`<option value="${mine._id}" selected>${esc(cl(mine.name))}</option>`:""}${free.map(m=>`<option value="${m._id}">${esc(cl(m.name))}</option>`).join("")}<option value="new">Someone new: add me</option></select></div>
+   <div class="field" style="flex:1 1 160px"><label for="whonew">Your name, if new</label><input type="text" id="whonew" maxlength="40" placeholder="Your first name"></div><button class="btn red" type="submit">That is me</button></form>
+   <p class="small muted">Chores you tick and thanks you send carry this name on every device you sign in to.</p></section>`; }
 const meOpts=()=>S.members.map(m=>`<option value="${m.id}" ${String(m.id)===meId()?"selected":""}>${T(m.name)}</option>`).join("");
 function agentsStrip(){
   const A=agentRoster();
@@ -2943,6 +2953,7 @@ document.addEventListener("click",async e=>{
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
+  if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":cl(e.message)); } return;}
   if(act==="vaultcode"){ if(!confirm("Show this house's recovery code? Anyone who sees it can open the house.")) return; const c=await window.HomeHubVault.recoveryCode((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(c) showRecovery(c,null); return;}
   if(act==="vaultlock"){ if(!confirm("Lock this device? You will need your passphrase or the recovery code to open the house here again.")) return; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; await window.HomeHubVault.forget(hid); try{await window.HomeHubHosted.forgetLocal(hid);}catch(x){} location.reload(); return;}
   if(act==="closehouse"){ const D=doneOn(today()); await W(async()=>{await db.doc("hub/evening").set({date:today(),at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null,done:D.length}); await log("hub",`Closed the house for the night${D.length?" after "+D.length+" done":""}`);},"Goodnight."); return;}
@@ -3198,6 +3209,11 @@ document.addEventListener("submit",async e=>{
   if(kind==="vaultpass"){ const p1=(document.getElementById("vpn1")||{}).value||"", p2=(document.getElementById("vpn2")||{}).value||""; if(p1.length<10){flash("Use at least 10 characters.");return;} if(p1!==p2){flash("The two do not match.");return;}
     try{ await window.HomeHubVault.setPassphrase(window.HOMEHUB_SB,(window.HOMEHUB_HOUSEHOLD||{}).household_id,p1); flash("Passphrase saved."); render(); }catch(e){ flash(cl(e.message)); } return;}
   if(kind==="readermode"){ const v=(document.querySelector('input[name="rmode"]:checked')||{}).value; if(v) ls.set("hh-reader",v); flash(v==="device"?"Receipts are read on this device.":"Receipts go to the cloud reader."); render(); return;}
+  if(kind==="whoami"){ const u=myUid(), v=(document.getElementById("whosel")||{}).value; if(!u||!v) return; if(v==="new"&&!val("whonew")){flash("Type your name to add yourself.");return;}
+    const ok=await W(async()=>{ for(const m of S.members.filter(x=>x.user_id===u&&x._id!==v)) await db.doc("members/"+m._id).update({user_id:null});
+      if(v==="new"){ const name=val("whonew"); const nid=nextId("members"); await db.doc("members/"+nid).set({id:nid,name,relation:"Household member",sort_order:nid,notes:"",user_id:u}); }
+      else await db.doc("members/"+v).update({user_id:u}); },"Got it. That is you, on every device.");
+    render(); return;}
   if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
   if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
   if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set({name:n||"Tomo",named_at:new Date().toISOString()});},"Saved."); if(ok) render(); return;}
