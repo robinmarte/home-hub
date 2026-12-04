@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.24.0",built:"2026-12-04T12:53:33Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.25.0",built:"2026-12-04T14:04:44Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -74,6 +74,9 @@ body{background:
   var(--ground)!important}
 body{background:var(--ground);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+/* v0.25.0: the page starts below the status bar. Without this the sticky top bar slid down over the first 59px of the page
+   in the installed iPhone app, hiding the greeting (seen on Robin's phone, Dec 4) */
+body{padding-top:env(safe-area-inset-top,0px)}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
@@ -811,13 +814,30 @@ body.lantern-open .guide{opacity:0}
 @media (max-width:640px){
   .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(18,13,10,.97)!important}
   body[data-view="foyer"] .top{position:sticky}
-  .nav{z-index:40}
-  .nav a.add{order:2;width:52px;height:52px;padding:0!important;border-radius:50%;display:grid;place-items:center;margin-top:-22px;font-size:0!important;box-shadow:0 8px 20px rgba(110,31,43,.55),0 0 0 4px rgba(18,13,10,.9)}
-  .nav a.add::before{content:"+";font-size:30px;line-height:1;color:#fbefdc;font-weight:500}
+  /* v0.25.0 (Robin, Dec 4: "the phone bar at the bottom ... more seamless and perfect on phones only"): a floating
+     capsule above the home indicator instead of a slab with a hard line; the page fades to dark under it, so there is no
+     dead band; Add sits inside the capsule; the status bar strip matches the top bar */
+  body::before{background:#130e0b}
+  .nav{z-index:40;left:12px;right:12px;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) - 8px));height:62px;padding:6px;gap:2px;
+    align-items:center;justify-content:space-between;border-radius:31px;border:1px solid rgba(243,214,170,.10);border-top:1px solid rgba(243,214,170,.14);
+    background:rgba(26,19,14,.80);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
+    box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,236,205,.06);overflow:visible}
+  .nav a{flex:1 1 auto;min-width:0;height:50px;justify-content:center;gap:2px;padding:0 3px;border-radius:25px;border:0;
+    font-size:clamp(9.5px,2.65vw,10.5px);font-weight:600;letter-spacing:0;color:rgba(236,222,198,.62);-webkit-tap-highlight-color:transparent}
+  .nav a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .nav a .navk{width:26px;height:26px}
+  .nav a[aria-current="page"]{color:var(--lamp);background:rgba(243,185,96,.11)}
+  .nav a:active{transform:scale(.94)}
+  .nav a.add{order:2;flex:0 0 50px;width:50px;height:50px;margin:0 2px;padding:0!important;border-radius:50%;display:grid;place-items:center;font-size:0!important;
+    border:1px solid rgba(255,214,190,.16);background:linear-gradient(180deg,#9a3242,#6e1f2b);box-shadow:0 6px 14px rgba(110,31,43,.5),inset 0 1px 0 rgba(255,220,200,.18)}
+  .nav a.add::before{content:"+";font-size:28px;line-height:1;color:#fbefdc;font-weight:400;margin-top:-2px}
   .nav a:nth-child(n+3):not(.add){order:3}
-  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
-  .flash{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  body.sheet-open .nav{visibility:hidden}
+  .top::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 110px);
+    pointer-events:none;z-index:39;background:linear-gradient(180deg,rgba(12,9,7,0),rgba(12,9,7,.55) 45%,rgba(12,9,7,.9))}
+  main{padding-bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 84px)!important}
+  .flash{bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 74px)}
+  body.sheet-open .nav,body.sheet-open .top::after{visibility:hidden}
+  body[data-view="foyer"] main{padding-top:0}   /* the painting starts right under the top bar */
 }
 /* no sideways wiggle (v0.23.0, Robin, Dec 4: "make sure that the app doesn't wiggle from side to side at all both on iphone
    and android"): the page can never scroll or bounce sideways; rows meant to scroll sideways (the doors) still do */
@@ -1297,7 +1317,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.24.0";
+const APP_VERSION="0.25.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";

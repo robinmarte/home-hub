@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.25.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **A calmer tab bar on phones.** The bar is now a floating rounded capsule just above the home indicator, see through with a
+  soft blur, with the Add button inside it instead of poking out. The page fades gently to dark behind it, so there is no hard
+  line and no empty band above it. The page you are on gets a soft lamp glow. Labels fit on every phone, down to the
+  iPhone SE.
+- **Nothing hidden under the top bar.** In the installed iPhone app the top bar slid down over the first part of the page,
+  cutting off "Good morning" and the house switch. The page now starts below the status bar, and the foyer painting starts
+  right under the top bar. The status bar strip matches the top bar.
+
 ## v0.24.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **New paintings from the Gemini studio.** The Office opens on a painted archaeologist's study, with the master book on the
