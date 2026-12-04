@@ -8,6 +8,14 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.24.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **New paintings from the Gemini studio.** The Office opens on a painted archaeologist's study, with the master book on the
+  desk. The foyer's drop box is a woven basket on a brass hook, and Lived in hangs in a little wooden frame. Tomo, in his
+  nightcap, closes the door on the Close the house page. The weekly letter is on aged paper. Gio's welcome page opens with
+  Tomo waving from a lit doorway, and the store banner is a painted foyer.
+- Every painting was made from words only, with no photo from any home, so they ship in the free app.
+
 ## v0.23.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Tabs at the bottom on phones.** Home, Rooms, Cart, Piggy Bank and Office sit under your thumb, with a round Add button

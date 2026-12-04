@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.23.0",built:"2026-12-04T11:48:41Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.24.0",built:"2026-12-04T12:53:33Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -771,7 +771,8 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .art-hang{display:none}.sc-drop.painted{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}.sc-drop.painted::before,.sc-drop.painted::after{display:none}
 .sc-drop.painted .basket-art>img:not(.art-hang){display:none}.sc-drop.painted .art-hang{display:block;width:96px;height:auto}
 .art-plaque{display:none}.sc-level.painted{background:none!important;border:0!important;box-shadow:none!important}.sc-level.painted::before,.sc-level.painted::after{display:none}
-.sc-level.painted .art-plaque{display:block;position:absolute;inset:-14px -18px;width:calc(100% + 36px);height:calc(100% + 28px);object-fit:fill;z-index:-1}
+.sc-level.painted .art-plaque{display:block;position:absolute;left:-17.8%;top:-70.8%;width:135.8%;height:201%;max-width:none;object-fit:fill;z-index:-1}  /* the frame's dark panel sits just outside the text box */
+@media (max-width:600px){.sc-level.painted{left:30px;padding:6px 12px}.sc-level.painted .art-plaque{left:-12.8%;top:-57.9%;width:125.7%;height:179.5%}}
 .letter{background-image:url(kit/paper.webp),linear-gradient(180deg,#fbf3e2,#f3e5c6)!important;background-size:cover}
 
 /* while you were out, and the we need note (v0.21.0) */
@@ -1296,7 +1297,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.23.0";
+const APP_VERSION="0.24.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
