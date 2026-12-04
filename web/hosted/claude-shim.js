@@ -152,8 +152,8 @@
       const shown = {}, typeOf = (p) => (/\.png$/i.test(p) ? "image/png" : /\.svg$/i.test(p) ? "image/svg+xml" : /\.webp$/i.test(p) ? "image/webp" : "image/jpeg");
       const blobUrl = (path) => shown[path] || (shown[path] = sb.storage.from("paintings").download(path).then(({ data, error }) => { if (error) throw error; return V.openBlob(vk, data, typeOf(path)); }).then((b) => URL.createObjectURL(b)));
       const fix = (root2) => {
-        (root2.querySelectorAll ? root2 : document).querySelectorAll('img[src^="vault://"]').forEach((img) => { const p = img.getAttribute("src").slice(8); img.removeAttribute("src"); blobUrl(p).then((u) => (img.src = u)).catch(() => {}); });
-        (root2.querySelectorAll ? root2 : document).querySelectorAll('[style*="vault://"]').forEach((el) => { const m = el.getAttribute("style").match(/vault:\/\/([^'")]+)/); if (!m) return; const st = el.getAttribute("style"); el.setAttribute("style", st.replace(/url\(['"]?vault:\/\/[^'")]+['"]?\)/, "none")); blobUrl(m[1]).then((u) => (el.style.backgroundImage = "url('" + u + "')")).catch(() => {}); });
+        (root2.querySelectorAll ? root2 : document).querySelectorAll('img[src^="vault://"]').forEach((img) => { const p = img.getAttribute("src").slice(8); img.dataset.vsrc = "vault://" + p; img.removeAttribute("src"); blobUrl(p).then((u) => (img.src = u)).catch(() => {}); });
+        (root2.querySelectorAll ? root2 : document).querySelectorAll('[style*="vault://"]').forEach((el) => { const m = el.getAttribute("style").match(/vault:\/\/([^'")]+)/); if (!m) return; const st = el.getAttribute("style"); el.dataset.vbg = "vault://" + m[1]; el.setAttribute("style", st.replace(/url\(['"]?vault:\/\/[^'")]+['"]?\)/, "none")); blobUrl(m[1]).then((u) => (el.style.backgroundImage = "url('" + u + "')")).catch(() => {}); });
       };
       const start = () => { fix(document); new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && fix(n)))).observe(document.body, { childList: true, subtree: true }); };
       if (document.body) start(); else addEventListener("DOMContentLoaded", start);

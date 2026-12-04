@@ -41,7 +41,7 @@ summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8
 </head>
 <body>
 <main>
-<header><img src="kit/guide-wave.webp" alt=""><h1>Welcome to your house</h1>
+<header><img class="hero" src="kit/start-hero.webp" alt="" onload="this.nextElementSibling.remove();this.style.display='block'" onerror="this.remove()" style="display:none;width:100%;height:auto;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.45)"><img src="kit/guide-wave.webp" alt=""><h1>Welcome to your house</h1>
 <p>Five small steps, about five minutes. Tick each one when you are done and this page remembers where you are.</p>
 <div class="bar"><i id="bar"></i></div><p class="small" id="count"></p></header>
 

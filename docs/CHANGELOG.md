@@ -8,6 +8,25 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.21.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tomo's lantern intro.** A new person's house starts dark; a warm glow grows around Tomo; he floats to each part of the
+  foyer (today's note, the doors, the basket, Add, the Office, himself), lighting only that part with one short line about
+  what it is and where to tap. Tap anywhere or Next to go on, Skip to stop. "Show me around" in Tomo's bubble replays it.
+- **Snappier, no more dark flashes.** Updates inside a screen now patch only what changed (morphdom), so pictures are never
+  recreated and do not flash dark, scrolling stays put, and typed text survives. Moving between rooms is quicker. Phones no
+  longer redraw a live blur behind the foyer's panels while scrolling, and the blurred painting behind the foyer is clipped
+  to the screen (it was making the page wiggle sideways on phones).
+- **While you were out.** Open HomeHub after three hours away and a short card says who did what, new finds, what was added
+  to the list, agents' suggestions and thanks for you, since you last looked.
+- **We need, on the fridge.** The house's shopping list, as a pinned note on Today: add in one line, see who added it, tap
+  to take it off. The same list Tell the house already fills.
+- **Gemini paintings go live by themselves.** Each spot in `docs/art-briefs.md` now shows its painting as soon as the file
+  is in `app/kit`, and the drawn version until then.
+- **The home connector on the Forge is walled off from Robin's files.** `setup/forge_connector.ps1` (run as administrator)
+  runs it as its own standard Windows account, from `C:\HomeHub`, with only the program and its guide files and the house key
+  locked to that account.
+
 ## v0.20.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **Privacy fix for private houses:** what you type into Tell the house is no longer sent to the cloud helper without asking.

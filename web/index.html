@@ -13,7 +13,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.20.0",built:"2026-12-04T02:03:42Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.21.0",built:"2026-12-04T11:03:26Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -441,10 +441,12 @@ a.row:hover{background:var(--panel2)}
    board, basket and lantern sit inside a centred stage, and everything below the scene floats on a blurred, darkened copy of
    the same painting. On a phone the scene runs edge to edge across the width. */
 .foyer-backdrop{display:none}
-body[data-view="foyer"] .foyer-backdrop{display:block;position:fixed;inset:-40px;z-index:-10;background-size:cover;background-position:center;filter:blur(30px) brightness(.32) saturate(1.15);pointer-events:none}
+body[data-view="foyer"] .foyer-backdrop{display:block;position:fixed;inset:0;z-index:-10;overflow:hidden;pointer-events:none;background-size:0 0;contain:strict}
+body[data-view="foyer"] .foyer-backdrop::before{content:"";position:absolute;inset:-40px;background-image:inherit;background-size:cover;background-position:center;filter:blur(24px) brightness(.32) saturate(1.15);transform:translateZ(0);will-change:transform}
 body[data-view="foyer"]{background:#0c0805}
 body[data-view="foyer"] main>.sec,body[data-view="foyer"] main>section.glance .gcard,body[data-view="foyer"] main>.split .member,body[data-view="foyer"] .wins,body[data-view="foyer"] .setup .step{background:rgba(28,20,14,.72);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
-@media (max-width:899px){body[data-view="foyer"] .scene{margin-left:-16px;margin-right:-16px;border-radius:0;box-shadow:none}}
+@media (max-width:899px){body[data-view="foyer"] .scene{margin-left:-16px;margin-right:-16px;border-radius:0;box-shadow:none}
+ body[data-view="foyer"] main>.sec,body[data-view="foyer"] main>section.glance .gcard,body[data-view="foyer"] main>.split .member,body[data-view="foyer"] .wins,body[data-view="foyer"] .setup .step{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(28,20,14,.92)}}
 @media (min-width:900px){
  body[data-view="foyer"] .top{position:fixed;left:0;right:0;top:0;background:linear-gradient(180deg,rgba(8,5,3,.72),rgba(8,5,3,.28) 70%,rgba(8,5,3,0));border-bottom:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
  body[data-view="foyer"] main{padding-top:0}
@@ -692,7 +694,7 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 @media (max-width:600px){.setup{order:0!important}}
 .housechip{position:absolute;top:14px;right:16px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(18,13,10,.55);border:1px solid rgba(243,185,96,.2);color:#f1e6cf;text-decoration:none;font-size:13px;backdrop-filter:blur(8px)}
 /* walking between rooms: a slow fade, like a door sliding */
-#view.walk{animation:walkin .6s cubic-bezier(.2,.7,.2,1)}
+#view.walk{animation:walkin .3s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion: reduce){.scene-art img,.scene-light::after,.motes i,.scpet img.pet,.noren .cloth,img.pet.working{animation:none!important}.motes{display:none}}
 
 /* grounded, not floating (v0.15.0, Robin, Dec 3, 2026: "tomo is just flying there and the drop it in is also floating in
@@ -762,6 +764,35 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .yah{display:flex;direction:rtl;gap:3px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.yah::-webkit-scrollbar{display:none}.yah-c{display:flex;flex-direction:column;gap:3px;direction:ltr}
 .yah i{display:block;width:13px;height:13px;border-radius:3px;background:rgba(190,170,130,.14)}.yah i.l1{background:rgba(147,178,127,.45)}.yah i.l2{background:rgba(147,178,127,.72)}.yah i.l3{background:#93b27f}.yah i.now{outline:2px solid var(--lamp);outline-offset:1px}
 .micbtn{flex:none;padding:8px 10px!important}.micbtn.on{color:#fbefdc;background:linear-gradient(180deg,#8e2c3a,#6e1f2b)!important;animation:breathe 1.2s ease-in-out infinite}
+
+/* Gemini paintings, when they land in app/kit (docs/art-briefs.md); until then the drawn versions show */
+.study-paint{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.art-hang{display:none}.sc-drop.painted{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}.sc-drop.painted::before,.sc-drop.painted::after{display:none}
+.sc-drop.painted .basket-art>img:not(.art-hang){display:none}.sc-drop.painted .art-hang{display:block;width:96px;height:auto}
+.art-plaque{display:none}.sc-level.painted{background:none!important;border:0!important;box-shadow:none!important}.sc-level.painted::before,.sc-level.painted::after{display:none}
+.sc-level.painted .art-plaque{display:block;position:absolute;inset:-14px -18px;width:calc(100% + 36px);height:calc(100% + 28px);object-fit:fill;z-index:-1}
+.letter{background-image:url(kit/paper.webp),linear-gradient(180deg,#fbf3e2,#f3e5c6)!important;background-size:cover}
+
+/* while you were out, and the we need note (v0.21.0) */
+.away{display:flex;gap:14px;align-items:flex-start;margin:0 0 18px;padding:16px 18px;border-radius:14px;border:1px solid var(--rule);background:var(--panel)}
+.away h2{margin:0}.away ul{margin:8px 0 10px;padding-left:18px;display:flex;flex-direction:column;gap:4px}.away>div{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.weneed{position:relative;max-width:420px;margin:16px 0 4px;padding:22px 20px 16px;border-radius:4px;background:linear-gradient(180deg,#fdf6d8,#f6ebc0);color:#2a1f19;box-shadow:0 10px 22px rgba(0,0,0,.35);transform:rotate(-.6deg)}
+.weneed .pin{position:absolute;top:-8px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e07a6a,#8e2c3a 70%);box-shadow:0 3px 4px rgba(0,0,0,.4)}
+.weneed h2{margin:0 0 8px;font-family:var(--f-display);color:#2a1f19}.weneed ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.weneed li{display:flex;gap:10px;align-items:center;font-size:16px;border-bottom:1px dashed rgba(42,31,25,.15);padding-bottom:5px}.weneed .micro,.weneed .small{color:#6c5a4a}
+.weneed .tick{all:unset;cursor:pointer;flex:none;width:18px;height:18px;border-radius:4px;border:2px solid #6c5a4a}.weneed .tick:hover{background:rgba(74,106,69,.25)}.weneed .tick:focus-visible{outline:2px solid #8e2c3a}
+.wn-add{display:flex;gap:8px}.wn-add input{flex:1;min-width:0;background:#fffaf0!important;border:1px solid #d9c39c!important;color:#2a1f19!important}
+
+/* Tomo's lantern intro (v0.21.0) */
+.lantern{position:fixed;inset:0;z-index:300;cursor:pointer;overflow:hidden;animation:lnin .5s ease-out}.lantern.out{opacity:0;transition:opacity .35s}
+@keyframes lnin{from{opacity:0}}
+.ln-hole{position:absolute;left:50%;top:50%;width:0;height:0;border-radius:50%;box-shadow:0 0 0 300vmax rgba(6,4,2,.94),0 0 50px 26px rgba(6,4,2,.94);background:radial-gradient(closest-side,rgba(255,205,130,.10),rgba(255,205,130,0));pointer-events:none}
+.ln-tomo{position:absolute;left:0;top:0;width:96px;height:96px;filter:drop-shadow(0 0 26px rgba(255,205,130,.75)) drop-shadow(0 0 60px rgba(243,185,96,.35));animation:stand 5s ease-in-out infinite;pointer-events:none}
+.ln-say{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:16px;background:linear-gradient(180deg,#fbf3e2,#f1e2c5);color:#2a1f19;box-shadow:0 18px 40px rgba(0,0,0,.55);opacity:0;cursor:default}
+.ln-say.on{opacity:1}.ln-say p{margin:0;font-size:17px;line-height:1.45;font-family:var(--f-display)}.ln-btns{display:flex;gap:8px}.ln-btns .btn.ghost{color:#2a1f19}
+.ln-dots{font-size:10px;letter-spacing:3px;color:#a06a1f}
+body.lantern-open .guide{opacity:0}
+@media (prefers-reduced-motion: reduce){.ln-tomo,.ln-say{transition:none;animation:none}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -780,6 +811,9 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 <main id="view"><div class="loading">Opening the house</div></main>
 <footer class="floor" aria-hidden="true"><div class="floor-in" id="floor">HomeHub · the Example household</div></footer>
 
+<script>/* morphdom 2.7.4, MIT License, Copyright (c) Patrick Steele-Idem. Patches the page in place so pictures, scroll and typing survive an update (v0.21.0). */
+(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?module.exports=factory():typeof define==="function"&&define.amd?define(factory):(global=global||self,global.morphdom=factory())})(this,function(){"use strict";var DOCUMENT_FRAGMENT_NODE=11;function morphAttrs(fromNode,toNode){var toNodeAttrs=toNode.attributes;var attr;var attrName;var attrNamespaceURI;var attrValue;var fromValue;if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE||fromNode.nodeType===DOCUMENT_FRAGMENT_NODE){return}for(var i=toNodeAttrs.length-1;i>=0;i--){attr=toNodeAttrs[i];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;attrValue=attr.value;if(attrNamespaceURI){attrName=attr.localName||attrName;fromValue=fromNode.getAttributeNS(attrNamespaceURI,attrName);if(fromValue!==attrValue){if(attr.prefix==="xmlns"){attrName=attr.name}fromNode.setAttributeNS(attrNamespaceURI,attrName,attrValue)}}else{fromValue=fromNode.getAttribute(attrName);if(fromValue!==attrValue){fromNode.setAttribute(attrName,attrValue)}}}var fromNodeAttrs=fromNode.attributes;for(var d=fromNodeAttrs.length-1;d>=0;d--){attr=fromNodeAttrs[d];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;if(attrNamespaceURI){attrName=attr.localName||attrName;if(!toNode.hasAttributeNS(attrNamespaceURI,attrName)){fromNode.removeAttributeNS(attrNamespaceURI,attrName)}}else{if(!toNode.hasAttribute(attrName)){fromNode.removeAttribute(attrName)}}}}var range;var NS_XHTML="http://www.w3.org/1999/xhtml";var doc=typeof document==="undefined"?undefined:document;var HAS_TEMPLATE_SUPPORT=!!doc&&"content"in doc.createElement("template");var HAS_RANGE_SUPPORT=!!doc&&doc.createRange&&"createContextualFragment"in doc.createRange();function createFragmentFromTemplate(str){var template=doc.createElement("template");template.innerHTML=str;return template.content.childNodes[0]}function createFragmentFromRange(str){if(!range){range=doc.createRange();range.selectNode(doc.body)}var fragment=range.createContextualFragment(str);return fragment.childNodes[0]}function createFragmentFromWrap(str){var fragment=doc.createElement("body");fragment.innerHTML=str;return fragment.childNodes[0]}function toElement(str){str=str.trim();if(HAS_TEMPLATE_SUPPORT){return createFragmentFromTemplate(str)}else if(HAS_RANGE_SUPPORT){return createFragmentFromRange(str)}return createFragmentFromWrap(str)}function compareNodeNames(fromEl,toEl){var fromNodeName=fromEl.nodeName;var toNodeName=toEl.nodeName;var fromCodeStart,toCodeStart;if(fromNodeName===toNodeName){return true}fromCodeStart=fromNodeName.charCodeAt(0);toCodeStart=toNodeName.charCodeAt(0);if(fromCodeStart<=90&&toCodeStart>=97){return fromNodeName===toNodeName.toUpperCase()}else if(toCodeStart<=90&&fromCodeStart>=97){return toNodeName===fromNodeName.toUpperCase()}else{return false}}function createElementNS(name,namespaceURI){return!namespaceURI||namespaceURI===NS_XHTML?doc.createElement(name):doc.createElementNS(namespaceURI,name)}function moveChildren(fromEl,toEl){var curChild=fromEl.firstChild;while(curChild){var nextChild=curChild.nextSibling;toEl.appendChild(curChild);curChild=nextChild}return toEl}function syncBooleanAttrProp(fromEl,toEl,name){if(fromEl[name]!==toEl[name]){fromEl[name]=toEl[name];if(fromEl[name]){fromEl.setAttribute(name,"")}else{fromEl.removeAttribute(name)}}}var specialElHandlers={OPTION:function(fromEl,toEl){var parentNode=fromEl.parentNode;if(parentNode){var parentName=parentNode.nodeName.toUpperCase();if(parentName==="OPTGROUP"){parentNode=parentNode.parentNode;parentName=parentNode&&parentNode.nodeName.toUpperCase()}if(parentName==="SELECT"&&!parentNode.hasAttribute("multiple")){if(fromEl.hasAttribute("selected")&&!toEl.selected){fromEl.setAttribute("selected","selected");fromEl.removeAttribute("selected")}parentNode.selectedIndex=-1}}syncBooleanAttrProp(fromEl,toEl,"selected")},INPUT:function(fromEl,toEl){syncBooleanAttrProp(fromEl,toEl,"checked");syncBooleanAttrProp(fromEl,toEl,"disabled");if(fromEl.value!==toEl.value){fromEl.value=toEl.value}if(!toEl.hasAttribute("value")){fromEl.removeAttribute("value")}},TEXTAREA:function(fromEl,toEl){var newValue=toEl.value;if(fromEl.value!==newValue){fromEl.value=newValue}var firstChild=fromEl.firstChild;if(firstChild){var oldValue=firstChild.nodeValue;if(oldValue==newValue||!newValue&&oldValue==fromEl.placeholder){return}firstChild.nodeValue=newValue}},SELECT:function(fromEl,toEl){if(!toEl.hasAttribute("multiple")){var selectedIndex=-1;var i=0;var curChild=fromEl.firstChild;var optgroup;var nodeName;while(curChild){nodeName=curChild.nodeName&&curChild.nodeName.toUpperCase();if(nodeName==="OPTGROUP"){optgroup=curChild;curChild=optgroup.firstChild}else{if(nodeName==="OPTION"){if(curChild.hasAttribute("selected")){selectedIndex=i;break}i++}curChild=curChild.nextSibling;if(!curChild&&optgroup){curChild=optgroup.nextSibling;optgroup=null}}}fromEl.selectedIndex=selectedIndex}}};var ELEMENT_NODE=1;var DOCUMENT_FRAGMENT_NODE$1=11;var TEXT_NODE=3;var COMMENT_NODE=8;function noop(){}function defaultGetNodeKey(node){if(node){return node.getAttribute&&node.getAttribute("id")||node.id}}function morphdomFactory(morphAttrs){return function morphdom(fromNode,toNode,options){if(!options){options={}}if(typeof toNode==="string"){if(fromNode.nodeName==="#document"||fromNode.nodeName==="HTML"||fromNode.nodeName==="BODY"){var toNodeHtml=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeHtml}else{toNode=toElement(toNode)}}else if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE$1){toNode=toNode.firstElementChild}var getNodeKey=options.getNodeKey||defaultGetNodeKey;var onBeforeNodeAdded=options.onBeforeNodeAdded||noop;var onNodeAdded=options.onNodeAdded||noop;var onBeforeElUpdated=options.onBeforeElUpdated||noop;var onElUpdated=options.onElUpdated||noop;var onBeforeNodeDiscarded=options.onBeforeNodeDiscarded||noop;var onNodeDiscarded=options.onNodeDiscarded||noop;var onBeforeElChildrenUpdated=options.onBeforeElChildrenUpdated||noop;var skipFromChildren=options.skipFromChildren||noop;var addChild=options.addChild||function(parent,child){return parent.appendChild(child)};var childrenOnly=options.childrenOnly===true;var fromNodesLookup=Object.create(null);var keyedRemovalList=[];function addKeyedRemoval(key){keyedRemovalList.push(key)}function walkDiscardedChildNodes(node,skipKeyedNodes){if(node.nodeType===ELEMENT_NODE){var curChild=node.firstChild;while(curChild){var key=undefined;if(skipKeyedNodes&&(key=getNodeKey(curChild))){addKeyedRemoval(key)}else{onNodeDiscarded(curChild);if(curChild.firstChild){walkDiscardedChildNodes(curChild,skipKeyedNodes)}}curChild=curChild.nextSibling}}}function removeNode(node,parentNode,skipKeyedNodes){if(onBeforeNodeDiscarded(node)===false){return}if(parentNode){parentNode.removeChild(node)}onNodeDiscarded(node);walkDiscardedChildNodes(node,skipKeyedNodes)}function indexTree(node){if(node.nodeType===ELEMENT_NODE||node.nodeType===DOCUMENT_FRAGMENT_NODE$1){var curChild=node.firstChild;while(curChild){var key=getNodeKey(curChild);if(key){fromNodesLookup[key]=curChild}indexTree(curChild);curChild=curChild.nextSibling}}}indexTree(fromNode);function handleNodeAdded(el){onNodeAdded(el);var curChild=el.firstChild;while(curChild){var nextSibling=curChild.nextSibling;var key=getNodeKey(curChild);if(key){var unmatchedFromEl=fromNodesLookup[key];if(unmatchedFromEl&&compareNodeNames(curChild,unmatchedFromEl)){curChild.parentNode.replaceChild(unmatchedFromEl,curChild);morphEl(unmatchedFromEl,curChild)}else{handleNodeAdded(curChild)}}else{handleNodeAdded(curChild)}curChild=nextSibling}}function cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey){while(curFromNodeChild){var fromNextSibling=curFromNodeChild.nextSibling;if(curFromNodeKey=getNodeKey(curFromNodeChild)){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}}function morphEl(fromEl,toEl,childrenOnly){var toElKey=getNodeKey(toEl);if(toElKey){delete fromNodesLookup[toElKey]}if(!childrenOnly){var beforeUpdateResult=onBeforeElUpdated(fromEl,toEl);if(beforeUpdateResult===false){return}else if(beforeUpdateResult instanceof HTMLElement){fromEl=beforeUpdateResult;indexTree(fromEl)}morphAttrs(fromEl,toEl);onElUpdated(fromEl);if(onBeforeElChildrenUpdated(fromEl,toEl)===false){return}}if(fromEl.nodeName!=="TEXTAREA"){morphChildren(fromEl,toEl)}else{specialElHandlers.TEXTAREA(fromEl,toEl)}}function morphChildren(fromEl,toEl){var skipFrom=skipFromChildren(fromEl,toEl);var curToNodeChild=toEl.firstChild;var curFromNodeChild=fromEl.firstChild;var curToNodeKey;var curFromNodeKey;var fromNextSibling;var toNextSibling;var matchingFromEl;outer:while(curToNodeChild){toNextSibling=curToNodeChild.nextSibling;curToNodeKey=getNodeKey(curToNodeChild);while(!skipFrom&&curFromNodeChild){fromNextSibling=curFromNodeChild.nextSibling;if(curToNodeChild.isSameNode&&curToNodeChild.isSameNode(curFromNodeChild)){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}curFromNodeKey=getNodeKey(curFromNodeChild);var curFromNodeType=curFromNodeChild.nodeType;var isCompatible=undefined;if(curFromNodeType===curToNodeChild.nodeType){if(curFromNodeType===ELEMENT_NODE){if(curToNodeKey){if(curToNodeKey!==curFromNodeKey){if(matchingFromEl=fromNodesLookup[curToNodeKey]){if(fromNextSibling===matchingFromEl){isCompatible=false}else{fromEl.insertBefore(matchingFromEl,curFromNodeChild);if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=matchingFromEl;curFromNodeKey=getNodeKey(curFromNodeChild)}}else{isCompatible=false}}}else if(curFromNodeKey){isCompatible=false}isCompatible=isCompatible!==false&&compareNodeNames(curFromNodeChild,curToNodeChild);if(isCompatible){morphEl(curFromNodeChild,curToNodeChild)}}else if(curFromNodeType===TEXT_NODE||curFromNodeType==COMMENT_NODE){isCompatible=true;if(curFromNodeChild.nodeValue!==curToNodeChild.nodeValue){curFromNodeChild.nodeValue=curToNodeChild.nodeValue}}}if(isCompatible){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}if(curToNodeKey&&(matchingFromEl=fromNodesLookup[curToNodeKey])&&compareNodeNames(matchingFromEl,curToNodeChild)){if(!skipFrom){addChild(fromEl,matchingFromEl)}morphEl(matchingFromEl,curToNodeChild)}else{var onBeforeNodeAddedResult=onBeforeNodeAdded(curToNodeChild);if(onBeforeNodeAddedResult!==false){if(onBeforeNodeAddedResult){curToNodeChild=onBeforeNodeAddedResult}if(curToNodeChild.actualize){curToNodeChild=curToNodeChild.actualize(fromEl.ownerDocument||doc)}addChild(fromEl,curToNodeChild);handleNodeAdded(curToNodeChild)}}curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling}cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey);var specialElHandler=specialElHandlers[fromEl.nodeName];if(specialElHandler){specialElHandler(fromEl,toEl)}}var morphedNode=fromNode;var morphedNodeType=morphedNode.nodeType;var toNodeType=toNode.nodeType;if(!childrenOnly){if(morphedNodeType===ELEMENT_NODE){if(toNodeType===ELEMENT_NODE){if(!compareNodeNames(fromNode,toNode)){onNodeDiscarded(fromNode);morphedNode=moveChildren(fromNode,createElementNS(toNode.nodeName,toNode.namespaceURI))}}else{morphedNode=toNode}}else if(morphedNodeType===TEXT_NODE||morphedNodeType===COMMENT_NODE){if(toNodeType===morphedNodeType){if(morphedNode.nodeValue!==toNode.nodeValue){morphedNode.nodeValue=toNode.nodeValue}return morphedNode}else{morphedNode=toNode}}}if(morphedNode===toNode){onNodeDiscarded(fromNode)}else{if(toNode.isSameNode&&toNode.isSameNode(morphedNode)){return}morphEl(morphedNode,toNode,childrenOnly);if(keyedRemovalList){for(var i=0,len=keyedRemovalList.length;i<len;i++){var elToRemove=fromNodesLookup[keyedRemovalList[i]];if(elToRemove){removeNode(elToRemove,elToRemove.parentNode,false)}}}}if(!childrenOnly&&morphedNode!==fromNode&&fromNode.parentNode){if(morphedNode.actualize){morphedNode=morphedNode.actualize(fromNode.ownerDocument||doc)}fromNode.parentNode.replaceChild(morphedNode,fromNode)}return morphedNode}}var morphdom=morphdomFactory(morphAttrs);return morphdom});
+</script>
 <script>
 (function(){
 "use strict";
@@ -1140,7 +1174,7 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${EMPTY_HOUSE?setupFlow():""}${firstWins()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${EMPTY_HOUSE?setupFlow():""}${awayCard()}${firstWins()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
@@ -1229,7 +1263,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.20.0";
+const APP_VERSION="0.21.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1421,7 +1455,7 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
 function workshopGrid(){ return `<section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
 function officeTab(a,CH){ const want=a||ls.get("hh-office-tab")||(CH[0]&&CH[0].badge?"waiting":""); return (CH.find(c=>c.k===want)||CH[0]).k; }
 V.office=(a)=>{ const CH=OFFICE_CH(), cur=officeTab(a,CH), hn=(window.HOMEHUB_HOUSEHOLD||{}).name||hub("household")?.name;
-  return `<section class="study" aria-label="The office">${studySVG()}<div class="study-cap"><span class="eyebrow">The office</span><h1>The master book</h1><p class="small">Every setting for ${hn?esc(cl(hn)):"this house"}, kept in one book on the desk.</p></div></section>
+  return `<section class="study" aria-label="The office">${studySVG()}<img class="study-paint" src="kit/study.webp" alt="" onerror="this.remove()"><div class="study-cap"><span class="eyebrow">The office</span><h1>The master book</h1><p class="small">Every setting for ${hn?esc(cl(hn)):"this house"}, kept in one book on the desk.</p></div></section>
   <div class="book" role="region" aria-label="The master book"><div class="book-spine" aria-hidden="true"></div>
    <nav class="book-toc" role="tablist" aria-label="Chapters"><p class="toc-head">Contents</p>${CH.map(c=>`<button type="button" role="tab" class="ribbon${c.k===cur?" on":""}" data-act="otab" data-t="${c.k}" aria-selected="${c.k===cur}" aria-controls="ch-${c.k}"><span class="rn">${c.n}</span><span class="rt"><b>${esc(c.t)}</b><span class="micro">${esc(c.sub)}</span></span>${c.badge?`<span class="rb num">${c.badge}</span>`:""}</button>`).join("")}</nav>
    <div class="book-page">${CH.map(c=>`<section class="chapter" id="ch-${c.k}" role="tabpanel" ${c.k===cur?"":"hidden"}><header class="ch-head"><span class="ch-n">Chapter ${c.n}</span><h2>${esc(c.t)}</h2></header>${c.html}</section>`).join("")}</div></div>`; };
@@ -1994,6 +2028,33 @@ function yearAtHome(){ const M=keptByDay(), t=today(), weeks=26, end=d(t), start
   return `<section class="sec"><div class="sec-head"><h2>The year at home</h2><span class="micro">${total} kept day${total===1?"":"s"} in 26 weeks · streak ${st.n} · best ${best}</span></div>
    <div class="yah" role="img" aria-label="${total} kept days in the last 26 weeks">${cols.slice().reverse().map(c=>`<div class="yah-c">${c.map(k=>`<i class="l${lvl(M[k])}${k===t?" now":""}" title="${esc(fd(k))}: ${M[k]||0} done"></i>`).join("")}</div>`).join("")}</div>
    <p class="micro muted">Each square is a day. It fills in when someone ticks a chore, does house care or waters a plant.</p></section>`; }
+
+/* while you were out (v0.21.0): when the app opens after three hours or more away, a short card says what changed in the
+   house since this device last looked: who did what, new finds, what was added to the we need list, suggestions from
+   agents, thanks for you. Only from records with times on them. "Got it" puts it away. */
+const AWAY_SINCE=(()=>{ let v=null; try{ v=localStorage.getItem("hh-lastseen"); }catch(e){} return v; })();
+let awayDone=false;
+(function(){ const mark=()=>{ try{ localStorage.setItem("hh-lastseen",new Date().toISOString()); }catch(e){} };
+  if(!AWAY_SINCE) mark(); addEventListener("pagehide",mark); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") mark(); }); })();
+function awayCard(){ if(awayDone||!AWAY_SINCE||SAMPLE) return ""; const since=AWAY_SINCE; if(Date.now()-Date.parse(since)<3*3600e3) return "";
+  const after=v=>v&&String(v)>since, me=meId(), L=[];
+  const done=[...S.tasks.filter(x=>x.status==="done"&&after(x.done_at)).map(x=>({t:x.title,by:x.done_by_member_id})),...S.maintenance.filter(x=>x.status==="done"&&after(x.done_at)).map(x=>({t:x.title,by:x.done_by_member_id})),
+    ...S.plants.flatMap(p=>(p.care_log||[]).filter(c=>after(c.at)).map(c=>({t:"watered "+cl(p.name),by:c.by_member_id})))].filter(e=>!me||String(e.by)!==String(me));
+  if(done.length){ const by={}; done.forEach(e=>{ const n=doerName(e.by)||"Someone"; (by[n]=by[n]||[]).push(cl(e.t||"a chore")); });
+    Object.entries(by).forEach(([n,ts])=>L.push(`${esc(n)} ${ts.length<=2?"did "+ts.map(esc).join(" and "):"did "+ts.length+" things"}.`)); }
+  const finds=S.items.filter(i=>!i.example&&after(i.created_at)); if(finds.length) L.push(`${finds.length===1?"A new find":finds.length+" new finds"}: ${finds.slice(0,2).map(i=>esc(cl(i.name))).join(", ")}${finds.length>2?" and more":""}.`);
+  const need=S.next_run.filter(x=>x.status!=="done"&&after(x.at)&&(!me||String(x.by_member_id)!==String(me))); if(need.length) L.push(`Added to we need: ${need.slice(0,3).map(x=>esc(cl(x.name))).join(", ")}${need.length>3?" and more":""}.`);
+  if(HOSTED){ const aw=agentWaiting().filter(p=>after(p.at)); if(aw.length) L.push(`${esc(aw[0].agent||"An agent")} suggested ${aw.length===1?"a change":aw.length+" changes"} for you to look at.`); }
+  if(me){ const th=[...S.tasks,...S.maintenance].filter(x=>String(x.done_by_member_id)===String(me)).flatMap(x=>(x.thanks||[]).filter(t=>after(t.at)&&String(t.from)!==String(me)).map(t=>({x,t}))); if(th.length) L.push(`${esc(doerName(th[0].t.from)||"Someone")} thanked you for ${esc(cl(th[0].x.title))}.`); }
+  if(!L.length) return "";
+  return `<section class="away" aria-label="While you were out"><img src="${kitSrc("guide-letter")}" width="56" height="56" alt=""><div><h2>While you were out</h2><span class="micro">Since ${esc(fdt(since))}</span><ul>${L.slice(0,5).map(x=>`<li>${x}</li>`).join("")}</ul><button class="btn ghost" type="button" data-act="awaydone">Got it</button></div></section>`; }
+
+/* we need (v0.21.0): the house's shared list for the next store run, as a note on the fridge. Anyone adds in one line; it
+   says who added it; one tap takes it off. The same list Tell the house and the kitchen already fill (next_run). */
+function weNeedCard(){ const N=S.next_run.filter(x=>x.status!=="done").sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+  return `<section class="weneed" aria-label="We need"><span class="pin" aria-hidden="true"></span><h2>We need</h2>
+   ${N.length?`<ul>${N.slice(0,12).map(x=>`<li><button class="tick" type="button" data-act="nrdone" data-tid="${esc(x._id)}" aria-label="Got it: ${esc(cl(x.name))}"></button><span>${esc(cl(x.name))}${doerName(x.by_member_id)?`<span class="micro"> · ${esc(doerName(x.by_member_id))}</span>`:""}</span></li>`).join("")}</ul>${N.length>12?`<p class="micro">and ${N.length-12} more</p>`:""}`:`<p class="small">Nothing yet. Add what runs out.</p>`}
+   <form data-form="weneed" class="wn-add"><label class="sr" for="wnin">Add to we need</label><input type="text" id="wnin" maxlength="60" placeholder="Paper towels" autocomplete="off"><button class="btn red" type="submit">Add</button></form></section>`; }
 /* the house kept (v0.11.0, Robin, Dec 3, 2026: make HomeHub sticky). A day is "kept" when someone ticked a chore, did a
    piece of house care or watered a plant. The streak counts kept days in a row, ending today, or yesterday if today is
    still open. It is worked out from the records themselves, so nothing is invented and it is the same on every device. */
@@ -2086,7 +2147,7 @@ V.close=()=>{ const t=today(), tm=tomorrowISO(), D=doneOn(t), g=guideName();
   const plants=S.plants.filter(p=>p.next_due&&p.next_due<=t);
   const next=[...openTasks().filter(x=>x.due===tm),...openMaint().filter(x=>x.due===tm)], nextP=S.plants.filter(p=>p.next_due===tm);
   const by={}; D.forEach(e=>{const n=doerName(e.by); if(n) by[n]=(by[n]||0)+1;});
-  return `<section class="close-wrap"><header class="close-head"><img src="${kitSrc(closedTonight()?"guide-sleep":"guide-idle")}" width="88" height="88" alt=""><div><span class="eyebrow">${esc(fd(t))}</span><h1>${closedTonight()?"The house is closed":"Closing the house"}</h1><p class="small muted">${closedTonight()?`${esc(g)} is asleep. See you in the morning.`:"A minute to end the day."}</p></div></header>
+  return `<section class="close-wrap"><header class="close-head"><img src="${kitSrc(closedTonight()?"guide-sleep":"guide-close")}" width="88" height="88" alt="" onerror="this.onerror=null;this.src='${kitSrc("guide-idle")}'"><div><span class="eyebrow">${esc(fd(t))}</span><h1>${closedTonight()?"The house is closed":"Closing the house"}</h1><p class="small muted">${closedTonight()?`${esc(g)} is asleep. See you in the morning.`:"A minute to end the day."}</p></div></header>
    <section class="sec"><div class="sec-head"><h2>Done today</h2><span class="micro">${D.length}${Object.keys(by).length?" · "+Object.entries(by).map(([n,c])=>esc(n)+" "+c).join(", "):""}</span></div>${D.length?`<div class="rows">${D.map(doneRow).join("")}</div>`:`<p class="small muted">Nothing ticked off today. That happens.</p>`}</section>
    ${open.length||plants.length?`<section class="sec"><div class="sec-head"><h2>Still open</h2><span class="micro">Tick it, or move it to tomorrow</span></div><div class="rows">${open.map(({col,x})=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(x.title))}</b><span class="micro">${x.due<t?"was due "+esc(fd(x.due)):"due today"}</span></span><span class="btns"><button class="btn red" type="button" data-act="${col==="tasks"?"taskdone":"maintdone"}" data-tid="${x._id}">Done</button><button class="btn ghost" type="button" data-act="totomorrow" data-col="${col}" data-tid="${x._id}">Tomorrow</button></span></div>`).join("")}${plants.map(p=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(p.name))}</b><span class="micro">wants water</span></span><button class="btn red" type="button" data-act="water" data-pid="${p._id}">Watered</button></div>`).join("")}</div></section>`:""}
    <section class="sec"><div class="sec-head"><h2>Tomorrow</h2><span class="micro">${esc(fd(tm))}</span></div>${next.length||nextP.length?`<div class="rows">${next.map(x=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(x.title))}</b>${doerName(x.assignee_member_id)?`<span class="micro">for ${esc(doerName(x.assignee_member_id))}</span>`:""}</span></div>`).join("")}${nextP.map(p=>`<div class="row"><span class="r-main"><b class="small">Water ${esc(cl(p.name))}</b></span></div>`).join("")}</div>`:`<p class="small muted">A clear day so far.</p>`}</section>
@@ -2136,8 +2197,59 @@ function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=
     <div class="gc-head"><b>${N.length?"For you":first?`Hi, I am ${guideName()}`:"All calm at home"}</b><button class="gx" type="button" data-act="guideclose" aria-label="Close">×</button></div>
     ${N.length?`<ul class="gnews">${N.slice(0,4).map(n=>`<li><span class="gt">${esc(n.text)}${n.src?`<span class="micro">${esc(n.src)}</span>`:""}</span>${n.go?(n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`):""}<button class="gx sm" type="button" data-act="gdismiss" data-gk="${esc(n.k)}" aria-label="Put this away">×</button></li>`).join("")}</ul>${N.length>4?`<span class="micro">and ${N.length-4} more</span>`:""}`
       :`<p class="small">${esc(calmLine(first))}</p>${first?`<div class="btns"><button class="btn red" type="button" data-act="gtourstart">Show me around</button></div>`:""}`}
-    ${!first&&!N.length?`<button class="glink" type="button" data-act="gtourstart" style="align-self:flex-start">Tour again</button>`:""}</div>`:"";
+    ${N.length||!first?`<button class="glink" type="button" data-act="gtourstart" style="align-self:flex-start">${first?"Show me around":"Show me around again"}</button>`:""}</div>`:"";
   return `<div class="guide${guideOpen?" open":""}">${card}<button class="guidebtn" type="button" data-act="guide" aria-expanded="${guideOpen}" aria-label="${guideName()}, the house guide${N.length?": "+N.length+" for you":""}"><img class="guide-img pose-${pose}" src="${kitSrc("guide-"+pose)}" width="92" height="92" alt="" decoding="async">${N.length?`<span class="gbadge num">${N.length}</span>`:""}</button></div>`; }
+
+/* Tomo's lantern intro (v0.21.0, Robin, Dec 4, 2026: "showing the house art fully dark, and then it would have the area around
+   tomo start to light up since he is a lantern, then he can move around to light up different areas of the ui ... telling the
+   user where to click ... tomo can explain again at the users request"). The house goes dark; a glow grows around Tomo; he
+   floats to each part of the foyer, lighting only that part, with one short line saying what it is and where to tap. Tap
+   anywhere or Next to go on, Skip to stop. Runs once for a new person; Tomo's bubble has "Show me around" to see it again. */
+const LANTERN=[
+  [null,"Hi, I am Tomo. I light the way around your house."],
+  ["#scn-board","Today lives on this note. Tap it to see what is due."],
+  [".scene .norens","Each door is a room. Tap one to step inside."],
+  ["#scn-drop","Snap a receipt or something you want, and drop it here. I file it."],
+  ["#nav .add","Add anything, any time, from here."],
+  ['#nav a[href="#office"]',"The Office keeps your people, helpers and settings."],
+  [".guidebtn","I wait right here. Tap me any time, or to see this again."]];
+let lanternOn=false;
+async function lanternIntro(){
+  if(lanternOn) return; lanternOn=true; guideOpen=false; gTour=-1;
+  if(route().v!=="foyer"){ location.hash="#foyer"; await new Promise(r=>setTimeout(r,500)); } else render();
+  window.scrollTo({top:0});
+  const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches, EASE="cubic-bezier(.45,.05,.25,1)";
+  const ov=document.createElement("div"); ov.className="lantern"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label","Tomo shows you around");
+  ov.innerHTML=`<div class="ln-hole"></div><img class="ln-tomo" src="${kitSrc("guide-wave")}" width="96" height="96" alt=""><div class="ln-say"><p aria-live="polite"></p><div class="ln-btns"><button class="btn red" type="button" data-ln="next">Next</button><button class="btn ghost" type="button" data-ln="skip">Skip</button></div><span class="ln-dots"></span></div>`;
+  document.body.appendChild(ov); document.body.classList.add("lantern-open");
+  const hole=ov.querySelector(".ln-hole"), tomo=ov.querySelector(".ln-tomo"), say=ov.querySelector(".ln-say"), txt=say.querySelector("p"), dots=say.querySelector(".ln-dots");
+  const sleep=ms=>new Promise(r=>setTimeout(r,rm?0:ms));
+  // the light is a hole in the dark: a soft edged shape that takes each part's own size, a circle around Tomo
+  const light=(cx,cy,w,h,round,ms)=>{ hole.style.transition=rm||!ms?"none":`left ${ms}ms ${EASE},top ${ms}ms ${EASE},width ${ms}ms ${EASE},height ${ms}ms ${EASE},border-radius ${ms}ms ${EASE}`;
+    Object.assign(hole.style,{left:(cx-w/2)+"px",top:(cy-h/2)+"px",width:w+"px",height:h+"px",borderRadius:round?"50%":"26px"}); };
+  const moveTomo=(x,y,ms)=>{ tomo.style.transition=rm||!ms?"opacity .8s":`left ${ms}ms ${EASE},top ${ms}ms ${EASE},opacity .8s`; tomo.style.left=x+"px"; tomo.style.top=y+"px"; };
+  const sayAt=(cx,top,ms)=>{ const W=innerWidth, sw=Math.min(320,W-32); say.style.width=sw+"px"; say.style.transition=rm||!ms?"opacity .3s":`opacity .3s,left ${ms}ms ${EASE},top ${ms}ms ${EASE}`; say.style.left=Math.max(16,Math.min(W-sw-16,cx-sw/2))+"px"; say.style.top=top+"px"; };
+  let done=false; const wait=()=>new Promise(res=>{ const go=e=>{ const b=e.target.closest&&e.target.closest("[data-ln]"); if(b&&b.dataset.ln==="skip") done=true; cleanup(); res(); };
+    const key=e=>{ if(e.key==="Escape"){ done=true; cleanup(); res(); } else if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){ e.preventDefault(); cleanup(); res(); } };
+    const cleanup=()=>{ ov.removeEventListener("click",go); removeEventListener("keydown",key); }; ov.addEventListener("click",go); addEventListener("keydown",key); });
+  for(let i=0;i<LANTERN.length&&!done;i++){
+    const [sel,line]=LANTERN[i]; const el=sel?document.querySelector(sel):null; if(sel&&(!el||!el.getClientRects().length)) continue;
+    say.classList.remove("on"); tomo.src=kitSrc(i===0?"guide-wave":i===LANTERN.length-1?"guide-hop":"guide-point");
+    if(el){ const b0=el.getBoundingClientRect(); if(b0.top<70||b0.bottom>innerHeight-70){ el.scrollIntoView({block:"center",behavior:rm?"auto":"smooth"}); let last=-1, same=0; for(let k=0;k<40&&same<3;k++){ await new Promise(r=>requestAnimationFrame(r)); const y=scrollY; same=y===last?same+1:0; last=y; } } }
+    const W=innerWidth, H=innerHeight;
+    if(i===0){ const cx=W/2, cy=H*.42; moveTomo(cx-48,cy-48,0); tomo.style.opacity="0"; light(cx,cy,0,0,true,0); void hole.offsetWidth;
+      tomo.style.opacity="1"; await sleep(300); light(cx,cy,300,300,true,1600); await sleep(1500); sayAt(cx,cy+120,0); }
+    else { const r=el.getBoundingClientRect(), pad=16, cx=r.left+r.width/2, cy=r.top+r.height/2, w=Math.min(W-12,r.width+pad*2), h=r.height+pad*2, round=sel===".guidebtn";
+      light(cx,cy,w,h,round,850);
+      const right=cx>W/2, tx=Math.max(8,Math.min(W-104,right?r.left-104:r.right+8)), ty=Math.max(8,Math.min(H-104,cy-48));
+      moveTomo(w>W*.7?Math.max(8,Math.min(W-104,cx-48)):tx,w>W*.7?Math.max(8,r.top-104):ty,850);
+      const below=cy<H*.55; sayAt(cx,below?Math.min(H-180,r.bottom+pad+14):Math.max(16,r.top-pad-170),850); await sleep(700); }
+    txt.textContent=line; dots.textContent=LANTERN.map((_,k)=>k===i?"●":"○").join(" "); say.querySelector('[data-ln="next"]').textContent=i===LANTERN.length-1?"Start":"Next"; say.classList.add("on");
+    await wait();
+  }
+  say.classList.remove("on"); const r0=hole.getBoundingClientRect(); light(r0.left+r0.width/2,r0.top+r0.height/2,Math.hypot(innerWidth,innerHeight)*2.2,Math.hypot(innerWidth,innerHeight)*2.2,true,700); await sleep(650);
+  ov.classList.add("out"); await sleep(350); ov.remove(); document.body.classList.remove("lantern-open");
+  ls.set("hh-gtour-done","1"); lanternOn=false; window.scrollTo({top:0}); }
 const GTOUR=[["#scn-board","This is today's note. Tap it for chores, plants and bills on their days."],["#scn-drop","Drop receipts, orders or screenshots here. I read them and put everything away; you just check."],["#scn-level","Lived in grows as the house fills in. It starts at zero and only counts what is really there."],[".norens","Each curtain is a room. Walk through one to see it, its paintings and what it needs."],["#nav","Piggy Bank shows money from your CFO; Cart holds what you are thinking of buying. Plus Add is for anything new."]];
 function tourHTML(){ if(gTour<0||gTour>=GTOUR.length) return ""; const [sel,txt]=GTOUR[gTour];
   return `<div class="tour-veil" data-act="gtournext"></div><div class="tour-tip" id="tourtip" role="dialog" aria-live="polite"><img src="${kitSrc(gTour===GTOUR.length-1?"guide-hop":"guide-point")}" width="72" height="72" alt=""><div><p class="small">${esc(txt)}</p><div class="btns"><button class="btn red" type="button" data-act="gtournext">${gTour===GTOUR.length-1?"Got it":"Next"}</button><button class="btn ghost" type="button" data-act="gtourend">Skip</button></div><span class="micro">${gTour+1} of ${GTOUR.length}</span></div></div>`; }
@@ -2169,8 +2281,8 @@ function sceneHTML(fc,names){
     <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span>${wxChip()}</div>
     <a class="sc-board" id="scn-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
-    <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}</span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
-    ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="Lived in: ${L.pct} percent"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
+    <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}<img class="art-hang" src="kit/basket-hanging.webp" alt="" onload="this.closest('.sc-drop').classList.add('painted')" onerror="this.remove()"></span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
+    ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="Lived in: ${L.pct} percent"><img class="art-plaque" src="kit/plaque.webp" alt="" onload="this.parentNode.classList.add('painted')" onerror="this.remove()"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
     ${guideHTML()}
     ${norenRow()}
   </section>`;}
@@ -2848,7 +2960,7 @@ V.today=()=>{
   const st=CFO.status(); const soon=new Date(dd.getTime()+14*864e5); const B=CFO.bills().filter(b=>d(b.date)>=dd&&d(b.date)<=soon);
   const billB=!st.ok?none("Bills unknown.",esc(st.why)):B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:none(`No bills due in the next 14 days, per the ${st.sample?"example":"CFO"} snapshot.`);
   const count=dueNow.length+dueP.length+todays.filter(w=>!ticks[dayKey+"_"+w.id]).length+B.filter(b=>b.date===t).length;
-  return `<section class="sec"><span class="eyebrow">The foyer</span><h1>Today</h1><p class="muted">${count?`${count} thing${count===1?"":"s"} due today or overdue.`:"Nothing is due today or overdue."} Everything here comes from records in the hub.</p><div class="btns">${hourNow()>=17?`<a class="btn red" href="#close">Close the house</a>`:""}${calBtn()}</div></section>
+  return `<section class="sec"><span class="eyebrow">The foyer</span><h1>Today</h1><p class="muted">${count?`${count} thing${count===1?"":"s"} due today or overdue.`:"Nothing is due today or overdue."} Everything here comes from records in the hub.</p>${weNeedCard()}<div class="btns">${hourNow()>=17?`<a class="btn red" href="#close">Close the house</a>`:""}${calBtn()}</div></section>
   ${boardHTML(true)}
   <p class="micro"><a href="#review">Open the weekly review</a></p>
   ${sec("Waiting on a decision",`${dq.length}`,decB)}
@@ -3043,12 +3155,24 @@ function render(){
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
   if(r.v!=="foyer") html=`<a class="homecrumb" href="#foyer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8 L8 2 L14 8 M4 7 V14 H12 V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back to the foyer</a>`+html;
   if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+tourCard(r)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
-  view.innerHTML=html;
+  /* snappy (v0.21.0, Robin, Dec 4: "slight lag and pictures turning dark and cutting in and out"): an update inside the same
+     view patches only what changed, so pictures are never recreated (no dark flash), scroll stays put and typed text stays */
+  if(window.morphdom&&r.v===lastView.v&&r.a===lastView.a&&view.childElementCount){ const nv=document.createElement("div"); nv.innerHTML=html;
+    morphdom(view,nv,{childrenOnly:true,onBeforeElUpdated:(from,to)=>{
+      if(from.isEqualNode(to)) return false;
+      if(from===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(from.tagName)) return false;
+      if(from.tagName==="DETAILS"&&from.open) to.setAttribute("open","");
+      if(from.classList&&from.classList.contains("painted")) to.classList.add("painted");
+      if(from.dataset&&from.dataset.vsrc&&from.dataset.vsrc===to.getAttribute("src")){ to.setAttribute("src",from.getAttribute("src")); to.dataset.vsrc=from.dataset.vsrc; }
+      if(from.dataset&&from.dataset.vbg&&(to.getAttribute("style")||"").includes(from.dataset.vbg)){ to.setAttribute("style",from.getAttribute("style")); to.dataset.vbg=from.dataset.vbg; }
+      return true; }}); }
+  else view.innerHTML=html;
   let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML(); placeTour();
   view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
   lastView=r;
+  if(r.v==="foyer"&&!ls.get("hh-gtour-done")&&!lanternOn&&!navigator.webdriver&&ready) setTimeout(()=>{ if(route().v==="foyer"&&!ls.get("hh-gtour-done")) lanternIntro(); },900);
   if(r.v==="parity") dashScan();
   if(HOSTED&&ready) pushReplan();
 }
@@ -3076,6 +3200,7 @@ document.addEventListener("click",async e=>{
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
+  if(act==="awaydone"){ awayDone=true; try{ localStorage.setItem("hh-lastseen",new Date().toISOString()); }catch(x){} render(); return;}
   if(act==="mic"){ const R=window.SpeechRecognition||window.webkitSpeechRecognition, inp=document.getElementById("qn"); if(!R||!inp) return;
     if(window.__rec){ window.__rec.stop(); return; } const rec=new R(); window.__rec=rec; rec.lang=navigator.language||"en-US"; rec.interimResults=true; rec.continuous=false;
     b.classList.add("on"); flash("Listening. Say what the house needs.");
@@ -3092,7 +3217,7 @@ document.addEventListener("click",async e=>{
   if(act==="thank"){ const col=b.dataset.col, x=S[col].find(z=>z._id===b.dataset.tid), me=meId(); if(!x||!me) return; await W(async()=>{await db.doc(col+"/"+x._id).update({thanks:(x.thanks||[]).concat([{from:Number(me),at:new Date().toISOString()}])});},"Thanks sent."); return;}
   if(act==="guide"){guideOpen=!guideOpen; if(guideOpen) ls.set("hh-guide-seen",new Date().toISOString()); render(); return;}
   if(act==="guideclose"){guideOpen=false; if(b.tagName!=="A") {e.preventDefault(); render();} else setTimeout(render,0); return;}
-  if(act==="gtourstart"){guideOpen=false; gTour=0; if(route().v!=="foyer"){location.hash="#foyer";} render(); return;}
+  if(act==="gtourstart"){ lanternIntro(); return;}
   if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
   if(act==="otab"){ const t=b.dataset.t; ls.set("hh-office-tab",t); document.querySelectorAll(".book-toc .ribbon").forEach(x=>{const on=x.dataset.t===t; x.classList.toggle("on",on); x.setAttribute("aria-selected",on);}); document.querySelectorAll(".book-page .chapter").forEach(x=>x.hidden=x.id!=="ch-"+t); const pg=document.querySelector(".book-page"); if(pg&&pg.getBoundingClientRect().top<0) pg.scrollIntoView({behavior:"smooth",block:"start"}); return;}
   if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
@@ -3348,6 +3473,8 @@ document.addEventListener("submit",async e=>{
   if(kind==="wxplace"){ const q=val("wxtown"); if(!q){flash("Type your town.");return;} let g=null; try{ g=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name="+encodeURIComponent(q)).then(r=>r.json()); }catch(e){}
     const r=g&&g.results&&g.results[0]; if(!r){flash("Could not find that town. Try the nearest city.");return;}
     await W(async()=>{await db.doc("hub/place").set({name:[r.name,r.admin1].filter(Boolean).join(", "),lat:Math.round(r.latitude*100)/100,lon:Math.round(r.longitude*100)/100,set_at:new Date().toISOString()});},"The foyer shows "+r.name+"'s weather now."); return;}
+  if(kind==="weneed"){ const name=val("wnin"); if(!name){ document.getElementById("wnin")?.focus(); return;} const nid=nextId("next_run");
+    await W(async()=>{await db.doc("next_run/"+nid).set({id:nid,name,status:"open",at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null});},"On the list."); return;}
   if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
   if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
   if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set({name:n||"Tomo",named_at:new Date().toISOString()});},"Saved."); if(ok) render(); return;}
