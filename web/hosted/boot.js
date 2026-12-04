@@ -30,7 +30,7 @@
     const join = new URLSearchParams(location.search).get("join") || localStorage.getItem("hh-join");
     let joined = null;
     if (join) { const { data: jh, error: je } = await sb.rpc("join_household", { invite_code: join }); localStorage.removeItem("hh-join");
-      history.replaceState(null, "", location.pathname + location.hash); if (je) alertLater = je.message; else joined = jh; }
+      history.replaceState(null, "", location.pathname + location.hash); if (je) alertLater = je.message; else { joined = jh; try { sessionStorage.setItem("hh-joined", "1"); } catch (x) {} } }
     let { data: houses, error } = await sb.rpc("my_houses");
     // no connection: open the house this device last had, from its own copy (the vault plan, phase 2)
     if (error) { let c = null; try { c = JSON.parse(localStorage.getItem("hh-houses-cache") || "null"); } catch (x) {}

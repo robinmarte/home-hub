@@ -8,6 +8,13 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.29.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tomo's lantern intro is for newcomers only.** It used to start whenever the browser had forgotten that you had seen it,
+  which happened on claude.ai and in the iPhone app. Now the house itself remembers, for each person, once they finish or
+  skip it. It plays by itself only in a house less than a day old, or for someone who has just joined through an invite.
+  Anyone can still replay it from Tomo.
+
 ## v0.28.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Opens on a weak signal.** The phone apps now open straight from what is already saved on the phone, instead of waiting

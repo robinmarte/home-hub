@@ -1321,7 +1321,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.28.0";
+const APP_VERSION="0.29.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -2280,7 +2280,7 @@ function guideNews(){
 function guidePose(N){ const h=Number(new Date().toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ}))%24; if(closedTonight()&&h>=17) return "sleep";
   if(dropState&&dropState.state==="reading") return "paint"; if(N.some(n=>n.pose==="bell")) return "bell"; if(N.length) return N[0].pose==="paint"?"paint":"letter";
   return h>=23||h<6?"sleep":"idle"; }
-function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=!ls.get("hh-gtour-done");
+function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=!introSeen();
   const card=guideOpen?`<div class="gcard-bubble" role="dialog" aria-label="${guideName()}">
     <div class="gc-head"><b>${N.length?"For you":first?`Hi, I am ${guideName()}`:"All calm at home"}</b><button class="gx" type="button" data-act="guideclose" aria-label="Close">×</button></div>
     ${N.length?`<ul class="gnews">${N.slice(0,4).map(n=>`<li><span class="gt">${esc(n.text)}${n.src?`<span class="micro">${esc(n.src)}</span>`:""}</span>${n.go?(n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`):""}<button class="gx sm" type="button" data-act="gdismiss" data-gk="${esc(n.k)}" aria-label="Put this away">×</button></li>`).join("")}</ul>${N.length>4?`<span class="micro">and ${N.length-4} more</span>`:""}`
@@ -2293,6 +2293,20 @@ function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=
    user where to click ... tomo can explain again at the users request"). The house goes dark; a glow grows around Tomo; he
    floats to each part of the foyer, lighting only that part, with one short line saying what it is and where to tap. Tap
    anywhere or Next to go on, Skip to stop. Runs once for a new person; Tomo's bubble has "Show me around" to see it again. */
+/* who gets the lantern intro (v0.29.0, Robin, Dec 4: "the dark intro seems to play on its own whenever I open the artifact
+   and sometimes the app again but it should only work that way for new users"). The old check was a flag in this
+   browser's storage only, which claude.ai can hand back empty and which the iPhone app keeps apart from Safari. Now: once
+   anyone finishes or skips it, the house remembers it for that person (hub/tours). It plays by itself only for a house
+   less than a day old, or for someone who just joined through an invite. Anyone can replay it from Tomo. */
+const tourKey=()=>myUid()||"owner";
+function introSeen(){ if(ls.get("hh-gtour-done")) return true; const t=hub("tours"); return !!(t&&t.by&&t.by[tourKey()]); }
+function introDue(){ if(introSeen()) return false; if(SAMPLE) return true;
+  try{ if(sessionStorage.getItem("hh-joined")) return true; }catch(e){}
+  const old=Date.now()-864e5; const older=x=>x&&Date.parse(x)<old; const settled=S.activity.some(a=>older(a.at))||S.items.some(i=>older(i.created_at))||S.tasks.some(t=>older(t.created_at));
+  if(settled){ ls.set("hh-gtour-done","1"); return false; }   /* an existing house: an existing person on a new device */
+  return true; }
+async function markIntroSeen(){ ls.set("hh-gtour-done","1"); if(SAMPLE||canWrite===false||!db) return;
+  try{ const t=hub("tours"), by=Object.assign({},(t&&t.by)||{}); if(by[tourKey()]) return; by[tourKey()]=new Date().toISOString(); await db.doc("hub/tours").set({by}); }catch(e){} }
 const LANTERN=[
   [null,"Hi, I am Tomo. I light the way around your house."],
   ["#scn-board","Today lives on this note. Tap it to see what is due."],
@@ -2337,7 +2351,7 @@ async function lanternIntro(){
   }
   say.classList.remove("on"); const r0=hole.getBoundingClientRect(); light(r0.left+r0.width/2,r0.top+r0.height/2,Math.hypot(innerWidth,innerHeight)*2.2,Math.hypot(innerWidth,innerHeight)*2.2,true,700); await sleep(650);
   ov.classList.add("out"); await sleep(350); ov.remove(); document.body.classList.remove("lantern-open");
-  ls.set("hh-gtour-done","1"); lanternOn=false; window.scrollTo({top:0}); }
+  markIntroSeen(); lanternOn=false; window.scrollTo({top:0}); }
 const GTOUR=[["#scn-board","This is today's note. Tap it for chores, plants and bills on their days."],["#scn-drop","Drop receipts, orders or screenshots here. I read them and put everything away; you just check."],["#scn-level","Lived in grows as the house fills in. It starts at zero and only counts what is really there."],[".norens","Each curtain is a room. Walk through one to see it, its paintings and what it needs."],["#nav","Piggy Bank shows money from your CFO; Cart holds what you are thinking of buying. Plus Add is for anything new."]];
 function tourHTML(){ if(gTour<0||gTour>=GTOUR.length) return ""; const [sel,txt]=GTOUR[gTour];
   return `<div class="tour-veil" data-act="gtournext"></div><div class="tour-tip" id="tourtip" role="dialog" aria-live="polite"><img src="${kitSrc(gTour===GTOUR.length-1?"guide-hop":"guide-point")}" width="72" height="72" alt=""><div><p class="small">${esc(txt)}</p><div class="btns"><button class="btn red" type="button" data-act="gtournext">${gTour===GTOUR.length-1?"Got it":"Next"}</button><button class="btn ghost" type="button" data-act="gtourend">Skip</button></div><span class="micro">${gTour+1} of ${GTOUR.length}</span></div></div>`; }
@@ -3266,7 +3280,7 @@ function render(){
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
   lastView=r;
-  if(r.v==="foyer"&&!ls.get("hh-gtour-done")&&!lanternOn&&!navigator.webdriver&&ready) setTimeout(()=>{ if(route().v==="foyer"&&!ls.get("hh-gtour-done")) lanternIntro(); },900);
+  if(r.v==="foyer"&&!lanternOn&&!navigator.webdriver&&ready&&seen.hub&&seen.activity&&introDue()) setTimeout(()=>{ if(route().v==="foyer"&&!lanternOn&&introDue()) lanternIntro(); },900);
   if(r.v==="parity") dashScan();
   if(HOSTED&&ready) pushReplan();
 }
@@ -3322,8 +3336,8 @@ document.addEventListener("click",async e=>{
   if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
   if(act==="otab"){ const t=b.dataset.t; ls.set("hh-office-tab",t); document.querySelectorAll(".book-toc .ribbon").forEach(x=>{const on=x.dataset.t===t; x.classList.toggle("on",on); x.setAttribute("aria-selected",on);}); document.querySelectorAll(".book-page .chapter").forEach(x=>x.hidden=x.id!=="ch-"+t); const pg=document.querySelector(".book-page"); if(pg&&pg.getBoundingClientRect().top<0) pg.scrollIntoView({behavior:"smooth",block:"start"}); return;}
   if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
-  if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; ls.set("hh-gtour-done","1");} render(); return;}
-  if(act==="gtourend"){gTour=-1; ls.set("hh-gtour-done","1"); render(); return;}
+  if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; markIntroSeen();} render(); return;}
+  if(act==="gtourend"){gTour=-1; markIntroSeen(); render(); return;}
   if(act==="photoask"){guideOpen=false; photoSheet={rid:Number(b.dataset.rid),state:"ask"}; render(); return;}
   if(act==="psheetclose"){photoSheet=null; if(b.tagName!=="A") render(); else setTimeout(render,0); return;}
   if(act==="copy"){try{await navigator.clipboard.writeText(b.dataset.t);flash("Copied.");}catch(x){const ta=document.getElementById("reqtxt");if(ta){ta.select();flash("Selected. Copy it from the box.");}}return;}
