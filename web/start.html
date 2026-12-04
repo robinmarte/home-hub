@@ -107,7 +107,7 @@ summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8
   var origin=location.origin, base=location.pathname.replace(/[^\/]*$/,"");
   var addr=origin+"/mcp"; $("addr").textContent=addr;
   $("s1ios").classList.toggle("hide",!ios); $("s1android").classList.toggle("hide",ios);
-  if(join){ $("joinbtn").href=origin+base+"?join="+encodeURIComponent(join); $("joinbtn").classList.remove("hide"); } else $("nojoin").classList.remove("hide");
+  if(join){ $("joinbtn").href=origin+base+"?join="+encodeURIComponent(join)+(/vk=/.test(location.hash)?location.hash:""); $("joinbtn").classList.remove("hide"); } else $("nojoin").classList.remove("hide");
   var done={}; try{done=JSON.parse(store.get("hh-start")||"{}");}catch(e){}
   function paint(){
     var n=0; for(var i=1;i<=5;i++){ var d=!!done[i]; if(d)n++; $("s"+i).classList.toggle("done",d); }

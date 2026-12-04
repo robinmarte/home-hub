@@ -8,6 +8,19 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.16.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Private houses (household vault, phase 3).** Start one in the Office under Houses and people. Every record and picture
+  is encrypted on your device before it is sent, with a key only your household holds; the server stores only sealed data
+  and refuses anything readable for a private house. You open it with a passphrase that never leaves your device (600,000
+  rounds of PBKDF2), and you get a recovery code once. A device stays unlocked after the first time. Invites to a private
+  house carry the key after the # in the link, which no server ever sees. Notifications from a private house say only how
+  many things are due. Agents cannot connect to a private house until a connector that runs on your own computer exists.
+- **Read receipts on this device (phase 5, first part).** A free, private reader that runs in the browser: the picture never
+  leaves the device. Choose it for any house in the Office under The vault; private houses use it by default and ask before
+  sending a picture to the cloud reader.
+- **The privacy policy** now describes private houses and the on device reader.
+
 ## v0.15.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **Nothing floats in the foyer anymore.** Tomo stands on the floor with his own shadow and breathes instead of bobbing; the

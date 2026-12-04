@@ -125,5 +125,5 @@
       signIn();
     });
   }
-  window.HomeHubSignIn = { start, addPasskey, canPasskey };
+  window.HomeHubSignIn = { start, addPasskey, canPasskey, ensureStyle };
 })();

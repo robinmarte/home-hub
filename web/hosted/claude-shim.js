@@ -47,6 +47,9 @@
   function makeClaude(sb, householdId, opts) {
     opts = opts || {};
     const role = opts.role || "member";
+    // a private house (v0.16.0): every record and picture is sealed with the house key on this device before it is sent
+    const vk = opts.vaultKey || null, V = root.HomeHubVault;
+    const seal = (d) => (vk ? V.seal(vk, d) : d), unseal = async (d) => (vk ? V.open(vk, d) : d);
     const rows = (c) => sb.from("docs").select("id,data,updated_at").eq("household_id", householdId).eq("collection", c);
     const watchers = {};  // collection -> set of functions that re-emit the local copy
     const emitLocal = (c) => (watchers[c] || new Set()).forEach((f) => f());
@@ -60,11 +63,12 @@
     const fail = (error) => { const e = new Error(error.message || "write failed"); e.code = error.code === "42501" ? "invalid_argument" : "unavailable"; throw e; };
     async function sendWrite(w) {
       const key = { household_id: householdId, collection: w.c, id: w.id };
-      if (w.op === "set") return (await sb.from("docs").upsert({ ...key, data: w.data, updated_at: new Date().toISOString() })).error;
+      if (w.op === "set") return (await sb.from("docs").upsert({ ...key, data: await seal(w.data), updated_at: new Date().toISOString() })).error;
       if (w.op === "delete") return (await sb.from("docs").delete().match(key)).error;
       const { data: cur, error: e1 } = await sb.from("docs").select("data").match(key).maybeSingle();
       if (e1) return e1; if (!cur) return { message: "missing document", code: "missing" };
-      return (await sb.from("docs").update({ data: { ...cur.data, ...w.data }, updated_at: new Date().toISOString() }).match(key)).error;
+      let was; try { was = await unseal(cur.data); } catch (e) { return { message: "this record could not be opened on this device", code: "42501" }; }
+      return (await sb.from("docs").update({ data: await seal({ ...was, ...w.data }), updated_at: new Date().toISOString() }).match(key)).error;
     }
     let flushing = null;
     function flush() {
@@ -90,7 +94,7 @@
             const { data, error } = await rows(c);
             if (!live) return;
             if (error) { if (!shown && !(await fromLocal())) err && err(error); return; }
-            const L = data.map((r) => ({ id: r.id, d: r.data }));
+            const L = (await Promise.all(data.map(async (r) => { try { return { id: r.id, d: await unseal(r.data) }; } catch (e) { return null; } }))).filter(Boolean);
             // writes still waiting in the outbox stay visible until they go up
             const waiting = (await local.outbox(householdId)).filter((x) => x.w.c === c);
             let M = L; for (const { w } of waiting) { M = M.filter((r) => r.id !== w.id); if (w.op === "set") M.push({ id: w.id, d: w.data }); if (w.op === "update") { const o = L.find((r) => r.id === w.id); M.push({ id: w.id, d: { ...(o ? o.d : {}), ...w.data } }); } }
@@ -131,6 +135,10 @@
     const assets = {
       async upload(file) {
         const path = householdId + "/" + Date.now() + "-" + (file.name || "image").replace(/[^\w.]+/g, "_");
+        if (vk) { // private house: the picture is sealed here; the app shows it through the vault:// resolver below
+          const { error } = await sb.storage.from("paintings").upload(path, await V.sealBlob(vk, file), { contentType: "application/octet-stream" });
+          if (error) throw error; return { id: path, url: "vault://" + path };
+        }
         const { error } = await sb.storage.from("paintings").upload(path, file);
         if (error) throw error;
         // a private bucket: the link is signed for a year and only works for this household's members' sessions to create
@@ -139,9 +147,28 @@
         return { id: path, url: data.signedUrl };
       },
     };
-    // reading pictures on the hosted app: the site's own free reader (functions/api/read.js)
+    // pictures of a private house: <img src="vault://path"> is fetched, opened with the house key and shown from memory
+    if (vk && typeof document !== "undefined" && typeof MutationObserver !== "undefined") {
+      const shown = {}, typeOf = (p) => (/\.png$/i.test(p) ? "image/png" : /\.svg$/i.test(p) ? "image/svg+xml" : /\.webp$/i.test(p) ? "image/webp" : "image/jpeg");
+      const blobUrl = (path) => shown[path] || (shown[path] = sb.storage.from("paintings").download(path).then(({ data, error }) => { if (error) throw error; return V.openBlob(vk, data, typeOf(path)); }).then((b) => URL.createObjectURL(b)));
+      const fix = (root2) => {
+        (root2.querySelectorAll ? root2 : document).querySelectorAll('img[src^="vault://"]').forEach((img) => { const p = img.getAttribute("src").slice(8); img.removeAttribute("src"); blobUrl(p).then((u) => (img.src = u)).catch(() => {}); });
+        (root2.querySelectorAll ? root2 : document).querySelectorAll('[style*="vault://"]').forEach((el) => { const m = el.getAttribute("style").match(/vault:\/\/([^'")]+)/); if (!m) return; const st = el.getAttribute("style"); el.setAttribute("style", st.replace(/url\(['"]?vault:\/\/[^'")]+['"]?\)/, "none")); blobUrl(m[1]).then((u) => (el.style.backgroundImage = "url('" + u + "')")).catch(() => {}); });
+      };
+      const start = () => { fix(document); new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && fix(n)))).observe(document.body, { childList: true, subtree: true }); };
+      if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+      root.HOMEHUB_VAULT_BLOB = blobUrl; // the app fetches a private picture's bytes through this
+    }
+    // reading pictures: on this device (free, private, plainer) or with the site's cloud reader (functions/api/read.js).
+    // A private house reads on the device unless the person agrees, each time, to send a picture to the cloud.
+    const readerMode = () => { let m = null; try { m = localStorage.getItem("hh-reader"); } catch (e) {} return m || (vk ? "device" : "cloud"); };
+    const isReceiptAsk = (prompt) => /Reply with JSON only/.test(prompt) && /"lines"/.test(prompt);
     const toDataUrl = (b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
     const sample = async (prompt, o) => {
+      const imgs = (o && o.images) || [];
+      if (imgs.length && readerMode() === "device" && isReceiptAsk(prompt) && root.HomeHubReader) return { text: await root.HomeHubReader.read(imgs, o && o.onProgress) };
+      if (vk && imgs.length && !(typeof confirm === "function" && confirm("This is a private house. Send this picture to HomeHub's cloud reader to be read? It is not kept there, but it does leave this device."))) {
+        const e = new Error("kept on this device"); e.code = "not_granted"; throw e; }
       const { data } = await sb.auth.getSession(); const token = data && data.session && data.session.access_token;
       const images = await Promise.all(((o && o.images) || []).slice(0, 3).map((b) => typeof b === "string" ? b : toDataUrl(b)));
       const r = await fetch("api/read", { method: "POST", headers: { "content-type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ prompt, images }) });

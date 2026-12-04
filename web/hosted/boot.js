@@ -51,6 +51,8 @@
     return m;
   }
   window.HOMEHUB_SWITCH = (hid) => { try { localStorage.setItem("hh-house", hid); } catch (x) {} location.hash = "#foyer"; location.reload(); };
+  // an invite to a private house carries its key after the #, which no server ever sees; keep it for this visit, then clear it
+  { const vm = (location.hash || "").match(/vk=([A-Za-z0-9_-]{40,})/); if (vm) { try { sessionStorage.setItem("hh-vk", vm[1]); } catch (x) {} history.replaceState(null, "", location.pathname + location.search + "#foyer"); } }
   async function start(session) {
     await bodyReady();
     if (!session) {
@@ -62,7 +64,16 @@
     try {
       const m = await household(); ungate();
       window.HOMEHUB_HOUSEHOLD = m; window.HOMEHUB_USER = session.user || {}; window.HOMEHUB_USER_EMAIL = (session.user && session.user.email) || "";
-      release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role }));
+      // a private house (v0.16.0): open it with the house key held on this device, or ask for the passphrase or the code
+      let vaultKey = null;
+      if (m.private === undefined) { const { data: hp } = await sb.from("households").select("private").eq("id", m.household_id).maybeSingle(); m.private = !!(hp && hp.private);
+        try { const c = JSON.parse(localStorage.getItem("hh-houses-cache") || "[]"); c.forEach((h) => { if (h.household_id === m.household_id) h.private = m.private; }); localStorage.setItem("hh-houses-cache", JSON.stringify(c)); } catch (x) {} }
+      if (m.private && window.HomeHubVault) {
+        let vk = null; try { vk = sessionStorage.getItem("hh-vk"); sessionStorage.removeItem("hh-vk"); } catch (x) {}
+        if (vk && !(await window.HomeHubVault.deviceKey(m.household_id))) { try { await window.HomeHubVault.fromFragment(m.household_id, vk); } catch (x) { alertLater = x.message; } }
+        vaultKey = await window.HomeHubVault.gate(sb, m.household_id, m.name);
+      }
+      release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role, vaultKey }));
       if (alertLater) setTimeout(() => alert("The invite did not work: " + alertLater), 600);
     } catch (e) { gate(`<form><img src="kit/guide-sleep.webp" alt=""><h1>The house is not answering</h1><p>${String(e.message || e).replace(/</g, "&lt;")}</p></form>`); }
   }

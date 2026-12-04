@@ -1,5 +1,5 @@
-const C="homehub-0.15.0";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","hosted/claude-shim.js","hosted/signin.js","hosted/boot.js","hosted/update.js","manifest.webmanifest"])).then(()=>caches.open(C)).then(c=>c.add("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0").catch(()=>{})));});
+const C="homehub-0.16.0";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","hosted/claude-shim.js","hosted/signin.js","hosted/boot.js","hosted/update.js","hosted/vault.js","hosted/reader-local.js","manifest.webmanifest"])).then(()=>caches.open(C)).then(c=>c.add("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0").catch(()=>{})));});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("push",e=>{let d={};try{d=e.data.json();}catch(x){d={title:"HomeHub",body:e.data?e.data.text():""};}
   e.waitUntil(self.registration.showNotification(d.title||"HomeHub",{body:d.body||"",tag:d.tag||undefined,icon:"icons/icon-192.png",badge:"icons/icon-192.png",data:{url:d.url||"./#foyer"}}));});
