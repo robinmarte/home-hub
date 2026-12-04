@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.25.0",built:"2026-12-04T14:04:44Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.26.0",built:"2026-12-04T17:54:47Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -809,6 +809,14 @@ body.lantern-open .guide{opacity:0}
 .ts-row>span{display:flex;flex-direction:column;min-width:0}.ts-row .btn{flex:none}.ts-h3{margin:16px 0 2px;font-family:var(--f-display);color:#2a1f19}.ts .btn.ghost{color:#2a1f19}.ts-all{margin-top:14px;align-self:center;display:inline-block}
 @keyframes sheetup{from{transform:translate(-50%,100%)}}@keyframes fadein{from{opacity:0}}
 @media (prefers-reduced-motion: reduce){.ts,.ts-veil{animation:none}}
+.qs-line{display:flex;gap:8px;margin:4px 0 12px}.qs-line input{flex:1;min-width:0;font-size:16px;padding:13px 14px;border-radius:14px;border:1.5px solid rgba(42,31,25,.25);background:#fffaf0;color:#2a1f19}
+.qs-line input:focus{outline:none;border-color:#8e2c3a;box-shadow:0 0 0 3px rgba(142,44,58,.15)}
+.qs-chips{display:flex;flex-wrap:wrap;gap:8px}.qs-chip input{position:absolute;opacity:0;pointer-events:none}
+.qs-chip span{display:inline-block;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(42,31,25,.2);font-weight:600;font-size:14px;color:#4a3a2e;cursor:pointer;transition:background .15s,color .15s}
+.qs-chip input:checked+span{background:#8e2c3a;border-color:#8e2c3a;color:#fbefdc}.qs-chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(142,44,58,.25)}
+.qs-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.qs-tile{display:flex;flex-direction:column;gap:2px;padding:13px 14px;border-radius:16px;background:rgba(42,31,25,.06);border:1px solid rgba(42,31,25,.12);color:#2a1f19;text-decoration:none;cursor:pointer}
+.qs-tile b{font-size:14.5px}
 /* the phone tab bar (v0.23.0): pinned to the bottom with Add raised in the middle. The top bar is solid on phones, since a
    blur there would make the bar's "fixed" position relative to the top bar. */
 @media (max-width:640px){
@@ -822,18 +830,19 @@ body.lantern-open .guide{opacity:0}
     align-items:center;justify-content:space-between;border-radius:31px;border:1px solid rgba(243,214,170,.10);border-top:1px solid rgba(243,214,170,.14);
     background:rgba(26,19,14,.80);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
     box-shadow:0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,236,205,.06);overflow:visible}
-  .nav a{flex:1 1 auto;min-width:0;height:50px;justify-content:center;gap:2px;padding:0 3px;border-radius:25px;border:0;
+  .nav a{flex:1 1 0;min-width:0;height:50px;justify-content:center;gap:2px;padding:0 3px;border-radius:25px;border:0;
     font-size:clamp(9.5px,2.65vw,10.5px);font-weight:600;letter-spacing:0;color:rgba(236,222,198,.62);-webkit-tap-highlight-color:transparent}
   .nav a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .nav a .navk{width:26px;height:26px}
+  .nav a .navk{width:26px;height:26px;filter:none!important;transform:none!important;opacity:.82}
   .nav a[aria-current="page"]{color:var(--lamp);background:rgba(243,185,96,.11)}
+  .nav a[aria-current="page"] .navk{opacity:1}
   .nav a:active{transform:scale(.94)}
   .nav a.add{order:2;flex:0 0 50px;width:50px;height:50px;margin:0 2px;padding:0!important;border-radius:50%;display:grid;place-items:center;font-size:0!important;
     border:1px solid rgba(255,214,190,.16);background:linear-gradient(180deg,#9a3242,#6e1f2b);box-shadow:0 6px 14px rgba(110,31,43,.5),inset 0 1px 0 rgba(255,220,200,.18)}
   .nav a.add::before{content:"+";font-size:28px;line-height:1;color:#fbefdc;font-weight:400;margin-top:-2px}
   .nav a:nth-child(n+3):not(.add){order:3}
   .top::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 110px);
-    pointer-events:none;z-index:39;background:linear-gradient(180deg,rgba(12,9,7,0),rgba(12,9,7,.55) 45%,rgba(12,9,7,.9))}
+    pointer-events:none;z-index:39;background:linear-gradient(180deg,rgba(12,9,7,0),rgba(12,9,7,.6) 40%,rgba(12,9,7,.97) 78%)}
   main{padding-bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 84px)!important}
   .flash{bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 74px)}
   body.sheet-open .nav,body.sheet-open .top::after{visibility:hidden}
@@ -1317,7 +1326,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.25.0";
+const APP_VERSION="0.26.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -2112,7 +2121,18 @@ function weNeedCard(){ const N=S.next_run.filter(x=>x.status!=="done").sort((a,b
 
 /* today's sheet (v0.23.0): tapping the calendar note on the foyer opens today right there, as a sheet from the bottom:
    what is due, plants to water, and the we need list, each done with one tap, without leaving the foyer. */
-let todayOpen=false;
+let todayOpen=false, quickOpen=false;
+/* quick add (v0.26.0): on phones the centred + opens this sheet under the thumb. One line, a place for it, Send. The same
+   filing as the foyer's drop box; the full find form is one tap further. */
+function quickSheetHTML(){ if(!quickOpen) return ""; const ai=!!(sampleFn||window.claude?.use);
+  const chip=(v,l,on)=>`<label class="qs-chip"><input type="radio" name="qk" value="${v}"${on?" checked":""}><span>${l}</span></label>`;
+  return `<div class="ts-veil" data-act="quickclose"></div><section class="ts qs" role="dialog" aria-label="Add to the house"><div class="ts-grab" aria-hidden="true"></div>
+   <header class="ts-head"><div><span class="eyebrow">Add</span><h2>Tell the house</h2></div><button class="gx" type="button" data-act="quickclose" aria-label="Close">×</button></header>
+   <form data-form="quick" class="qs-form"><label class="sr" for="qsn">What to add</label>
+    <div class="qs-line"><input type="text" id="qsn" name="qn" maxlength="200" placeholder="Paper towels, fix the drip, a lamp" autocomplete="off" enterkeyhint="send" required><button class="btn red" type="submit">Send</button></div>
+    <div class="qs-chips" role="radiogroup" aria-label="Where it goes">${ai?chip("auto","Sort it for me",true):""}${chip("next","We need",!ai)}${chip("task","To do")}${chip("find","To buy")}${chip("maint","House care")}</div></form>
+   <div class="qs-more"><label class="qs-tile" for="qsfile"><b>Receipt or screenshots</b><span class="micro">Snap or pick them</span></label><input type="file" id="qsfile" class="sr" accept="image/*" multiple data-act="dpfile">
+    <a class="qs-tile" href="#add" data-act="quickclose"><b>A find, in full</b><span class="micro">Price, room, link</span></a></div></section>`; }
 function todaySheetHTML(){ if(!todayOpen) return ""; const t=today(), T=openTasks().filter(x=>x.due&&x.due<=t), M=openMaint().filter(x=>x.due&&x.due<=t), P=S.plants.filter(p=>p.next_due&&p.next_due<=t), N=S.next_run.filter(x=>x.status!=="done").slice(0,6);
   const row=(title,sub,btn)=>`<div class="ts-row"><span><b>${esc(cl(title))}</b>${sub?`<span class="micro">${esc(sub)}</span>`:""}</span>${btn}</div>`;
   const items=[...T.map(x=>row(x.title,x.due<t?"was due "+fd(x.due):doerName(x.assignee_member_id)?"for "+doerName(x.assignee_member_id):"",`<button class="btn red" type="button" data-act="taskdone" data-tid="${esc(x._id)}">Done</button>`)),
@@ -2749,8 +2769,8 @@ function dropProposals(){ if(!dropState) return "";
     <span class="dropctl"><select data-act="dropact" data-n="${n}" aria-label="What to do with ${esc(l.name)}">${DROP_ACTS.filter(([k])=>k!=="bought"||TB.length).filter(([k])=>k!=="cabinet"||bathRoom()).map(([k,w])=>`<option value="${k}" ${l.act===k?"selected":""}>${w}</option>`).join("")}</select>
     ${l.act==="bought"?`<select data-act="dropitem" data-n="${n}" aria-label="Which find">${itemOpts(l.item)}</select>`:""}</span></div>`).join("")||'<p class="micro">No lines were read.</p>'}</div>
    ${dropState.kind==="order"?`<p class="micro">Finds marked bought from an order start their arriving tracker at Ordered.</p>`:""}${foot}</div>`; }
-function dropBox(){ return `<section class="drop" aria-label="Drop it in"><form class="quick" data-form="quick"><label class="sr" for="qn">Tell the house</label><input type="text" id="qn" maxlength="200" placeholder="Tell the house: we need paper towels, change the filter monthly" required>${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="btn ghost micbtn" type="button" data-act="mic" aria-label="Speak instead of typing"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3" fill="currentColor"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`:""}
-  <select id="qk" aria-label="Where it goes"><option value="auto">Sort it for me</option><option value="task">Household task</option><option value="maint">Maintenance</option><option value="find">A find</option><option value="next">Next run list</option></select><button class="btn red" type="submit">Send</button></form>
+function dropBox(){ return `<section class="drop" aria-label="Drop it in"><form class="quick" data-form="quick"><label class="sr" for="qn">Tell the house</label><input type="text" id="qn" name="qn" maxlength="200" placeholder="Tell the house: we need paper towels, change the filter monthly" required>${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="btn ghost micbtn" type="button" data-act="mic" aria-label="Speak instead of typing"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3" fill="currentColor"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`:""}
+  <select id="qk" name="qk" aria-label="Where it goes"><option value="auto">Sort it for me</option><option value="task">Household task</option><option value="maint">Maintenance</option><option value="find">A find</option><option value="next">Next run list</option></select><button class="btn red" type="submit">Send</button></form>
   <label class="dropzone slim" for="dpfile"><b>Add a receipt, order or screenshots</b><span class="micro">Snap it or pick screenshots. Each thing gets filed; you check them under To review.</span></label><input type="file" id="dpfile" class="sr" accept="image/*" multiple data-act="dpfile">${dropProposals()}${reviewBlock()}</section>`; }
 async function dropApply(){ const st=dropState; if(!st) return; const now=new Date().toISOString(); let n=0;
   const ok=await W(async()=>{
@@ -3195,11 +3215,16 @@ function notFound(){return `<div class="empty"><b>That page is not in the house.
 function route(){const h=(location.hash||"#foyer").slice(1);const m=h.match(/^([a-z]+)(?:-(.+))?$/);return m?{v:m[1],a:m[2]}:{v:"foyer"};}
 function nav(r){
   /* Today is reached from the Foyer: with it, the phone bottom bar overflowed by 47px (t012). */
-  const L=[["foyer","Home"],["rooms","Rooms"],["cart","Cart"],["bank","Piggy Bank"],["office","Office"]];
-  const cur=r.v==="room"?"rooms":["refresh","parity","actions","inspo","paintings"].includes(r.v)?"office":r.v;
+  /* phones (v0.26.0, Robin, Dec 4: "make the bottom bar's red add button a little more centered. Take out one of the other
+     buttons"): four tabs with Add in the middle; Piggy Bank stays one tap away on its own door in the foyer */
+  const phone=matchMedia("(max-width:640px)").matches;
+  const L=[["foyer","Home"],["rooms","Rooms"],["cart","Cart"],...(phone?[]:[["bank","Piggy Bank"]]),["office","Office"]];
+  let cur=r.v==="room"?"rooms":["refresh","parity","actions","inspo","paintings"].includes(r.v)?"office":r.v;
+  if(phone&&cur==="bank") cur="foyer";
   const NI={foyer:"home",rooms:"rooms",cart:"cart",bank:"bank",office:"office"};
-  document.getElementById("nav").innerHTML=L.map(([k,l])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${kitImg(NI[k],26,"navk")}<span>${esc(l)}</span></a>`).join("")+`<a class="add" href="#add">+ Add</a>`;
+  document.getElementById("nav").innerHTML=L.map(([k,l])=>`<a href="#${k}" ${cur===k?'aria-current="page"':""}>${kitImg(NI[k],26,"navk").replace('loading="lazy"','loading="eager"')}<span>${esc(l)}</span></a>`).join("")+`<a class="add" href="#add"${phone?' data-act="quickadd" aria-label="Add"':""}>+ Add</a>`;
 }
+try{matchMedia("(max-width:640px)").addEventListener("change",()=>nav(route()));}catch(e){}
 function render(){
   const view=document.getElementById("view"); const r=route(); setConn(); nav(r);
   document.body.dataset.view=r.v; document.documentElement.style.setProperty("--sbw",(window.innerWidth-document.documentElement.clientWidth)+"px");
@@ -3235,7 +3260,7 @@ function render(){
       if(from.dataset&&from.dataset.vbg&&(to.getAttribute("style")||"").includes(from.dataset.vbg)){ to.setAttribute("style",from.getAttribute("style")); to.dataset.vbg=from.dataset.vbg; }
       return true; }}); }
   else view.innerHTML=html;
-  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML(); document.body.classList.toggle("sheet-open",todayOpen); placeTour();
+  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML()+quickSheetHTML(); document.body.classList.toggle("sheet-open",todayOpen||quickOpen); placeTour();
   view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
@@ -3261,7 +3286,7 @@ function dashScan(){
 
 /* ---------- events ---------- */
 document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[role=button][data-act]')){e.preventDefault();t.click();}});
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&todayOpen){ todayOpen=false; render(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickOpen)){ todayOpen=false; quickOpen=false; render(); } });
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
@@ -3270,6 +3295,8 @@ document.addEventListener("click",async e=>{
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
   if(act==="todaysheet"){ e.preventDefault(); todayOpen=true; render(); setTimeout(()=>document.querySelector(".ts .gx")?.focus(),50); return;}
+  if(act==="quickadd"){ e.preventDefault(); todayOpen=false; quickOpen=true; render(); const q=document.getElementById("qsn"); if(q) q.focus(); return;}
+  if(act==="quickclose"){ quickOpen=false; if(b.tagName!=="A") e.preventDefault(); render(); return;}
   if(act==="todayclose"){ todayOpen=false; if(b.tagName!=="A") e.preventDefault(); render(); return;}
   if(act==="awaydone"){ awayDone=true; try{ localStorage.setItem("hh-lastseen",new Date().toISOString()); }catch(x){} render(); return;}
   if(act==="mic"){ const R=window.SpeechRecognition||window.webkitSpeechRecognition, inp=document.getElementById("qn"); if(!R||!inp) return;
@@ -3384,7 +3411,7 @@ document.addEventListener("change",async e=>{
   if(act==="mvzone"&&i){const zid=el.value?Number(el.value):null; await W(async()=>{await db.doc("items/"+i._id).update({zone_id:zid});await log("move",`Zone set to ${zid?cl(zone(zid)?.name):"whole room"}: ${cl(i.name)}`,{item_id:i.id});},"Saved.");}
   if(act==="taskwho"){const x=S.tasks.find(z=>z._id===el.dataset.tid); if(!x) return; const v=el.value?Number(el.value):null;
     await W(async()=>{await db.doc("tasks/"+x._id).update({assignee_member_id:v});await log("task",`Assigned ${cl(x.title)} to ${v==null?"the household":cl(by("members",v)?.name||"someone")}`);},"Assigned.");return;}
-  if(act==="dpfile"){const fs=[...(el.files||[])]; el.value=""; lastDropFiles=fs; dropPhotos(fs); return;}
+  if(act==="dpfile"){const fs=[...(el.files||[])]; el.value=""; lastDropFiles=fs; if(el.id==="qsfile"){ quickOpen=false; if(route().v!=="foyer") location.hash="#foyer"; else render(); setTimeout(()=>document.querySelector(".drop")?.scrollIntoView({behavior:"smooth",block:"center"}),350); } dropPhotos(fs); return;}
   if(act==="dropact"&&dropState?.lines){const l=dropState.lines[Number(el.dataset.n)]; l.act=el.value; if(l.act==="bought"&&!l.item) l.item=toBuy()[0]?.id; render(); return;}
   if(act==="dropitem"&&dropState?.lines){dropState.lines[Number(el.dataset.n)].item=Number(el.value); return;}
   if(act==="dropkeep"&&dropState?.actions){dropState.actions[Number(el.dataset.n)].keep=el.checked; return;}
@@ -3435,16 +3462,18 @@ document.addEventListener("submit",async e=>{
   if(kind==="med"){const name=val("mdn"); if(!name){flash("Give the medicine a name.");return;} const nid=nextId("medicines");
     const ok=await W(async()=>{await db.doc("medicines/"+nid).set({id:nid,room_id:Number(f.dataset.rid),name,kind:val("mdk")||"care",purpose:val("mdp"),directions:val("mdd"),expires:val("mde")||null,note:"",source:"a hand entry",created_at:new Date().toISOString()});},"In the cabinet.");
     if(ok) f.reset(); return;}
-  if(kind==="quick"){const text=val("qn"), k=val("qk"); if(!text) return;
-    if(k==="next"){const nid=nextId("next_run"); const ok=await W(async()=>{await db.doc("next_run/"+nid).set({id:nid,name:text,status:"open",at:new Date().toISOString()});},"On the next run list."); if(ok) f.reset(); return;}
-    if(k==="auto"){ if(/\$\s?\d|\b\d+\s?(dollars|bucks)\b/i.test(text)){flash("No money in a note. Amounts need a dated source.");return;} f.reset(); const used=await dropText(text); if(!used){ flash("Claude is not available in this view. Pick where it goes from the list."); document.getElementById("qn").value=text; } return; }
+  if(kind==="quick"){const text=String(f.elements.qn?.value||"").trim(), k=String(f.elements.qk?.value||"auto"); if(!text) return;
+    const inSheet=!!f.closest(".qs"); const done=()=>{ if(inSheet){ quickOpen=false; render(); } };
+    if(k==="next"){const nid=nextId("next_run"); const ok=await W(async()=>{await db.doc("next_run/"+nid).set({id:nid,name:text,status:"open",at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null});},"On the we need list."); if(ok){ f.reset(); done(); } return;}
+    if(k==="auto"){ if(/\$\s?\d|\b\d+\s?(dollars|bucks)\b/i.test(text)){flash("No money in a note. Amounts need a dated source.");return;} f.reset(); if(inSheet){ quickOpen=false; if(route().v!=="foyer") location.hash="#foyer"; else render(); setTimeout(()=>document.querySelector(".drop")?.scrollIntoView({behavior:"smooth",block:"center"}),350); }
+      const used=await dropText(text); if(!used){ flash("Claude is not available in this view. Pick where it goes from the list."); const q=document.getElementById("qn"); if(q) q.value=text; } return; }
     if(/\$\s?\d|\b\d+\s?(dollars|bucks)\b/i.test(text)){flash("No money in a quick note. Amounts need a dated source.");return;}
     if(k==="find"){const nid=Math.max(nextId("items"),takenItemId+1); takenItemId=nid;
       const ok=await W(async()=>{await db.doc("items/"+nid).set({id:nid,name:text,room_id:null,zone_id:null,pet_id:null,for_member_id:null,from_member_id:null,status:"considering",fund_source:"household",price_low_cents:null,price_high_cents:null,price_note:"No price yet.",source_note:"Quick note, "+today()+".",fit_note:"",risk_note:"",wants_it:false,finance_checked:false,mockup_requested:false,decision_group:"",arrival_state:"none",image_url:null,builtin_image:null,created_at:new Date().toISOString(),checked_low_cents:null,checked_high_cents:null,checked_source:null,checked_at:null,checked_note:null,price_paid_cents:null,acquisition:null});await log("stage",`New find: ${cl(text)}`,{item_id:nid});},"Filed as a find, in the Hallway until it has a room.");
-      if(ok) f.reset(); return;}
+      if(ok){ f.reset(); done(); } return;}
     const c=k==="maint"?"maintenance":"tasks"; const nid=nextId(c);
     const ok=await W(async()=>{await db.doc(c+"/"+nid).set(k==="maint"?{id:nid,title:text,room_id:null,due:null,status:"open",created_at:new Date().toISOString(),done_at:null}:{id:nid,title:text,assignee_member_id:null,due:null,status:"open",created_at:new Date().toISOString(),created_by_member_id:null,done_at:null});await log(k==="maint"?"maintenance":"task",`Quick note: ${cl(text)}`);},k==="maint"?"Filed as a maintenance reminder.":"Pinned as a household task.");
-    if(ok) f.reset(); return;}
+    if(ok){ f.reset(); done(); } return;}
   if(kind==="meal"){const name=val("mlname"); const ing=String(document.getElementById("mling")?.value||"").split(/\n/).map(x=>x.trim()).filter(Boolean); if(!name){flash("Give the meal a name.");return;} if(!ing.length){flash("Add at least one ingredient.");return;}
     const nid=nextId("meals"); const ok=await W(async()=>{await db.doc("meals/"+nid).set({id:nid,name,ingredients:ing,created_at:new Date().toISOString()});await log("meal",`New meal: ${cl(name)}`);},"Meal filed.");
     if(ok){f.reset();} return;}

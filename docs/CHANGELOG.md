@@ -8,6 +8,17 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.26.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Add sits in the middle on phones.** The phone bar now has four tabs, Home, Rooms, Cart and Office, with the red Add
+  button exactly centred between them. Piggy Bank is still one tap away on its own door in the foyer, and stays in the bar
+  on computers.
+- **The bar's pictures show on iPhone.** The little tab pictures went missing in the installed iPhone app; they now load
+  straight away and draw without the shadow effect that iPhone dropped.
+- **Add opens a quick sheet.** On phones, tapping Add opens a sheet right under your thumb: type a line, pick We need, To
+  do, To buy or House care (or let Claude sort it where that is available), and Send. Receipts and screenshots are one tap
+  away, and the full find form is still there for prices, rooms and links.
+
 ## v0.25.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **A calmer tab bar on phones.** The bar is now a floating rounded capsule just above the home indicator, see through with a
