@@ -1,3 +1,4 @@
+<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>window.HOMEHUB_ART={foyer:"art/foyer-painting.jpg"};</script>
@@ -13,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.22.0",built:"2026-12-04T11:29:40Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.23.0",built:"2026-12-04T11:48:41Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -794,6 +795,33 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 body.lantern-open .guide{opacity:0}
 @media (prefers-reduced-motion: reduce){.ln-tomo,.ln-say{transition:none;animation:none}}
 .flash{display:flex;align-items:center;gap:12px}.flash-act{all:unset;cursor:pointer;font-weight:700;color:var(--lamp);padding:4px 8px;border-radius:8px}.flash-act:hover{background:rgba(255,255,255,.08)}.flash-act:focus-visible{outline:2px solid var(--lamp)}
+
+/* today's sheet (v0.23.0) */
+.ts-veil{position:fixed;inset:0;z-index:60;background:rgba(6,4,2,.55);animation:fadein .2s}
+.ts{position:fixed;left:50%;bottom:0;z-index:61;width:min(560px,100%);max-height:82vh;overflow:auto;transform:translateX(-50%);padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:linear-gradient(180deg,#fbf3e2,#f1e2c5);color:#2a1f19;box-shadow:0 -18px 50px rgba(0,0,0,.5);animation:sheetup .28s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.ts-grab{width:44px;height:5px;border-radius:3px;background:rgba(42,31,25,.25);margin:0 auto 8px}
+.ts-head{display:flex;justify-content:space-between;align-items:flex-start}.ts-head h2{margin:2px 0 8px;color:#2a1f19}.ts .eyebrow{color:#8e2c3a}.ts .micro,.ts .muted{color:#6c5a4a}
+.ts-list{display:flex;flex-direction:column}.ts-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed rgba(42,31,25,.15)}
+.ts-row>span{display:flex;flex-direction:column;min-width:0}.ts-row .btn{flex:none}.ts-h3{margin:16px 0 2px;font-family:var(--f-display);color:#2a1f19}.ts .btn.ghost{color:#2a1f19}.ts-all{margin-top:14px;align-self:center;display:inline-block}
+@keyframes sheetup{from{transform:translate(-50%,100%)}}@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion: reduce){.ts,.ts-veil{animation:none}}
+/* the phone tab bar (v0.23.0): pinned to the bottom with Add raised in the middle. The top bar is solid on phones, since a
+   blur there would make the bar's "fixed" position relative to the top bar. */
+@media (max-width:640px){
+  .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(18,13,10,.97)!important}
+  body[data-view="foyer"] .top{position:sticky}
+  .nav{z-index:40}
+  .nav a.add{order:2;width:52px;height:52px;padding:0!important;border-radius:50%;display:grid;place-items:center;margin-top:-22px;font-size:0!important;box-shadow:0 8px 20px rgba(110,31,43,.55),0 0 0 4px rgba(18,13,10,.9)}
+  .nav a.add::before{content:"+";font-size:30px;line-height:1;color:#fbefdc;font-weight:500}
+  .nav a:nth-child(n+3):not(.add){order:3}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  .flash{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  body.sheet-open .nav{visibility:hidden}
+}
+/* no sideways wiggle (v0.23.0, Robin, Dec 4: "make sure that the app doesn't wiggle from side to side at all both on iphone
+   and android"): the page can never scroll or bounce sideways; rows meant to scroll sideways (the doors) still do */
+html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1268,7 +1296,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.22.0";
+const APP_VERSION="0.23.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -2060,6 +2088,20 @@ function weNeedCard(){ const N=S.next_run.filter(x=>x.status!=="done").sort((a,b
   return `<section class="weneed" aria-label="We need"><span class="pin" aria-hidden="true"></span><h2>We need</h2>
    ${N.length?`<ul>${N.slice(0,12).map(x=>`<li><button class="tick" type="button" data-act="nrdone" data-tid="${esc(x._id)}" aria-label="Got it: ${esc(cl(x.name))}"></button><span>${esc(cl(x.name))}${doerName(x.by_member_id)?`<span class="micro"> · ${esc(doerName(x.by_member_id))}</span>`:""}</span></li>`).join("")}</ul>${N.length>12?`<p class="micro">and ${N.length-12} more</p>`:""}`:`<p class="small">Nothing yet. Add what runs out.</p>`}
    <form data-form="weneed" class="wn-add"><label class="sr" for="wnin">Add to we need</label><input type="text" id="wnin" maxlength="60" placeholder="Paper towels" autocomplete="off"><button class="btn red" type="submit">Add</button></form></section>`; }
+
+/* today's sheet (v0.23.0): tapping the calendar note on the foyer opens today right there, as a sheet from the bottom:
+   what is due, plants to water, and the we need list, each done with one tap, without leaving the foyer. */
+let todayOpen=false;
+function todaySheetHTML(){ if(!todayOpen) return ""; const t=today(), T=openTasks().filter(x=>x.due&&x.due<=t), M=openMaint().filter(x=>x.due&&x.due<=t), P=S.plants.filter(p=>p.next_due&&p.next_due<=t), N=S.next_run.filter(x=>x.status!=="done").slice(0,6);
+  const row=(title,sub,btn)=>`<div class="ts-row"><span><b>${esc(cl(title))}</b>${sub?`<span class="micro">${esc(sub)}</span>`:""}</span>${btn}</div>`;
+  const items=[...T.map(x=>row(x.title,x.due<t?"was due "+fd(x.due):doerName(x.assignee_member_id)?"for "+doerName(x.assignee_member_id):"",`<button class="btn red" type="button" data-act="taskdone" data-tid="${esc(x._id)}">Done</button>`)),
+    ...M.map(x=>row(x.title,"house care",`<button class="btn red" type="button" data-act="maintdone" data-tid="${esc(x._id)}">Done</button>`)),
+    ...P.map(p=>row("Water "+p.name,"",`<button class="btn red" type="button" data-act="water" data-pid="${esc(p._id)}">Watered</button>`))];
+  return `<div class="ts-veil" data-act="todayclose"></div><section class="ts" role="dialog" aria-label="Today"><div class="ts-grab" aria-hidden="true"></div>
+   <header class="ts-head"><div><span class="eyebrow">${esc(fd(t))}</span><h2>${items.length?items.length+" for today":"All clear today"}</h2></div><button class="gx" type="button" data-act="todayclose" aria-label="Close">×</button></header>
+   ${items.length?`<div class="ts-list">${items.join("")}</div>`:`<p class="small muted">Nothing is due. Enjoy the house.</p>`}
+   ${N.length?`<h3 class="ts-h3">We need</h3><div class="ts-list">${N.map(x=>row(x.name,"",`<button class="btn ghost" type="button" data-act="nrdone" data-tid="${esc(x._id)}">Got it</button>`)).join("")}</div>`:""}
+   <a class="btn ghost ts-all" href="#today" data-act="todayclose">See all of today</a></section>`; }
 /* the house kept (v0.11.0, Robin, Dec 3, 2026: make HomeHub sticky). A day is "kept" when someone ticked a chore, did a
    piece of house care or watered a plant. The streak counts kept days in a row, ending today, or yesterday if today is
    still open. It is worked out from the records themselves, so nothing is invented and it is the same on every device. */
@@ -2285,7 +2327,7 @@ function sceneHTML(fc,names){
   return `<section class="scene tod-${T0}" aria-label="The foyer">
     <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span>${wxChip()}</div>
-    <a class="sc-board" id="scn-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
+    <a class="sc-board" id="scn-board" href="#today" data-act="todaysheet" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
     <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}<img class="art-hang" src="kit/basket-hanging.webp" alt="" onload="this.closest('.sc-drop').classList.add('painted')" onerror="this.remove()"></span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
     ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="Lived in: ${L.pct} percent"><img class="art-plaque" src="kit/plaque.webp" alt="" onload="this.parentNode.classList.add('painted')" onerror="this.remove()"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
     ${guideHTML()}
@@ -3172,7 +3214,7 @@ function render(){
       if(from.dataset&&from.dataset.vbg&&(to.getAttribute("style")||"").includes(from.dataset.vbg)){ to.setAttribute("style",from.getAttribute("style")); to.dataset.vbg=from.dataset.vbg; }
       return true; }}); }
   else view.innerHTML=html;
-  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML(); placeTour();
+  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML(); document.body.classList.toggle("sheet-open",todayOpen); placeTour();
   view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
@@ -3198,6 +3240,7 @@ function dashScan(){
 
 /* ---------- events ---------- */
 document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[role=button][data-act]')){e.preventDefault();t.click();}});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&todayOpen){ todayOpen=false; render(); } });
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
@@ -3205,6 +3248,8 @@ document.addEventListener("click",async e=>{
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
+  if(act==="todaysheet"){ e.preventDefault(); todayOpen=true; render(); setTimeout(()=>document.querySelector(".ts .gx")?.focus(),50); return;}
+  if(act==="todayclose"){ todayOpen=false; if(b.tagName!=="A") e.preventDefault(); render(); return;}
   if(act==="awaydone"){ awayDone=true; try{ localStorage.setItem("hh-lastseen",new Date().toISOString()); }catch(x){} render(); return;}
   if(act==="mic"){ const R=window.SpeechRecognition||window.webkitSpeechRecognition, inp=document.getElementById("qn"); if(!R||!inp) return;
     if(window.__rec){ window.__rec.stop(); return; } const rec=new R(); window.__rec=rec; rec.lang=navigator.language||"en-US"; rec.interimResults=true; rec.continuous=false;

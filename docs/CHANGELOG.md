@@ -8,6 +8,17 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.23.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tabs at the bottom on phones.** Home, Rooms, Cart, Piggy Bank and Office sit under your thumb, with a round Add button
+  raised in the middle. Notes from Tomo appear just above the bar.
+- **Today's note opens in place.** Tap the date note in the foyer and a sheet slides up with what is due today. Tick things
+  off right there; it stays open until you close it, and "See all of today" goes to the full page.
+- **No sideways wiggle.** The page can no longer slide or bounce left and right on iPhone or Android. Rows meant to scroll
+  sideways, like the doors, still do.
+- **Edge to edge on the phone apps.** The installed iPhone and Android apps were showing a thin dark border around the whole
+  app. It is gone, so the art reaches the edges as it does on claude.ai.
+
 ## v0.22.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Fewer words.** The 35 longest lines people read were rewritten to one short sentence each: the drop box, adding a want,
