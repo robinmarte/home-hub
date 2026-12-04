@@ -8,6 +8,18 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.18.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **The home connector: agents for a private house.** `connector/homehub-home.mjs` runs on a computer you own (the Forge or
+  a MacBook), holds the private house's key there, and gives agents like Muse the same four tools and rules as HomeHub's
+  hosted connector. Reach it with Tailscale Funnel (free); the agent's person types a six digit pairing code to connect.
+  Supabase still only sees sealed data. Steps in `docs/home-connector.md`, and in the Office under Agents in a private house.
+- **Weather in the foyer.** Choose your town (the Office, The guide) and the foyer shows the real weather outside: rain
+  streaks when it rains, falling snow, mist in fog, a storm's flash, and a small "Rain · 41°F" note under the greeting. Free
+  from Open Meteo; only the town's rough location is sent. Off until you choose a town.
+- **Curtains as real cloth.** Doors without a room painting now look like hanging linen: woven texture, soft folds, a
+  stitched hem, a dyed medallion behind the icon, and a turned wooden rod with end caps.
+
 ## v0.17.0, Dec 3, 2026 (hosted, and live artifact)
 
 - **Open a private house with Face ID** (a fingerprint on Android). In the Office under The vault, turn it on once; on a new

@@ -45,6 +45,7 @@ p,li{color:var(--ink);line-height:1.65;font-size:16px}p{margin:0 0 12px}li{margi
 <ul>
 <li><b>Supabase</b> stores your account, your house records and your pictures.</li>
 <li><b>Cloudflare</b> serves the app, runs its small server functions, and keeps the notification list. When you drop in a picture to be read with the cloud reader, the picture and a short instruction go to Cloudflare's AI service to be read, and the result comes back to your house. You can choose to read receipts on your own device instead (the Office, The vault), and private houses do that by default; then the picture never leaves your device, and only the reading tool itself is downloaded from jsDelivr. HomeHub does not keep the picture anywhere except in your house if you save it.</li>
+<li><b>Open Meteo</b> gives the foyer its weather, only if you choose your town. Your device sends that town's rough coordinates, never anything from your house.</li>
 <li><b>Google Fonts</b> and <b>jsDelivr</b> deliver the app's typefaces and a sign in library to your device, so those services see that your device opened HomeHub.</li>
 <li><b>Agents you connect.</b> An agent you connect can read and change the parts of your house you allowed. It cannot reach medicine records. What an agent does with what it reads is covered by that agent's own privacy policy, not this one. You can turn any agent off in the Office, under Connect an agent.</li>
 </ul>

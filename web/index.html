@@ -13,7 +13,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.17.0",built:"2026-12-04T01:31:30Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.18.0",built:"2026-12-04T01:47:48Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -715,6 +715,35 @@ img.pet.waiting{filter:saturate(.7) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .sc-level::after{content:"";position:absolute;left:50%;top:-34px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#b8955a;box-shadow:0 1px 2px rgba(0,0,0,.6)}
 @media (max-width:600px){.sc-drop b{font-size:12px}}
 @media (prefers-reduced-motion: reduce){.guide-img{animation:none!important}}
+
+/* curtains as real cloth (v0.18.0 art pass): linen weave, soft folds, a stitched hem, a dyed medallion behind each icon,
+   and a turned wooden rod with end caps. Curtains with a room painting keep the painting. */
+.noren .rod{position:relative;height:7px!important;border-radius:4px;background:linear-gradient(180deg,#e0ab76,#9a6338 55%,#6e4528)!important;box-shadow:0 3px 5px rgba(0,0,0,.55)}
+.noren .rod::before,.noren .rod::after{content:"";position:absolute;top:-2px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f0c08a,#8a5530 70%);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.noren .rod::before{left:-4px}.noren .rod::after{right:-4px}
+.noren:not(.art) .cloth{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),
+  linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,235,200,.08) 14%,rgba(0,0,0,.12) 30%,rgba(255,235,200,.07) 42%,rgba(0,0,0,.30) 49.4%,rgba(0,0,0,.30) 50.6%,rgba(255,235,200,.07) 58%,rgba(0,0,0,.12) 70%,rgba(255,235,200,.08) 86%,rgba(0,0,0,.22)),
+  linear-gradient(180deg,rgba(255,240,215,.10),rgba(0,0,0,.08) 40%,rgba(0,0,0,.32)),var(--cloth)!important}
+.noren .cloth::after{content:"";position:absolute;left:8px;right:8px;bottom:7px;border-top:1.5px dashed rgba(246,234,210,.38);pointer-events:none}
+.noren:not(.art) .mon{position:relative}
+.noren:not(.art) .mon::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(circle,rgba(246,234,210,.20) 0 58%,rgba(246,234,210,.07) 60% 66%,transparent 68%);z-index:-1}
+.noren b{text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* weather in the foyer (v0.18.0): the real weather outside, if the household chose its town */
+.wx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.wx i{position:absolute;top:-12%;display:block}
+.wx-rain i{width:1.5px;height:18%;background:linear-gradient(180deg,rgba(200,220,255,0),rgba(200,220,255,.55));animation:rainfall linear infinite;transform:rotate(12deg)}
+.wx-snow i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(.6px);animation:snowfall linear infinite}
+.wx-fog{background:linear-gradient(180deg,rgba(220,225,230,.10),rgba(220,225,230,.22) 60%,rgba(220,225,230,.05));animation:fogdrift 20s ease-in-out infinite alternate}
+.wx-storm::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:flash 9s infinite}
+@keyframes rainfall{to{transform:translate(-14vh,128vh) rotate(12deg)}}
+@keyframes snowfall{0%{transform:translate(0,0)}50%{transform:translate(18px,60vh)}100%{transform:translate(-10px,125vh)}}
+@keyframes fogdrift{to{transform:translateX(-4%)}}
+@keyframes flash{0%,93%,100%{opacity:0}94%{opacity:.35}95%{opacity:0}96%{opacity:.22}}
+.wxchip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(12,8,5,.45);color:#f6ead2;font:600 13px var(--f-body);backdrop-filter:blur(4px)}
+.scene-top .hello+.wxchip{display:flex;width:max-content}
+@media (prefers-reduced-motion: reduce){.wx i,.wx-fog,.wx-storm::after{animation:none!important;display:none}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1182,7 +1211,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.17.0";
+const APP_VERSION="0.18.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1248,7 +1277,7 @@ curl -s ${cfg.url}/rest/v1/rpc/agent_hello -H "apikey: ${cfg.anonKey}" -H "Autho
 The full guide: ${location.origin}${location.pathname.replace(/[^/]*$/,"")}agents.md
 If that call is blocked before it reaches the house, the domain ${String(cfg.url||"").replace(/^https?:\/\//,"")} must be allowed in your network settings (in Claude: Settings, then Capabilities).`; }
 function agentKeysCard(){ if(!HOSTED) return ""; const me=window.HOMEHUB_HOUSEHOLD||{}, owner=me.role==="owner", viewer=me.role==="viewer";
-  if(me.private) return `<section class="sec" id="agentkeys"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">Not in a private house yet</span></div><div class="panel"><p class="small">Outside agents read a house on a server, and this house cannot be read there. A connector that runs on your own computer, holding the key, is planned. Until then, connect agents to a regular house.</p></div></section>`;
+  if(me.private) return `<section class="sec" id="agentkeys"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">Through your own computer</span></div><div class="panel"><p class="small">Nobody can read this house on a server, so agents reach it through your own computer, which holds the key. Run HomeHub\u2019s home connector on the Forge or your MacBook, open it to the internet with Tailscale Funnel (free), and add its address to Muse as a custom connector. It follows the same rules as always: changes wait for you, removals always do, money needs a source and a date.</p><ol class="small" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>On that computer: <code>node connector/homehub-home.mjs setup</code> (once), then <code>node connector/homehub-home.mjs start</code>.</li><li>In a second window: <code>tailscale funnel 8787</code>.</li><li>In Muse: add the address it shows, with <code>/mcp</code> on the end, and type the pairing code the connector printed.</li></ol><p class="micro">The full steps are in the studio repo, docs/home-connector.md.</p></div></section>`;
   if(agentKeys===null) loadAgentKeys();
   const K=Array.isArray(agentKeys)?agentKeys:[], on=K.filter(k=>!k.revoked_at);
   return `<section class="sec" id="connect"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">${on.length} connected</span></div>
@@ -1368,7 +1397,7 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
   {k:"bells",n:"IV",t:"Bells and keys",sub:"Notifications and signing in",html:pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
-  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", and which version this is",html:guideCard()+versionCard()},
+  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, and which version this is",html:guideCard()+weatherCard()+versionCard()},
   {k:"workshop",n:"VII",t:"The workshop",sub:"Behind the scenes, kept honest",html:`<section class="sec"><p class="small muted">Price freshness, the parity check, the studio, and how the operating agents drive the hub.</p></section>`+workshopGrid()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
 function workshopGrid(){ return `<section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
@@ -1871,6 +1900,28 @@ let guideOpen=false, gTour=-1, photoSheet=null;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 function roomsNeedingArt(){return S.rooms.filter(r=>!photosOf(r.id).length);}
 
+
+/* weather in the foyer (v0.18.0, cool features): if the household picks its town (the Office, The guide), the foyer shows
+   the real weather outside: rain on the scene when it rains, snow when it snows, mist in fog. Free, from Open-Meteo, no
+   account. Only the town's rough coordinates are sent; the answer is kept on the device for 30 minutes. Off by default. */
+const WX_RAIN=new Set([51,53,55,56,57,61,63,65,66,67,80,81,82]), WX_SNOW=new Set([71,73,75,77,85,86]), WX_STORM=new Set([95,96,99]), WX_FOG=new Set([45,48]);
+let wxFetching=false;
+function wxNow(){ const pl=hub("place"); if(!pl||pl.lat==null) return null; let c=null; try{ c=JSON.parse(ls.get("hh-wx")||"null"); }catch(e){}
+  if(c&&c.lat===pl.lat&&c.lon===pl.lon&&Date.now()-c.at<30*60e3) return c;
+  if(!wxFetching&&navigator.onLine!==false){ wxFetching=true; const f=/^en-US/.test(navigator.language||"en-US");
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pl.lat}&longitude=${pl.lon}&current=weather_code,temperature_2m,is_day&temperature_unit=${f?"fahrenheit":"celsius"}`).then(r=>r.json()).then(j=>{
+      const cur=j&&j.current; if(!cur) return; ls.set("hh-wx",JSON.stringify({at:Date.now(),lat:pl.lat,lon:pl.lon,code:cur.weather_code,temp:Math.round(cur.temperature_2m),unit:f?"F":"C"})); if(route().v==="foyer") render(); }).catch(()=>{}).finally(()=>{wxFetching=false;}); }
+  return c&&c.lat===pl.lat?c:null; }
+function wxWord(code){ return WX_STORM.has(code)?"Storm":WX_SNOW.has(code)?"Snow":WX_RAIN.has(code)?(code<60?"Drizzle":"Rain"):WX_FOG.has(code)?"Mist":code===0?"Clear":code<=2?"A few clouds":"Cloudy"; }
+function wxLayer(){ const w=wxNow(); if(!w) return ""; const c=w.code, n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join("");
+  if(WX_SNOW.has(c)) return `<div class="wx wx-snow" aria-hidden="true">${n(46,i=>`<i style="left:${(i*37)%100}%;animation-duration:${9+(i*7)%9}s;animation-delay:-${(i*13)%14}s;opacity:${.45+((i*3)%5)/10};transform:scale(${.5+((i*5)%6)/10})"></i>`)}</div>`;
+  if(WX_RAIN.has(c)||WX_STORM.has(c)) return `<div class="wx wx-rain${WX_STORM.has(c)?" wx-storm":""}" aria-hidden="true">${n(c<60?40:80,i=>`<i style="left:${(i*29)%110}%;animation-duration:${.55+((i*7)%6)/10}s;animation-delay:-${((i*11)%20)/10}s;opacity:${.35+((i*3)%5)/10}"></i>`)}</div>`;
+  if(WX_FOG.has(c)) return `<div class="wx wx-fog" aria-hidden="true"></div>`;
+  return ""; }
+function wxChip(){ const w=wxNow(); return w?`<span class="wxchip">${esc(wxWord(w.code))} · ${w.temp}°${w.unit}</span>`:""; }
+function weatherCard(){ const pl=hub("place"); return `<section class="sec" id="weather"><div class="sec-head"><h2>Weather in the foyer</h2><span class="micro">${pl&&pl.name?esc(pl.name):"Off"}</span></div>
+  <form class="panel" data-form="wxplace" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 220px"><label for="wxtown">Your town, so the foyer shows the real weather outside</label><input type="text" id="wxtown" maxlength="60" placeholder="For example, Bronx" value="${esc(pl&&pl.name||"")}"></div><button class="btn red" type="submit">Show it</button>${pl&&pl.name?`<button class="btn ghost" type="button" data-act="wxoff">Turn off</button>`:""}</form>
+  <p class="small muted">Free, from Open Meteo. Only the town's rough location is sent, never anything from your house.</p></section>`; }
 /* the house kept (v0.11.0, Robin, Dec 3, 2026: make HomeHub sticky). A day is "kept" when someone ticked a chore, did a
    piece of house care or watered a plant. The streak counts kept days in a row, ending today, or yesterday if today is
    still open. It is worked out from the records themselves, so nothing is invented and it is the same on every device. */
@@ -2043,8 +2094,8 @@ function sceneHTML(fc,names){
   const A=agentRoster();
   const pets=A.slice(0,5).map(a=>`<div class="scpet"><button class="scpetbtn" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}" aria-label="${esc(a.name)}">${agentPet(a,48)}</button>${petOpen===a.key?`<div class="bubble small" role="status"><b>${esc(a.name)}</b><span>${esc(a.doing||AGENT_WORD[a.status])}</span>${a.at?`<span class="micro">${esc(fd(a.at))}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("");
   return `<section class="scene tod-${T0}" aria-label="The foyer">
-    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div><div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span></div>
+    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span>${wxChip()}</div>
     <a class="sc-board" id="scn-board" href="#today" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
     <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}</span><b>Drop it in</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
     ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="Lived in: ${L.pct} percent"><span class="micro">Lived in</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
@@ -2953,6 +3004,7 @@ document.addEventListener("click",async e=>{
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
   if(act==="gdismiss"){ render(); return;}
+  if(act==="wxoff"){ await W(async()=>{await db.doc("hub/place").set({name:null,lat:null,lon:null});},"Weather is off."); try{localStorage.removeItem("hh-wx");}catch(x){} return;}
   if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":cl(e.message)); } return;}
   if(act==="vaultcode"){ if(!confirm("Show this house's recovery code? Anyone who sees it can open the house.")) return; const c=await window.HomeHubVault.recoveryCode((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(c) showRecovery(c,null); return;}
   if(act==="vaultlock"){ if(!confirm("Lock this device? You will need your passphrase or the recovery code to open the house here again.")) return; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; await window.HomeHubVault.forget(hid); try{await window.HomeHubHosted.forgetLocal(hid);}catch(x){} location.reload(); return;}
@@ -3214,6 +3266,9 @@ document.addEventListener("submit",async e=>{
       if(v==="new"){ const name=val("whonew"); const nid=nextId("members"); await db.doc("members/"+nid).set({id:nid,name,relation:"Household member",sort_order:nid,notes:"",user_id:u}); }
       else await db.doc("members/"+v).update({user_id:u}); },"Got it. That is you, on every device.");
     render(); return;}
+  if(kind==="wxplace"){ const q=val("wxtown"); if(!q){flash("Type your town.");return;} let g=null; try{ g=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name="+encodeURIComponent(q)).then(r=>r.json()); }catch(e){}
+    const r=g&&g.results&&g.results[0]; if(!r){flash("Could not find that town. Try the nearest city.");return;}
+    await W(async()=>{await db.doc("hub/place").set({name:[r.name,r.admin1].filter(Boolean).join(", "),lat:Math.round(r.latitude*100)/100,lon:Math.round(r.longitude*100)/100,set_at:new Date().toISOString()});},"The foyer shows "+r.name+"'s weather now."); return;}
   if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
   if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
   if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set({name:n||"Tomo",named_at:new Date().toISOString()});},"Saved."); if(ok) render(); return;}
