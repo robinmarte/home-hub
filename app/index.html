@@ -1321,7 +1321,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.27.0";
+const APP_VERSION="0.28.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -3232,7 +3232,7 @@ function render(){
   const ready=seen.items&&seen.rooms;
   if(!ready){
     view.innerHTML=dbState==="absent"?`<div class="empty"><b>The data store is not available in this view.</b><span>Open HomeHub from its claude.ai link while signed in.</span></div>`
-      :dbState==="stale"?`<div class="empty"><b>The house data cannot be reached yet.</b><span>Still trying. Check your connection.</span></div>`
+      :dbState==="stale"?`<div class="empty"><b>The house data cannot be reached yet.</b><span>Still trying. A weak signal can take a moment.</span><button class="btn red" type="button" onclick="location.reload()" style="align-self:flex-start;margin-top:10px">Try again</button></div>`
       :dbState==="error"?`<div class="empty"><b>The data store returned an error.</b><span>Reload the page to try again.</span></div>`
       :`<div class="loading">Opening the house</div>`;
     return;

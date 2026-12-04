@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.28.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Opens on a weak signal.** The phone apps now open straight from what is already saved on the phone, instead of waiting
+  on the network first. On a weak connection a request can hang rather than fail, and the app used to wait on it forever.
+  Pictures and fonts come from the phone too and refresh quietly in the background.
+- **Update no longer empties the app.** Tapping Update used to throw away everything the phone had saved and download it
+  all again, which on a weak signal left an empty page. Now it brings in the new version, keeps what is already there, and
+  reloads once the new version is ready.
+- **Try again.** If the house data still cannot be reached, there is a Try again button instead of a dead end.
+
 ## v0.27.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Piggy Bank is back in the phone bar, with More beside it.** The phone bar is now Home, Rooms, Add, Piggy Bank and More,
