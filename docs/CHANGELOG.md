@@ -8,6 +8,14 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.22.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Fewer words.** The 35 longest lines people read were rewritten to one short sentence each: the drop box, adding a want,
+  the cart, rooms, the Office chapters, private houses, agents and the letter. "Let Claude sort it" is now "Sort it for me".
+- **Undo.** Ticking a chore shows "Ticked off. Undo" for a few seconds; Undo puts it back, and removes the next repeat it
+  made. Android phones give a tiny tap on each tick.
+- A sample house line that named a real person is gone.
+
 ## v0.21.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Tomo's lantern intro.** A new person's house starts dark; a warm glow grows around Tomo; he floats to each part of the
