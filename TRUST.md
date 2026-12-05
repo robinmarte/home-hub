@@ -11,8 +11,9 @@ words, what the house does with what it holds, and what it never does.
 - It never invents. No made up medicine, meal, task, date, person, or figure fills a place in
   the house. An empty place says it is empty.
 - It never sells or shares a households records. There are no ads in the house.
-- It never lets an agent act unseen. Suggestions from agents wait for a person, and what an
-  agent changed can be undone.
+- It never lets an agent act unseen. What an assistant adds goes in with its name on it and a
+  copy of what was there before, the last seven days are listed in the Office, and any one
+  change can be undone. An agent key that may only suggest can still only suggest.
 
 ## What a household can count on
 
