@@ -88,11 +88,10 @@ button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e
       ${houses.length > 1 ? `<div class="card"><h2>Which house</h2><select id="house">${houses.map((x) => `<option value="${esc(x.household_id)}" ${x.household_id === h.household_id ? "selected" : ""}>${esc(x.name || "A house")}</option>`).join("")}</select></div>` : ""}
       <details class="card more"><summary>${esc(agent)} will be your <b>household keeper</b> and ask you first. <span class="chg">Change</span></summary>
       <div class="inner"><h2>${esc(agent)}'s job</h2>
-        <label class="opt"><input type="checkbox" name="job" value="keeper" checked><img src="kit/obj-notebook.webp" alt=""><span><b>Household keeper</b>Chores and reminders, wants and what they cost, receipts, what you own, plants and pets.</span></label>
-        <label class="opt ${owner ? "" : "off"}"><input type="checkbox" name="job" value="money" ${owner ? "" : "disabled"}><img src="kit/obj-piggy.webp" alt=""><span><b>Money keeper</b>${owner ? "Savings, budgets and bills from what you tell it, each with its date. Lights up the Piggy Bank." : "Only the person who started this house can choose this."}</span></label></div>
+        <label class="opt"><input type="checkbox" name="job" value="keeper" checked><img src="kit/obj-notebook.webp" alt=""><span><b>House helper</b>Chores and reminders, wants and what they cost, receipts, what you own, plants and pets.</span></label>
+        <label class="opt ${owner ? "" : "off"}"><input type="checkbox" name="job" value="money" ${owner ? "" : "disabled"}><img src="kit/obj-piggy.webp" alt=""><span><b>Money helper</b>${owner ? "Savings, budgets and bills from what you tell it, each with its date. Lights up the Piggy Bank." : "Only the person who started this house can choose this."}</span></label></div>
       <div class="inner"><h2>How it works with you</h2>
-        <label class="opt"><input type="radio" name="mode" value="propose" checked><span><b>Ask us first</b>Its changes wait in the Office until someone taps Accept.</span></label>
-        <label class="opt ${owner ? "" : "off"}"><input type="radio" name="mode" value="trusted" ${owner ? "" : "disabled"}><span><b>Just do it</b>${owner ? "Changes go straight in, with its name on them. Removals still wait for you." : "Only the person who started this house can choose this."}</span></label></div>
+        <p class="small">What ${esc(agent)} adds goes straight into your house, with its name on it. Something not right? Undo it any time in HomeHub, under Office.</p></div>
       </details>
       ${backTo ? `<p class="small">When you tap Allow, you go back to <b>${esc(backTo)}</b>. If that is not your assistant, tap Not now.</p>` : ""}
       ${viewer ? `<p class="msg">You can only look at this house, so you cannot connect an agent to it.</p>` : `<button type="submit" id="go">Allow</button>`}
@@ -104,7 +103,7 @@ button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e
     document.getElementById("no").onclick = () => back({ error: "access_denied" });
     const f = document.getElementById("f");
     f.onsubmit = async (e) => { e.preventDefault();
-      const roles = [...f.querySelectorAll('input[name="job"]:checked')].map((x) => x.value), mode = f.querySelector('input[name="mode"]:checked').value;
+      const roles = [...f.querySelectorAll('input[name="job"]:checked')].map((x) => x.value), mode = "propose";
       const msg = document.getElementById("msg"), go = document.getElementById("go");
       if (!roles.length) { msg.textContent = "Pick at least one job."; return; }
       const nm = document.getElementById("aname"); if (nm) { const v = nm.value.trim(); if (!v) { msg.textContent = "Give your assistant a name first."; nm.focus(); return; } agent = v.replace(/[<>]/g, "").slice(0, 40); }
