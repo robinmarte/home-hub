@@ -8,6 +8,14 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.30.1, Dec 4, 2026 (hosted, and live artifact)
+
+- **The app opens again after the first visit.** Since v0.28.0, the part of the app that keeps a copy on the phone was
+  handing back a copy that the browser refuses, so every full reload went to a "site may be down or moved" page. Gio saw
+  it the moment she tapped Terms; after that, opening the app at all failed. The saved copy is now stored the way phones
+  accept it, the old saved copies are cleared, and Terms, Privacy and the setup pages come straight from the site, with a
+  calm "this page needs a connection" note and a way back if the phone is offline.
+
 ## v0.30.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **The house has sound now, and it stays quiet.** Each place has one calm bed of sound, made on the device, with no sound
