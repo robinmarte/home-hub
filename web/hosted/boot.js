@@ -59,7 +59,10 @@
       // sign in happens inside the app: password (filled by the phone), or a code typed here (hosted/signin.js)
       const jc = new URLSearchParams(location.search).get("join"); if (jc) { try { localStorage.setItem("hh-join", jc); } catch (x) {} }
       ungate();
-      session = await window.HomeHubSignIn.start(sb, { lead: jc ? "You have been invited into a house. Sign in, or make your account if you are new." : "Sign in to your house." });
+      // v0.36.0 (t112): tell the app the visitor is signed out, so it says so instead of timing out into a signal error
+      window.HOMEHUB_SIGNED_OUT = true; dispatchEvent(new Event("homehub:signedout"));
+      session = await window.HomeHubSignIn.start(sb, { demo: jc ? "" : "demo", lead: jc ? "You have been invited into a house. Sign in, or make your account if you are new." : "Sign in to your house." });
+      window.HOMEHUB_SIGNED_OUT = false; dispatchEvent(new Event("homehub:signedin"));
     }
     try {
       const m = await household(); ungate();

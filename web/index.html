@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.35.0",built:"2026-12-05T13:18:03Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.36.0",built:"2026-12-05T22:29:56Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script src="hosted/tester.js"></script>
@@ -1157,14 +1157,21 @@ const CFO=(()=>{
 const unknownFig=`<span class="unk">Unknown</span>`;
 /* ---------- db wiring ---------- */
 function setConn(){const el=document.getElementById("conn");if(!el)return;
-  const map={sample:["",EMPTY_HOUSE?"new household · this tab only":"sample household · this tab only"],connecting:["","connecting"],live:["ok","live"],stale:["bad","not reachable yet"],absent:["bad","no data store"],error:["bad","store error"]};
+  const map={sample:["",EMPTY_HOUSE?"new household · this tab only":"sample household · this tab only"],connecting:["","connecting"],signedout:["","signed out"],live:["ok","live"],stale:["bad","not reachable yet"],absent:["bad","no data store"],error:["bad","store error"]};
   const [c,t]=map[dbState]||map.connecting; el.className="conn "+c; el.innerHTML="<i></i>"+t+(canWrite===false&&!SAMPLE?" · read only":"");}
 async function boot(){
   if(SAMPLE){ const H=EMPTY_HOUSE?emptyHousehold():sampleHousehold(); db=memDb(); canWrite=true; COLS.forEach(c=>{S[c]=(H.collections[c]||[]).map(x=>Object.assign({},x,{_id:String(x._id??x.id)}));seen[c]=true;});
     dbState="sample"; const f=document.getElementById("floor"); if(f) f.textContent=EMPTY_HOUSE?"HomeHub":"HomeHub · "+H.label+" (example data)"; render(); return; }
   const C=window.claude;
   if(!C||!C.use){dbState="absent";render();return;}
-  const timer=setTimeout(()=>{if(dbState==="connecting"){dbState="stale";render();}},10000);
+  /* v0.36.0 (t112): a signed out visitor on the hosted app is not a failure. Until someone signs in the state reads
+     "signed out" and never times out into the weak signal message; the 10 second wait starts again once they are in. */
+  let timer=null; const arm=()=>{clearTimeout(timer); timer=setTimeout(()=>{ if(dbState!=="connecting"&&dbState!=="signedout") return;
+    dbState=window.HOMEHUB_SIGNED_OUT?"signedout":"stale"; render(); },10000);};
+  if(window.HOMEHUB_SIGNED_OUT) dbState="signedout";
+  addEventListener("homehub:signedout",()=>{ if(dbState==="connecting"){dbState="signedout";render();} });
+  addEventListener("homehub:signedin",()=>{ if(dbState==="signedout"){dbState="connecting";render();} arm(); });
+  arm();
   try{db=await C.use("db");}catch(e){db=null}
   if(!db){clearTimeout(timer);dbState="absent";render();return;}
   C.use("user").then(async u=>{ if(!u){return;} try{const w=await u.can("data.write");canWrite=(w===null?null:!!w);}catch(e){} setConn(); render(); }).catch(()=>{});
@@ -1382,7 +1389,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.35.0";
+const APP_VERSION="0.36.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1433,7 +1440,7 @@ function inviteCard(){ if(!HOSTED) return ""; const owner=(window.HOMEHUB_HOUSEH
   return `<section class="sec"><div class="sec-head"><h2>Invite someone in</h2><span class="micro">They join this house, not a new one</span></div><div class="panel">${owner?(inviteLink?`<p class="small">Send this link. It works once, for 7 days. When they sign in through it, they are in this house with you.${(window.HOMEHUB_HOUSEHOLD||{}).private?" It carries this private house\u2019s key, so send it only to the person joining, and not in a public place.":""}</p><input type="text" readonly value="${esc(inviteLink)}" onclick="this.select()"><div class="btns"><button class="btn red" type="button" data-act="shareinvite">Share the link</button><button class="btn ghost" type="button" data-act="makeinvite">Make a new one</button></div>`:`<p class="small">Make a one time link for someone who lives here. They sign in with their own email and land in this house.</p><button class="btn red" type="button" data-act="makeinvite" style="align-self:flex-start">Make an invite link</button>`):`<p class="small">Only the person who started this house can invite others.</p>`}</div></section>`; }
 /* connected agents (Robin, Dec 3, 2026: "build it"; setup/supabase-agents.sql). On the hosted app a person makes an agent
    key for any agent they use, such as a family member's own assistant. The agent calls the house with it and gets the guide, the house's
-   lessons and feedback on its past suggestions every time it says hello. A Suggest key's changes wait here for a person;
+   lessons and feedback on its past suggestions every time it says hello. Since v0.35.0 hosted keys apply at once with Undo; suggestions left from before, and a private house's, wait here for a person;
    a Write directly key (owner only) applies them at once. Deletes always wait. The key is shown once and never stored here. */
 let agentKeys=null, agentKeysLoading=false, newAgentKey=null;
 const connectorUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,"")+"mcp";
@@ -1539,7 +1546,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
    house's pictures first (the Storage API; rows alone would leave the files), then calls the checked database functions. */
 function dataCard(){ if(!HOSTED) return ""; const H=window.HOMEHUB_HOUSEHOLD||{}, owner=H.role==="owner", hn=H.name||hub("household")?.name||"this house";
   return `<section class="sec" id="mydata"><div class="sec-head"><h2>Your data</h2><span class="micro">Yours to keep, or to erase</span></div>
-   <div class="panel"><p class="small">HomeHub does not sell your data and shows no ads. Read the <a href="privacy.html">privacy policy</a> and the <a href="terms.html">terms</a>.</p>
+   <div class="panel"><p class="small">HomeHub does not sell your data and shows no ads. Read <a href="trust.html">what the house never does</a>, the <a href="privacy.html">privacy policy</a> and the <a href="terms.html">terms</a>.</p>
     <div class="btns"><button class="btn" type="button" data-act="exporthouse">Save a copy of this house</button></div></div>
    ${owner?`<form class="panel" data-form="erasehouse" autocomplete="off"><b class="small">Delete ${esc(cl(hn))}</b><p class="small">Erases everything in this house, for everyone. It cannot be undone, so save a copy first.</p>
      <div class="field"><label for="erasename">Type the house name to confirm</label><input type="text" id="erasename" autocomplete="off" placeholder="${esc(cl(hn))}"></div><div class="btns"><button class="btn" type="submit">Delete this house</button></div></form>`
@@ -3237,7 +3244,7 @@ function pathSteps(){
       <div class="field"><label for="pcr">How often</label><select id="pcr"><option value="">Just once</option><option value="1">Every day</option><option value="7" selected>Every week</option><option value="14">Every two weeks</option><option value="30">Every month</option></select></div>
       <div class="btns"><button class="btn red" type="submit">Put it on the note</button></div></form>`});
   S0.push({k:"agent",ch:2,title:"Connect the assistant you already use",done:keys.length>0||realOf(S.agents).length>0,skip:"I don't use one",
-    say:"If you already talk to an AI assistant, it can help run the house. Connect it once, and while you chat with it, it can add things you need, file receipts and set up chores, and it learns how your house likes things done. It asks you first: its suggestions wait in the Office for a yes or a no. Once it is connected, I call it by its own name. No assistant? Skip this. Everything works by hand too.",
+    say:"If you already talk to an AI assistant, it can help run the house. Connect it once, and while you chat with it, it can add things you need, file receipts and set up chores, and it learns how your house likes things done. What it adds goes straight in with its name on it, and you can undo any one change in the Office. Once it is connected, I call it by its own name. No assistant? Skip this. Everything works by hand too.",
     body:`${HOSTED?`<p class="small">${esc("In your assistant's settings, add a custom connector with this address. If it asks for a Client ID, type homehub and leave the secret empty.")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><a class="glink" href="#office-agents" data-act="pathclose">More ways to connect</a>`:`<div class="btns"><a class="btn red" href="#agents" data-act="pathclose">Connect it</a></div>`}`});
   if(HOSTED&&(keys.length>0||realOf(S.agents).length>0)) S0.push({k:"hello",ch:2,title:"Let your assistant set up the house",done:agentFilled()||!!R.mark.hello,skip:"I'll do it myself",
     say:"Here is the easy part. Your assistant asks you a few simple questions, like which rooms you have and which chores you always forget, and fills in the whole house while you talk. Come back when you are done and everything will be in its place.",
@@ -3500,6 +3507,7 @@ function render(){
   const ready=seen.items&&seen.rooms;
   if(!ready){
     view.innerHTML=dbState==="absent"?`<div class="empty"><b>The data store is not available in this view.</b><span>Open HomeHub from its claude.ai link while signed in.</span></div>`
+      :dbState==="signedout"?`<div class="empty"><b>You are signed out.</b><span>Sign in to open your house, or look around a sample house first.</span><a class="btn ghost" href="demo" style="align-self:flex-start;margin-top:10px">See a sample house</a></div>`
       :dbState==="stale"?`<div class="empty"><b>The house data cannot be reached yet.</b><span>Still trying. A weak signal can take a moment.</span><button class="btn red" type="button" onclick="location.reload()" style="align-self:flex-start;margin-top:10px">Try again</button></div>`
       :dbState==="error"?`<div class="empty"><b>The house could not be opened.</b><span>Reload to try again.</span></div>`
       :`<div class="loading">Opening the house</div>`;
@@ -3517,7 +3525,7 @@ function render(){
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
   if(r.v!=="foyer") html=pageHint(r)+html;
   if(r.v!=="foyer") html=`<a class="homecrumb" href="#foyer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8 L8 2 L14 8 M4 7 V14 H12 V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back to the foyer</a>`+html;
-  if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
+  if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}${window.HOMEHUB_DEMO_HOSTED?` <a class="btn red" href="./">Make my own house</a>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO_HOSTED?` <a class="btn red" href="./">Make my own house</a> <a class="btn ghost" href="trust">What the house never does</a>`:window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
   /* snappy (v0.21.0, Robin, Dec 4: "slight lag and pictures turning dark and cutting in and out"): an update inside the same
      view patches only what changed, so pictures are never recreated (no dark flash), scroll stays put and typed text stays */
   if(window.morphdom&&r.v===lastView.v&&r.a===lastView.a&&view.childElementCount){ const nv=document.createElement("div"); nv.innerHTML=html;

@@ -75,7 +75,7 @@ curl -s https://osooqfzpkcgoazuhihdx.supabase.co/rest/v1/rpc/agent_hello \
 You get back: `house` (its name), `agent` (your name there), `mode`, `jobs` and `playbooks` (your jobs and how to do
 them), `now`, `manual` (this guide), `lessons` (what
 the household taught its agents; follow them, they win over this guide), `feedback` (your last 20 suggestions that a
-person accepted or declined, with their reasons), `waiting` (your suggestions not decided yet), `counts` per
+person accepted or declined, with their reasons), `waiting` (suggestions from before changes went straight in, not decided yet), `counts` per
 collection, and the collections you may `readable` and `writable`.
 
 Before doing anything, read `lessons` and `feedback`. If a person declined something with a reason, do not suggest it
@@ -111,12 +111,12 @@ Each write is `{col, id, op, data, note}`:
 * `note` is required: one plain sentence saying why, as the household would want to read it.
 * `id` is letters, digits, `_ . : -`, up to 80. Most collections use the next number after the highest `id` you read.
 
-The answer lists each write with `result`: `applied`, `proposed` (waiting for a person, with `proposal_id`) or
-`refused` (with `reason`). A refusal is information: fix what it says, do not retry the same thing.
+The answer lists each write with `result`: `applied` or `refused` (with `reason`). A refusal is information: fix what it says, do not retry the same thing.
 
 ### Your changes
 
 * Every change, removals included, applies at once and can be undone by the household. Only remove something they asked you to.
+* A private house reached through the household's own computer still holds your changes for a person to accept; its hello says so.
 
 ## The rules
 
@@ -127,7 +127,8 @@ The server enforces the first five whatever you send. The rest are on you.
    or `as_of`, or `date`, written `YYYY-MM-DD`). If you do not have a real, dated source, leave the figure out. Unknown
    is an honest answer; a guess is not.
 2. **Never pay, order, buy, submit or move money.** HomeHub records; it does not act on the world.
-3. **No direct deletes.** Ask with `op: delete` and a note; a person decides.
+3. **Remove only what a person asked you to.** A removal applies at once like any change and the household can undo it;
+   the note says who asked for it.
 4. **Stay in your lane.** Health records are not reachable. The money picture (`cfo`) is only for the house's money
    keeper or a Write directly key. The review queue and lessons belong to the people.
 5. **One change per write, with a note saying why.** At most 25 writes a call and 600 an hour.
@@ -136,8 +137,8 @@ The server enforces the first five whatever you send. The rest are on you.
 7. **Money amounts are whole cents.** `price_low_cents: 4999`, never `"$49.99"`. Dates are ISO: `2026-12-03` or
    `2026-12-03T20:15:00Z`.
 8. **Never write secrets.** No card numbers, account numbers, passwords, or your own key.
-9. **Do only what you were asked**, or what the household's lessons say to do. When unsure, suggest instead of writing,
-   and say in the note what you are unsure about.
+9. **Do only what you were asked**, or what the household's lessons say to do. When unsure, ask the person in your chat before
+   writing, because what you write goes straight into the house.
 10. **Leave a trail.** The server logs each call in the house's activity and on your card on the Agents page. Make your
     notes worth reading there.
 
