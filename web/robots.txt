@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /agents.md
+Allow: /api/report
+Allow: /terms
+Allow: /privacy
+Allow: /start
+Allow: /connect
+Disallow: /
