@@ -8,20 +8,25 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
 export const onRequestOptions = () => new Response(null, { status: 204, headers: CORS });
 
+// v0.34.1: each batch is also kept in the database (setup/supabase-tester-reports.sql), where the team's daily digest can read
+// it with its read key; Cloudflare's shared protection on pages.dev turns away automated readers, so KV alone was not enough.
+const SUPABASE_URL = "https://osooqfzpkcgoazuhihdx.supabase.co";
+const PUBLISHABLE = "sb_publishable_qZ0CU6ni_JbAkP2Q4CwQyw_-gGH4Nub";
 const META = ["v", "platform", "standalone", "vw", "vh", "theme", "session", "lang"];       // about the device, never the person
 const EV = ["t", "at", "view", "from", "ms", "step", "kind", "ok", "code", "msg", "where"];  // about an action, never house contents
 const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, " ").slice(0, n);
 
-export async function onRequestPost({ request, env }) {
-  if (!env.PUSH) return json({ ok: false }, 503);
+export async function onRequestPost({ request, env, waitUntil }) {
   let b; try { b = await request.json(); } catch (e) { return json({ ok: false, why: "bad request" }, 400); }
   const meta = {}; for (const k of META) if (b.meta && b.meta[k] != null) meta[k] = clean(b.meta[k], 80);
   const events = (Array.isArray(b.events) ? b.events : []).slice(0, 200).map((e) => {
     const o = {}; for (const k of EV) if (e[k] != null) o[k] = typeof e[k] === "number" ? e[k] : clean(e[k], 200); return o;
   });
   if (!events.length) return json({ ok: true, stored: 0 });
-  const id = "report:" + Date.now() + ":" + Math.random().toString(36).slice(2, 8);
-  await env.PUSH.put(id, JSON.stringify({ at: new Date().toISOString(), meta, events }), { expirationTtl: 2592000 });
+  const toDb = fetch(SUPABASE_URL + "/rest/v1/rpc/report_add", { method: "POST", headers: { apikey: PUBLISHABLE, Authorization: "Bearer " + PUBLISHABLE, "content-type": "application/json" }, body: JSON.stringify({ meta, events }) }).catch(() => {});
+  if (waitUntil) waitUntil(toDb); else await toDb;
+  if (env.PUSH) { const id = "report:" + Date.now() + ":" + Math.random().toString(36).slice(2, 8);
+    await env.PUSH.put(id, JSON.stringify({ at: new Date().toISOString(), meta, events }), { expirationTtl: 2592000 }); }
   return json({ ok: true, stored: events.length });
 }
 
