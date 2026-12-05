@@ -8,6 +8,24 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.33.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **Your assistant sets up the house for you.** After you tap Allow, HomeHub hands you one message to paste into a new
+  chat with your assistant. It then asks a few easy questions at a time (your rooms, who lives there, the chores you
+  always forget, plants and pets, what you are saving for) and fills in the house while you talk. The questions live in
+  HomeHub's connector, so they get better without anyone pasting anything again. The same message is in Tomo's setup
+  path, as a new step once an assistant is connected, and in the Office.
+- **Every change points you home.** Whenever an assistant changes the house, HomeHub hands it links to the right room
+  or page, and asks it to end its reply with one, so you can see what it did.
+- **The house stays alive between visits.** A connected assistant offers, once, to schedule an evening note of what is
+  due tomorrow and a Sunday reset that asks for the week's receipts. It sets up only what you say yes to.
+- **Always a next step.** Once setup is done, the foyer opens with Next up: one thing worth doing now, with the reason,
+  in Tomo's words (suggestions waiting, receipt lines to check, chores due, a thirsty plant, the weekly letter). With
+  nothing due, it suggests the next way to fill the house. Two smaller ideas sit under it, and a copy button asks your
+  assistant to check the house for you.
+- **While you were out** now says when your assistant filled things in.
+- The key route says plainly that it only works for assistants that can make web requests on their own.
+
 ## v0.32.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Connecting an assistant works when its app asks for a Client ID.** Gio's assistant reported that its connector card

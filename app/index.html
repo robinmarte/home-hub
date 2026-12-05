@@ -412,6 +412,12 @@ a.row:hover{background:var(--panel2)}
 .hint{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--rule);background:var(--panel)}
 .hint>div{flex:1;min-width:0}.hint p{margin:4px 0 0;line-height:1.55}.hint img{flex:none}
 #drop.pulse{animation:dropPulse 1.6s ease-out 2}
+.nextup{display:flex;gap:14px;align-items:flex-start;margin:0 0 18px;padding:16px 18px;border-radius:18px;border:2px solid var(--ink);background:var(--panel);box-shadow:0 4px 0 var(--rule)}
+.nextup>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.nextup img{flex:none;filter:drop-shadow(0 0 10px rgba(255,205,130,.3))}
+.nextup .say{margin:0;font-size:17px;line-height:1.5}.nextup .more{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--rule)}
+.nextup .glink,.path-do .glink{text-align:left;align-self:flex-start}
+.firstmsg{display:flex;flex-direction:column;gap:10px}
+.say-box{padding:12px 14px;border-radius:12px;border:1.5px dashed var(--rule);font-size:15px;line-height:1.5;user-select:all}
 @keyframes dropPulse{0%{box-shadow:0 0 0 0 rgba(243,185,96,.7);border-radius:18px}100%{box-shadow:0 0 0 22px rgba(243,185,96,0);border-radius:18px}}
 @media (prefers-reduced-motion: reduce){.path,.path.lit{animation:none}#drop.pulse{animation:none;outline:3px solid #e0b878;outline-offset:4px}}
 @media (max-width:600px){.win{flex-wrap:wrap}.win .btn{width:100%;text-align:center}}
@@ -1267,7 +1273,7 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${pathHTML()}${awayCard()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${pathHTML()}${awayCard()}${nextUp()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   if(realOf(S.items).length||CFO.vault()||lr) html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
@@ -1356,7 +1362,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.32.0";
+const APP_VERSION="0.33.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1428,7 +1434,8 @@ function agentKeysCard(){ if(!HOSTED) return ""; const me=window.HOMEHUB_HOUSEHO
   return `<section class="sec" id="connect"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">${on.length} connected</span></div>
    ${newAgentKey?`<div class="panel"><b>${esc(newAgentKey.name)} is connected.</b><p class="small">Paste this to the agent now. It is shown only once.</p><div class="field"><label for="agentpaste">Message for the agent</label><textarea id="agentpaste" readonly rows="9">${esc(agentPaste(newAgentKey))}</textarea></div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(agentPaste(newAgentKey))}">Copy the message</button><button class="btn ghost" type="button" data-act="agentdone">Done</button></div></div>`:""}
    ${viewer?`<div class="panel"><p class="small">People who can only look at this house cannot connect agents.</p></div>`:`<div class="panel"><b>The easy way: one address</b><p class="small">In your assistant's app, find where it adds connectors (sometimes called integrations or tools), add a custom one, and paste this address. If it asks for a <b>Client ID</b>, type <b>homehub</b> and leave the secret empty. When HomeHub opens, check it shows your name and tap Allow.</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><p class="micro">Cannot find where to add a connector? Some assistants only offer it on their website or computer app. It works on every device after.</p></div>
-   <details class="panel"><summary class="small"><b>No connectors in your assistant? Give it a key instead</b></summary><form data-form="agentnew" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><p class="small">Give your assistant its own key. It can never pay or order, and nothing is deleted without you.</p>
+   ${on.length?`<div class="panel">${firstMsgBox()}</div>`:""}
+   <details class="panel"><summary class="small"><b>No connectors in your assistant? Give it a key instead</b></summary><p class="micro" style="margin-top:8px">This only works for assistants that can make web requests on their own, such as ones running on your computer. Most phone chat apps cannot.</p><form data-form="agentnew" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><p class="small">Give your assistant its own key. It can never pay or order, and nothing is deleted without you.</p>
    <div class="field"><label for="agname">What you call it</label><input type="text" id="agname" maxlength="40" placeholder="What you call your assistant" required></div>
    <div class="field"><label>Its job</label><label class="small"><input type="checkbox" id="agkeeper" checked> Household keeper: chores, wants, receipts, what you own</label>${owner?`<label class="small"><input type="checkbox" id="agmoney"> Money keeper: savings, budgets and bills, each with its date</label>`:""}</div>
    <div class="field"><label for="agmode">How it works with you</label><select id="agmode"><option value="propose">Ask us first</option>${owner?`<option value="trusted">Just do it</option>`:""}</select></div>
@@ -2137,6 +2144,7 @@ function awayCard(){ if(awayDone||!AWAY_SINCE||SAMPLE) return ""; const since=AW
     Object.entries(by).forEach(([n,ts])=>L.push(`${esc(n)} ${ts.length<=2?"did "+ts.map(esc).join(" and "):"did "+ts.length+" things"}.`)); }
   const finds=S.items.filter(i=>!i.example&&after(i.created_at)); if(finds.length) L.push(`${finds.length===1?"A new find":finds.length+" new finds"}: ${finds.slice(0,2).map(i=>esc(cl(i.name))).join(", ")}${finds.length>2?" and more":""}.`);
   const need=S.next_run.filter(x=>x.status!=="done"&&after(x.at)&&(!me||String(x.by_member_id)!==String(me))); if(need.length) L.push(`Added to we need: ${need.slice(0,3).map(x=>esc(cl(x.name))).join(", ")}${need.length>3?" and more":""}.`);
+  { const A=[S.rooms,S.items,S.tasks,S.plants,S.pets,S.owned,S.members].flatMap(x=>(x||[]).filter(d=>byAgent(d)&&after(d._by_at))); if(A.length){ const who=cl(A[0]._by); L.push(`${esc(who)} filled in ${A.length===1?"one thing":A.length+" things"} for you.`); } }
   if(HOSTED){ const aw=agentWaiting().filter(p=>after(p.at)); if(aw.length) L.push(`${esc(aw[0].agent||"An agent")} suggested ${aw.length===1?"a change":aw.length+" changes"} for you to look at.`); }
   if(me){ const th=[...S.tasks,...S.maintenance].filter(x=>String(x.done_by_member_id)===String(me)).flatMap(x=>(x.thanks||[]).filter(t=>after(t.at)&&String(t.from)!==String(me)).map(t=>({x,t}))); if(th.length) L.push(`${esc(doerName(th[0].t.from)||"Someone")} thanked you for ${esc(cl(th[0].x.title))}.`); }
   if(!L.length) return "";
@@ -3179,6 +3187,9 @@ function pathSteps(){
   S0.push({k:"agent",ch:2,title:"Connect the assistant you already use",done:keys.length>0||realOf(S.agents).length>0,skip:"I don't use one",
     say:"If you already talk to an AI assistant, it can help run the house. Connect it once, and while you chat with it, it can add things you need, file receipts and set up chores, and it learns how your house likes things done. It asks you first: its suggestions wait in the Office for a yes or a no. Once it is connected, I call it by its own name. No assistant? Skip this. Everything works by hand too.",
     body:`${HOSTED?`<p class="small">${esc("In your assistant's settings, add a custom connector with this address. If it asks for a Client ID, type homehub and leave the secret empty.")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><a class="glink" href="#office-agents" data-act="pathclose">More ways to connect</a>`:`<div class="btns"><a class="btn red" href="#agents" data-act="pathclose">Connect it</a></div>`}`});
+  if(HOSTED&&(keys.length>0||realOf(S.agents).length>0)) S0.push({k:"hello",ch:2,title:"Let your assistant set up the house",done:agentFilled()||!!R.mark.hello,skip:"I'll do it myself",
+    say:"Here is the easy part. Your assistant asks you a few simple questions, like which rooms you have and which chores you always forget, and fills in the whole house while you talk. Come back when you are done and everything will be in its place.",
+    body:firstMsgBox()+`<button class="glink" type="button" data-act="pathmark" data-k="hello">I sent it</button>`});
   if(HOSTED) S0.push({k:"reach",ch:2,title:"Let me reach you",done:ls.get("hh-push")==="1",skip:"Not now",
     say:"Keep HomeHub on your home screen so it opens like any other app, then let me ring you when a chore is due or a plant is thirsty. I keep it quiet: only what is due, nothing else.",
     body:`${standaloneApp()?"":`<p class="small">${ios?"In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open HomeHub from your home screen and come back to this step.":android?"Using the HomeHub app? You are set. In Chrome, open the menu and tap <b>Install app</b>.":"On your phone, open this page and add it to your home screen."}</p>`}
@@ -3218,6 +3229,33 @@ function pathHTML(){
    <ol class="path-list">${L.map((s,i)=>`<li class="${s.done?"ok":s.skipped?"skipped":s===cur?"now":""}"><button type="button" data-act="pathgo" data-k="${s.k}" ${s.done?"disabled":""}><span class="num">${s.done?"✓":i+1}</span><span>${esc(s.title)}</span>${s.skipped?`<span class="micro">Skipped</span>`:""}</button></li>`).join("")}</ol>
   </section>`; }
 
+
+/* ---------- the assistant does the setup, and the house always says what is next (v0.33.0, Robin, Dec 5, 2026: "copy a
+   prompt to paste to the user's agent in a new chat box that sets up the whole thing", and "the app flows in a way in which
+   a user would never get stuck in a thinking about what to do next phase ... easy to understand the reason why one would
+   want to open it again"). The interview itself lives in the connector, so it improves without anyone pasting again. ---------- */
+const FIRST_MSG="Let's set up my HomeHub together. Start with homehub_start, then ask me what you need a few questions at a time, and file everything into the house as we go.";
+const ASK_MSG="Check my HomeHub and tell me what needs me today, with the link.";
+const assistantOn=()=>(Array.isArray(agentKeys)&&agentKeys.some(k=>!k.revoked_at))||realOf(S.agents).length>0;
+const byAgent=x=>x&&x._by&&!x.example;
+const agentFilled=()=>[S.rooms,S.items,S.tasks,S.plants,S.members,S.pets,S.owned].some(A=>(A||[]).some(byAgent));
+function firstMsgBox(){ return `<div class="firstmsg"><p class="small"><b>Now open a new chat with ${esc(agentNamed("chores")||agentNamed("money")||"your assistant")}</b> and paste this. It asks you a few easy questions and fills in the whole house while you talk.</p><div class="say-box">${esc(FIRST_MSG)}</div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(FIRST_MSG)}">Copy your first message</button></div></div>`; }
+const NEXT_RANK=[["sugg",1],["rev",2],["due",3],["water",4],["streak",5],["letter",6],["bill",7],["ship",8],["close",9],["paint",10]];
+function nextUp(){
+  if(SAMPLE&&!EMPTY_HOUSE) return ""; if(pathHTML()) return "";
+  const rank=k=>{ const m=NEXT_RANK.find(([p])=>k.startsWith(p+":")); return m?m[1]:20; };
+  const N=guideNews().filter(n=>!n.nag&&n.go&&(n.href||n.act)).sort((a,b)=>rank(a.k)-rank(b.k));
+  const gaps=[];
+  if(!realOf(S.items).length) gaps.push({k:"gap:want",pose:"point",text:"Is there something you want for the house? Put it in the cart and watch the price.",href:"#add",go:"Add a want"});
+  if(!realOf(S.plants).length&&S.rooms.length) gaps.push({k:"gap:plant",pose:"point",text:"Any plants at home? I will remind you when each one is thirsty.",href:"#garden",go:"Add a plant"});
+  const need=roomsNeedingArt()[0]; if(need) gaps.push({k:"gap:photo:"+need.id,pose:"point",text:`Snap your ${cl(need.name)} and it becomes its own door.`,act:"photoask",rid:need.id,go:"Take a photo"});
+  gaps.push({k:"gap:receipt",pose:"point",text:"Bought anything lately? Drop the receipt in and I put every line away.",act:"pathdrop",go:"Drop it in"});
+  const G=gDone(), L=N.concat(gaps.filter(g=>!G[g.k]||Date.now()-G[g.k]>3*864e5)), top=L[0];
+  if(!top) return "";
+  const btn=n=>n.act?`<button class="btn red" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="btn red" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`;
+  const small=n=>n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.text)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.text)}</a>`;
+  const ask=HOSTED&&assistantOn()?`<button class="glink" type="button" data-act="copy" data-t="${esc(ASK_MSG)}">Busy? Copy a message for ${esc(agentNamed("chores")||"your assistant")} to check for you</button>`:"";
+  return `<section class="nextup" aria-label="Next up"><img src="${kitSrc("guide-"+(top.pose==="bell"?"bell":top.pose==="letter"?"letter":"point"))}" width="56" height="56" alt=""><div><span class="eyebrow">Next up</span><p class="say">${esc(top.text)}</p><div class="btns">${btn(top)}</div>${L.length>1?`<div class="more">${L.slice(1,3).map(small).join("")}</div>`:""}${ask}</div></section>`; }
 /* ---------- Tomo's notes on each page (v0.31.0). The first time a person opens one of the main pages, one short card in
    Tomo's voice says what the page is for and the first thing worth doing there. Put away with a tap; kept on this device. */
 const HINTS={
