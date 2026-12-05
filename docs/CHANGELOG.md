@@ -8,6 +8,19 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.35.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **What your assistant adds goes straight into the house, with Undo.** Robin's call: nothing waits for a yes anymore.
+  Every change an assistant makes applies at once, with its name on it, and keeps a copy of what was there before.
+  Office, Needs your OK, lists the last 7 days of what it did; Undo puts any one change back the way it was. Suggestions
+  still waiting from before get one "Add them all" tap. The connect page no longer asks how it should work with you.
+- **Tomo opens with what your assistant did.** The first thing on the home screen after an assistant adds things is
+  "lil fella added 6 things to your house. Take a look?", even while setup is still going.
+- **Plain words.** Drop it in is now Add receipt; finds are wants; To review is To check; we need is the shopping list;
+  Lived in is Set up; the note by the front door is today's list; Bells and keys is Reminders and sign in; the money
+  keeper is the money helper; Request a mockup is Picture it in my room; the Spark shelf is the Ideas shelf. The household
+  cards no longer show "0 for · 0 found", and the last few spots that still said the CFO now name your own helper.
+
 ## v0.34.0, Dec 5, 2026 (hosted, and live artifact)
 
 - **Help improve HomeHub (off by default).** A switch in the Office, under The guide, lets a tester share contents free

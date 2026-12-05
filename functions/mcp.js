@@ -2,7 +2,7 @@
 // connector (Meta's Muse: Settings, Connectors, Add custom connector) pastes https://<this site>/mcp. It is sent to
 // HomeHub's connect page to sign in and choose the house and the agent's job, then gets its own HomeHub agent key as a
 // Bearer token. Every tool here is a thin door onto the same three functions plain agents call (setup/supabase-agents.sql),
-// so the same rules hold: deletes wait for a person, money needs a source and a date, health records are out of reach.
+// so the same rules hold: every change is recorded and can be undone, money needs a source and a date, health records are out of reach.
 // Streamable HTTP, answered as plain JSON.
 const SUPABASE_URL = "https://osooqfzpkcgoazuhihdx.supabase.co";
 const PUBLISHABLE = "sb_publishable_qZ0CU6ni_JbAkP2Q4CwQyw_-gGH4Nub"; // public by design
@@ -46,7 +46,7 @@ const LINKS = `## Point them back to HomeHub
 
 Every homehub_write answer includes open_in_homehub links. When you change the house, end your reply with the most useful
 link and a few words on what they will see there, for example "Your new chores are on the note by the front door:" and
-the link. Changes that wait for a yes link to where they accept them. Share a link whenever HomeHub can show something
+the link. Share a link whenever HomeHub can show something
 better than words: a room, the cart, the Piggy Bank, today's list.`;
 
 const COL = { type: "string", description: "A collection, such as tasks, items, rooms, owned, plants, pets, receipts, maintenance, members or cfo. homehub_start lists the ones you may use." };
@@ -60,7 +60,7 @@ const TOOLS = [
       limit: { type: "integer", minimum: 1, maximum: 500, description: "At most this many, default 100." } }, required: ["collection"], additionalProperties: false },
     annotations: { readOnlyHint: true } },
   { name: "homehub_write", title: "Change the house",
-    description: "Add, change or ask to remove documents, at most 25 at a time. Each change needs a note saying why, in plain words the household will read. Depending on what the household allowed, changes apply at once or wait for them to accept; removals always wait. A money figure needs a field naming its source and a date field, or it is refused.",
+    description: "Add, change or remove documents, at most 25 at a time. Each change needs a note saying why, in plain words the household will read. Changes apply at once, with your name on them, and the household can undo any of them. Only remove something when they asked you to. A money figure needs a field naming its source and a date field, or it is refused.",
     inputSchema: { type: "object", properties: { changes: { type: "array", minItems: 1, maxItems: 25, items: { type: "object", properties: {
       collection: COL, id: { type: "string", description: "The document id; for a new one, the next number after the highest id you read." },
       op: { type: "string", enum: ["set", "update", "delete"], description: "set creates or replaces, update changes only the fields you send, delete asks a person to remove it." },
@@ -107,7 +107,7 @@ async function callTool(key, name, args, origin) {
     const jobs = (h.playbooks || []).map((p) => p.title).join(" and ") || "Household keeper";
     const n = h.counts || {}, fresh = !(n.rooms > 0) || ((n.items || 0) + (n.tasks || 0) + (n.plants || 0)) < 3;
     const out = [
-      `House: ${h.house}. You are ${h.agent}, its ${jobs}. ${h.mode === "trusted" ? "Your changes apply at once (removals still wait for a person)." : "Your changes wait for the household to accept them."}`,
+      `House: ${h.house}. You are ${h.agent}, its ${jobs}. Your changes go straight into the house with your name on them, and the household can undo any of them, so be careful and say what you did.`,
       `Today: ${h.now}. Suggestions of yours still waiting: ${h.waiting}.`,
       `What the house holds now: ${Object.entries(h.counts || {}).map(([k, v]) => `${k} ${v}`).join(", ") || "nothing yet, a fresh house"}.`,
       `You may read and write: ${(h.writable || []).join(", ")}.`,
@@ -135,7 +135,6 @@ async function callTool(key, name, args, origin) {
     const writes = (Array.isArray(args.changes) ? args.changes : []).map((c) => ({ col: c.collection, id: c.id == null ? c.id : String(c.id), op: c.op, data: c.data, note: c.note }));
     const res = await rpc("agent_write", { agent_key: key, writes });
     const R = Array.isArray(res) ? res : [], seen = new Set(), open = [];
-    if (R.some((r) => r.result === "proposed")) { open.push({ what: "Waiting for their yes", link: origin + "/#office-waiting" }); }
     R.filter((r) => r.result === "applied").forEach((r) => { const l = viewFor(origin, r.col, String(r.id)); if (!seen.has(l)) { seen.add(l); open.push({ what: r.col + " " + r.id, link: l }); } });
     return JSON.stringify({ results: res, open_in_homehub: open.slice(0, 4), tell_them: open.length ? "End your reply with the most useful link above and what they will see there." : undefined });
   }

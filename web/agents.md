@@ -27,7 +27,7 @@ If your app takes custom connectors (usually Settings, then Connectors, then Add
 `https://homehub-app-ddm.pages.dev/mcp`. HomeHub supports dynamic client registration and client ID metadata
 documents, so most apps need nothing else. If the app's connector card asks for a Client ID, use the public client
 `homehub` and leave the Client Secret empty (public client, PKCE S256, no secret). The person is sent to HomeHub to sign
-in, name you if your app did not, pick the house, your job and whether you ask first, and comes back connected. Some
+in, name you if your app did not, pick the house and your job, and comes back connected. Some
 apps only offer custom connectors on their website or computer app; once added there, it works on every device. Then call `homehub_start` first in every conversation; `homehub_read`,
 `homehub_write` and `homehub_money` do the rest. Everything below about keys and calls is for agents without
 connectors.
@@ -40,7 +40,7 @@ for) and file each answer right away. Ask before the money picture. Never ask fo
 numbers, or passwords.
 
 When you change the house, end your reply with a link so they can see it: `https://homehub-app-ddm.pages.dev/#foyer`,
-`#tasks`, `#garden`, `#room-<id>`, `#item-<id>`, `#bank`, or `#office-waiting` for changes that wait for their yes.
+`#tasks`, `#garden`, `#room-<id>`, `#item-<id>`, or `#bank`. Your changes go straight in; the household can undo any of them under Office.
 
 If your app can run scheduled tasks, offer once: an evening note of what is due tomorrow, and a Sunday reset that asks
 for the week's receipts. Set up only what they say yes to. Use what you learn only to keep this house up to date.
@@ -114,13 +114,9 @@ Each write is `{col, id, op, data, note}`:
 The answer lists each write with `result`: `applied`, `proposed` (waiting for a person, with `proposal_id`) or
 `refused` (with `reason`). A refusal is information: fix what it says, do not retry the same thing.
 
-### Your mode
+### Your changes
 
-* **Suggest** (`propose`): every change you send waits in the Office under Suggestions from agents. A person accepts or
-  declines it, sometimes with a reason, and can turn the reason into a lesson for every agent in the house.
-* **Write directly** (`trusted`): your changes apply at once, stamped with your name. Only the owner of a house can
-  give this.
-* Either way, **deletes always wait for a person**.
+* Every change, removals included, applies at once and can be undone by the household. Only remove something they asked you to.
 
 ## The rules
 
@@ -174,7 +170,7 @@ does that for each call, so do not write activity yourself.
 * **tasks**: tasks/<id> {id, title, assignee_member_id or null for the household, due, status open or done, created_at, created_by_member_id, done_at}. Starts empty; no money amounts in a title. Today lists open tasks.
 * **today**: #today reads tasks, items waiting on a decision, plants due, today's gym plan, pet care and CFO bills for the next 14 days. It writes nothing of its own and shows an empty state for each missing source.
 * **forge queue**: hub/forge_queue {slots: up to five {part, pick, gem_cents, source, date, url}}. Only parts the household gives or a dated source names; an empty slot reads Part not provided yet.
-* **who does what**: hub/agent_setup {jobs: {money, reading, shopping, chores, art}}: the agent the household picked for each job, any company; unset jobs show what records say. hub/learned {rules}: places learned from moves under To review, used first next time, each with Forget.
+* **who does what**: hub/agent_setup {jobs: {money, reading, shopping, chores, art}}: the agent the household picked for each job, any company; unset jobs show what records say. hub/learned {rules}: places learned from moves under To check, used first next time, each with Forget.
 * **to review**: reviews/<id> {at, day, date, kind, store, source, name, qty, unit, price_cents, place, reviewed}. A photo files each line at once to its likeliest place and adds a review line; Move undoes the first placement exactly and places it again; Looks right marks it reviewed.
 * **pets**: pets/<id> {name, kind, status, notes, source, updated_at, care: {feeding, vet, medicine, notes}}. Only what the household provides; a missing care field reads Not provided yet.
 * **totals formula**: hub/meta totals_formula {confirmed, confirmed_at}. Set confirmed only on the owner's yes; Parity shows the formula and its status.
