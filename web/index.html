@@ -14,9 +14,10 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.33.0",built:"2026-12-05T05:16:56Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.34.0",built:"2026-12-05T05:56:40Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
+<script src="hosted/tester.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 
 <title>HomeHub</title>
@@ -1381,12 +1382,17 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.33.0";
+const APP_VERSION="0.34.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
   if(navigator.standalone) return "The iPhone home screen app";
   return sa?"The installed app":"The web page"; }
+function improveCard(){ if(!HOSTED) return ""; let on=false; try{on=localStorage.getItem("hh-tester")==="1";}catch(e){}
+  return `<section class="sec"><div class="sec-head"><h2>Help improve HomeHub</h2><span class="micro">Off unless you turn it on</span></div><div class="panel">
+   <p class="small">While this is on, HomeHub keeps short, contents free notes about what you did and where something was confusing or broke, and sends them to the team that builds it, so they can fix it. It never records what is inside your house: no items, money, notes, names, receipts or photos. You turn it on once; it will not ask again. Turn it off here any time.</p>
+   <label class="opt" style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-act="testertoggle" ${on?"checked":""}><span class="small"><b>${on?"On":"Off"}.</b> ${on?"Thank you for helping.":"Share what is confusing or broken."}</span></label>
+   </div></section>`; }
 function versionCard(){ const b=window.HOMEHUB_BUILD||{}, v=b.version||APP_VERSION;
   return `<section class="sec"><div class="sec-head"><h2>Which version is this?</h2><span class="micro">Updates arrive on their own</span></div><div class="panel"><div class="rows"><div class="row"><span class="r-main"><b class="small">HomeHub ${esc(v)}</b><span class="micro">${esc(runSurface())}${b.built?" · built "+esc(String(b.built).slice(0,10)):""}</span></span></div></div>${HOSTED?`<p class="small">Every phone gets the new version at the same time. ${guideName()} tells you when one is ready.</p><button class="btn red" type="button" data-act="checkupdate" style="align-self:flex-start">Check for a new version</button>`:`<p class="small">This is the web copy. The phone apps can be a version apart.</p>`}</div></section>`; }
 async function exportHouse(){ const dl=await getDownloads(); if(!dl){flash("Saving a file is not available in this view.");return;}
@@ -1568,7 +1574,7 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
   {k:"bells",n:"IV",t:"Bells and keys",sub:"Notifications and signing in",html:pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
-  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+weatherCard()+soundCard()+versionCard()},
+  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+weatherCard()+soundCard()+improveCard()+versionCard()},
   {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
 function workshopGrid(){ return `<section class="office">${[["#paintings","Studio desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting to be painted.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","Checks the house against its own rules.","--accent:var(--green)"],["#actions","Actions","How a connected assistant works with the house.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].filter(([h])=>!HOSTED||h==="#refresh"||h==="#inspo").map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
@@ -3167,7 +3173,7 @@ const PATH_CH=["Move in","Bring it to life","Make it yours"];
 const pathKey=()=>myUid()||"owner";
 function pathRec(){ const p=hub("path"), r=(p&&p.by&&p.by[pathKey()])||{}; let l={}; try{ l=JSON.parse(ls.get("hh-path")||"{}"); }catch(e){}
   return {skip:Object.assign({},l.skip,r.skip), mark:Object.assign({},l.mark,r.mark), welcomed:r.welcomed||l.welcomed||null, finished:r.finished||l.finished||null, hidden:r.hidden||l.hidden||null}; }
-async function pathSave(patch){ const cur=pathRec(), nx=Object.assign({},cur,patch,{skip:Object.assign({},cur.skip,patch.skip||{}),mark:Object.assign({},cur.mark,patch.mark||{})});
+async function pathSave(patch){ if(window.HHReport&&patch&&patch.mark) HHReport.ev("setup",{step:Object.keys(patch.mark)[0],kind:"mark"}); if(window.HHReport&&patch&&patch.skip) HHReport.ev("setup",{step:Object.keys(patch.skip)[0],kind:"skip"}); if(window.HHReport&&patch&&patch.finished) HHReport.ev("setup",{kind:"finished"}); const cur=pathRec(), nx=Object.assign({},cur,patch,{skip:Object.assign({},cur.skip,patch.skip||{}),mark:Object.assign({},cur.mark,patch.mark||{})});
   ls.set("hh-path",JSON.stringify(nx)); render();
   if(SAMPLE||canWrite===false||!db) return;
   try{ const p=hub("path"), by=Object.assign({},(p&&p.by)||{}); by[pathKey()]=nx; await db.doc("hub/path").set({by}); }catch(e){} }
@@ -3753,6 +3759,7 @@ document.addEventListener("click",async e=>{
     await W(async()=>{await db.doc("rooms/"+nid).set({id:nid,name,kind:b.dataset.k||"other",priority:nid,notes:"",created_at:new Date().toISOString()});await log("room",`New room: ${cl(name)}`);},name+" is a door off the foyer now."); return;}
   if(act==="pathdrop"){ const z=document.getElementById("drop"); if(z){ z.scrollIntoView({block:"center",behavior:"smooth"}); z.classList.remove("pulse"); void z.offsetWidth; z.classList.add("pulse"); } return;}
   if(act==="hintx"){ ls.set("hh-hint-"+b.dataset.v,"1"); render(); return;}
+  if(act==="testertoggle"){ const v=b.checked; if(window.HHReport) HHReport.set(v); else { try{localStorage.setItem("hh-tester",v?"1":"0");}catch(e){} } flash(v?"Thank you. HomeHub will share what is confusing or broken.":"Turned off. Nothing more is shared."); render(); return;}
 
   if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
   if(act==="otab"){ const t=b.dataset.t; ls.set("hh-office-tab",t); document.querySelectorAll(".book-toc .ribbon").forEach(x=>{const on=x.dataset.t===t; x.classList.toggle("on",on); x.setAttribute("aria-selected",on);}); document.querySelectorAll(".book-page .chapter").forEach(x=>x.hidden=x.id!=="ch-"+t); const pg=document.querySelector(".book-page"); if(pg&&pg.getBoundingClientRect().top<0) pg.scrollIntoView({behavior:"smooth",block:"start"}); return;}

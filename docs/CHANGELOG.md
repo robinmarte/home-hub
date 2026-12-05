@@ -8,6 +8,15 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.34.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **Help improve HomeHub (off by default).** A switch in the Office, under The guide, lets a tester share contents free
+  notes about what they did and where something was confusing or broke: which views they opened, how long a setup step
+  took, dead ends and errors. Never what is inside the house: no items, money, notes, names, receipts or photos, and no
+  keystrokes. Turned on once, it does not ask again, and it can be turned off any time. The privacy policy now says this
+  plainly.
+- Reports are kept for 30 days and are readable only by the team, and only once a private key is set.
+
 ## v0.33.0, Dec 5, 2026 (hosted, and live artifact)
 
 - **Your assistant sets up the house for you.** After you tap Allow, HomeHub hands you one message to paste into a new
