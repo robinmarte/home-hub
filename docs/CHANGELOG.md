@@ -8,6 +8,28 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.31.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tomo walks a new person through setting up, one step at a time.** Gio found the house overwhelming: four different
+  first run pieces were stacked on the foyer at once. They are replaced by one path. It opens with what the house can do
+  for you, then shows a single step in Tomo's words, saying why it matters and what it unlocks, with the one thing to tap:
+  name the house, open up your rooms (one tap each), bring your people in, drop in your first receipt, add one thing to
+  keep up with, connect the assistant you already use, let Tomo reach you, and meet the Piggy Bank. Steps already true tick
+  themselves, so someone joining a set up house sees only their own. Skip anything; hide it all; Tomo's bubble always
+  offers Finish setting up, and the house remembers where each person is on every device. Tomo's lantern intro now points
+  at the path first.
+- **A note from Tomo on each main page.** The first time you open Rooms, a room, Cart, Piggy Bank, Today, Chores, the
+  Office, Add, the Garden, What you own, Helpers or Care, one short card says what the page is for and the first thing to
+  do there. Tap it away and it stays away.
+- **The foyer starts calm.** The money and price cards wait until there is something to show instead of reading Unknown
+  and Never, and the old "bring your house in" nudge is gone.
+- **Neutral until you connect.** The app no longer names an AI company, an agent or one person by default. Money comes
+  from "your money keeper" and reading from "the house reader" until a household connects an assistant or picks one for
+  that job, and then its own name shows. Item pages, screenshots and the setup page no longer mention anyone by name.
+- **Plain words about where your house lives.** The Office no longer explains the services behind the app or what is not
+  finished yet, and the workshop's internal tools are gone from the phone apps. The privacy policy still names who stores
+  data, as a privacy policy must.
+
 ## v0.30.1, Dec 4, 2026 (hosted, and live artifact)
 
 - **The app opens again after the first visit.** Since v0.28.0, the part of the app that keeps a copy on the phone was

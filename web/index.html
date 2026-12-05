@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.30.1",built:"2026-12-05T03:44:22Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.31.0",built:"2026-12-05T03:59:39Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
@@ -402,6 +402,37 @@ a.row:hover{background:var(--panel2)}
 .win{display:flex;gap:12px;align-items:center}.win>div{flex:1;display:flex;flex-direction:column;gap:2px}.win .btn{flex:none;white-space:nowrap}
 .win .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--ink)}.win.ok .num{background:#7ea16a;color:#10150c;border-color:#7ea16a}.win.ok b{text-decoration:line-through;opacity:.6}
 .wins.done{flex-direction:row;align-items:center;gap:14px;animation:pop .4s}.wins.done div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+/* Tomo's path and page notes (v0.31.0): one card, one step at a time, Tomo's words first, one clear thing to tap */
+.path{position:relative;display:flex;flex-direction:column;gap:14px;margin:0 0 20px;padding:18px 18px 16px;border:2px solid var(--ink);border-radius:18px;background:var(--panel);box-shadow:0 4px 0 var(--rule),0 0 0 1px rgba(243,185,96,.08);animation:pop .35s}
+.path::before{content:"";position:absolute;inset:0;border-radius:16px;background:radial-gradient(60% 50% at 12% 0,rgba(243,185,96,.16),transparent 70%);pointer-events:none}
+.path-head{display:flex;gap:12px;align-items:flex-start}.path-head>div{flex:1;min-width:0}.path-head h2{margin:2px 0 0;line-height:1.15}.path-head p{margin:6px 0 0}
+.path-head img{flex:none;filter:drop-shadow(0 0 12px rgba(255,205,130,.35))}
+.path .gx{flex:none}
+.path-bar{height:6px;border-radius:99px;background:rgba(127,110,80,.2);overflow:hidden}.path-bar i{display:block;height:100%;background:linear-gradient(90deg,#b0813a,#e0b878);transition:width .5s}
+.path .say{margin:0;font-size:16px;line-height:1.6}
+.path-do{display:flex;flex-direction:column;gap:10px}
+.pathform{display:flex;flex-direction:column;gap:10px}.pathform .field{display:flex;flex-direction:column;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px var(--f-body);padding:10px 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:inherit;cursor:pointer;min-height:44px}
+.chip.on{background:rgba(120,150,100,.22);border-color:transparent;cursor:default;display:inline-flex;align-items:center}
+.chip:not(.on):active{transform:translateY(1px)}
+.pathmore summary{cursor:pointer;padding:6px 0}
+.path>.glink{align-self:flex-start}
+.path-list{list-style:none;margin:4px 0 0;padding:12px 0 0;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:2px}
+.path-list button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:7px 4px;border-radius:10px;cursor:pointer;font-size:15px}
+.path-list button:focus-visible{outline:2px solid var(--brass,#d9b77e)}
+.path-list .num{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700;opacity:.7}
+.path-list li.now button{font-weight:700}.path-list li.now .num{opacity:1;background:#e0b878;color:#2a1f19;border-color:transparent}
+.path-list li.ok button{opacity:.55;cursor:default}.path-list li.ok .num{background:rgba(120,150,100,.35);border-color:transparent;opacity:1}
+.path-list li.skipped button{opacity:.7}.path-list .micro{margin-left:auto}
+.path.welcome .promises{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.promises li{display:flex;gap:12px;align-items:flex-start}.promises li img{flex:none}.promises li>span{display:flex;flex-direction:column;gap:2px}
+.path.lit{animation:pop .45s}
+.hint{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--rule);background:var(--panel)}
+.hint>div{flex:1;min-width:0}.hint p{margin:4px 0 0;line-height:1.55}.hint img{flex:none}
+#drop.pulse{animation:dropPulse 1.6s ease-out 2}
+@keyframes dropPulse{0%{box-shadow:0 0 0 0 rgba(243,185,96,.7);border-radius:18px}100%{box-shadow:0 0 0 22px rgba(243,185,96,0);border-radius:18px}}
+@media (prefers-reduced-motion: reduce){.path,.path.lit{animation:none}#drop.pulse{animation:none;outline:3px solid #e0b878;outline-offset:4px}}
 @media (max-width:600px){.win{flex-wrap:wrap}.win .btn{width:100%;text-align:center}}
 @media (prefers-reduced-motion: reduce){.wins.done{animation:none}.wins-bar i{transition:none}}
 
@@ -1255,18 +1286,18 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${EMPTY_HOUSE?setupFlow():""}${awayCard()}${firstWins()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${pathHTML()}${awayCard()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
-  html+=`<section class="glance">
+  if(realOf(S.items).length||CFO.vault()||lr) html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
     <a class="gcard" href="#bank" style="--accent:var(--oxblood)"><span class="eyebrow">In the vault</span><span class="big num">${vault?money(vault.cents):"Unknown"}</span><span class="micro">${vault?`As of ${esc(fd(vault.as_of))} · from the CFO`:"No CFO figure on file"}</span></a>
     <a class="gcard" href="#cart-decisions" style="--accent:var(--red)"><span class="eyebrow">Waiting on you</span><span class="big num">${dq.length}<small> decisions</small></span><span class="micro">${G.length?`${G.length} head to head · `:""}things with no verdict yet</span></a>
     <a class="gcard" href="#refresh" style="--accent:var(--brass)"><span class="eyebrow">Prices</span><span class="big">${lr?esc(fd(lr.ran_at).replace(/, \d{4}$/,"")):"Never"}</span><span class="micro">Last checked${unchecked?` · ${unchecked} still unchecked`:""}</span></a></section>`;
-  html+=`<section class="split"><div class="sec"><div class="sec-head"><h2>${EMPTY_HOUSE&&hub("household")?.name?T(hub("household").name):"The household"}</h2><label class="micro usetab">Using this tab: <select data-act="setme" aria-label="Who is using this tab"><option value="">Choose</option>${meOpts()}</select></label></div><div class="members" style="grid-template-columns:1fr">${mem.map(m=>{
+  html+=`<section class="split"><div class="sec"><div class="sec-head"><h2>${EMPTY_HOUSE&&hub("household")?.name?T(hub("household").name):"The household"}</h2>${HOSTED&&myUid()?"":`<label class="micro usetab">Using this tab: <select data-act="setme" aria-label="Who is using this tab"><option value="">Choose</option>${meOpts()}</select></label>`}</div><div class="members" style="grid-template-columns:1fr">${mem.map(m=>{
     const f=live.filter(i=>String(i.for_member_id)===String(m.id)).length, fr=live.filter(i=>String(i.from_member_id)===String(m.id)).length;
     return `<a class="member" href="#member-${m.id}"><span class="who">${esc(cl(m.name))}</span><span class="counts"><span class="micro">${esc(cl(m.relation))}</span><br><span class="small num">${f} for · ${fr} found</span></span></a>`}).join("")}
     <a class="member" href="#member-household"><span class="who" style="font-size:34px">Household</span><span class="counts"><span class="micro">Shared</span><br><span class="small num">${live.filter(i=>i.for_member_id==null).length} for</span></span></a></div></div>
-    <div class="sec"><div class="sec-head"><h2>Lately</h2><span class="micro">Mockups, verdicts, price checks</span></div>${activityRows(6)}</div></section>`;
+    <div class="sec"><div class="sec-head"><h2>Lately</h2><span class="micro">What changed in the house</span></div>${activityRows(6)}</div></section>`;
   return html;
 };
 const GEM_RULES=`You are the HomeHub Studio. Each time, I attach a real photo of a room in my home, and you paint THAT room as one image.
@@ -1319,7 +1350,7 @@ function pushAlerts(){ const L=[], now=Date.now(), g=guideName(), days={};
   openTasks().forEach(x=>put(x.due,cl(x.title||x.name||"a chore")));
   openMaint().forEach(x=>put(x.due,cl(x.title||x.name||"house care")));
   S.plants.forEach(p=>put(p.next_due,"water "+cl(p.name)));
-  if(CFO.status().ok) CFO.bills().forEach(b=>{ const w=d(b.date); if(w){ w.setDate(w.getDate()-2); put(localISO(w),`bill in two days: ${cl(b.bill)}${b.amount_cents!=null?", "+money(b.amount_cents):""} (CFO, as of ${fd(b.as_of)})`); } });
+  if(CFO.status().ok) CFO.bills().forEach(b=>{ const w=d(b.date); if(w){ w.setDate(w.getDate()-2); put(localISO(w),`bill in two days: ${cl(b.bill)}${b.amount_cents!=null?", "+money(b.amount_cents):""} (${MoneyWho()}, as of ${fd(b.as_of)})`); } });
   Object.keys(days).sort().forEach(iso=>{ const when=at9(iso), t=when&&when.getTime(); if(!t||t<=now-36e5||t>=now+30*864e5) return;
     const l=days[iso], n=l.length, cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
     const body=(window.HOMEHUB_HOUSEHOLD||{}).private?`${n} thing${n===1?"":"s"} due today.`:n===1?"Today: "+l[0]:cap(l.slice(0,3).join(", "))+(n>3?`, and ${n-3} more`:"");
@@ -1337,21 +1368,21 @@ async function pushOn(){ const reg=await pushReg(); if(!reg){ flash("This phone 
 async function pushReplan(){ if(!HOSTED||ls.get("hh-push")!=="1") return; if(Date.now()-Number(ls.get("hh-push-plan")||0)<30*60e3) return; ls.set("hh-push-plan",String(Date.now()));
   try{ const reg=await pushReg(); const sub=reg&&await reg.pushManager.getSubscription(); if(sub) await pushPost("plan",{subscription:sub.toJSON(),alerts:pushAlerts()}); }catch(e){} }
 function pushCard(){ if(!HOSTED) return ""; const on=ls.get("hh-push")==="1", installed=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
-  return `<section class="sec"><div class="sec-head"><h2>Notifications</h2><span class="micro">${on?"On for this phone":"Off"}</span></div><div class="panel"><p class="small">${guideName()} rings this phone once at 9 AM on a day something is due, with the whole day in one line: chores, plants, and a bill two days before the CFO says it lands. ${installed?"":"On an iPhone, add HomeHub to the home screen first (Share, then Add to Home Screen) and open it from there."}</p><button class="btn red" type="button" data-act="pushon" style="align-self:flex-start">${on?"Send a test and refresh the plan":"Let "+esc(guideName())+" ring my phone"}</button></div></section>`; }
+  return `<section class="sec"><div class="sec-head"><h2>Notifications</h2><span class="micro">${on?"On for this phone":"Off"}</span></div><div class="panel"><p class="small">${guideName()} rings this phone once at 9 AM on a day something is due, with the whole day in one line: chores, plants, and a bill two days before it is due. ${installed?"":"On an iPhone, add HomeHub to the home screen first (Share, then Add to Home Screen) and open it from there."}</p><button class="btn red" type="button" data-act="pushon" style="align-self:flex-start">${on?"Send a test and refresh the plan":"Let "+esc(guideName())+" ring my phone"}</button></div></section>`; }
 /* moving a house (v0.7.1, Dec 3, 2026): the claude.ai version saves the whole house, paintings and photos included,
    into one file on the person's own device; the hosted version brings that file in. Nothing passes through anyone else. */
 const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.30.1";
+const APP_VERSION="0.31.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
   if(navigator.standalone) return "The iPhone home screen app";
   return sa?"The installed app":"The web page"; }
 function versionCard(){ const b=window.HOMEHUB_BUILD||{}, v=b.version||APP_VERSION;
-  return `<section class="sec"><div class="sec-head"><h2>Which version is this?</h2><span class="micro">So every copy can be tested the same way</span></div><div class="panel"><div class="rows"><div class="row"><span class="r-main"><b class="small">HomeHub ${esc(v)}</b><span class="micro">${esc(runSurface())}${b.built?" · built "+esc(String(b.built).slice(0,10)):""}</span></span></div></div>${HOSTED?`<p class="small">The Android app and the iPhone home screen app load this same site, so a new version reaches both at once. ${guideName()} tells you when one is ready.</p><button class="btn red" type="button" data-act="checkupdate" style="align-self:flex-start">Check for a new version</button>`:`<p class="small">This is the Claude copy. The phone apps can be a version apart.</p>`}</div></section>`; }
+  return `<section class="sec"><div class="sec-head"><h2>Which version is this?</h2><span class="micro">Updates arrive on their own</span></div><div class="panel"><div class="rows"><div class="row"><span class="r-main"><b class="small">HomeHub ${esc(v)}</b><span class="micro">${esc(runSurface())}${b.built?" · built "+esc(String(b.built).slice(0,10)):""}</span></span></div></div>${HOSTED?`<p class="small">Every phone gets the new version at the same time. ${guideName()} tells you when one is ready.</p><button class="btn red" type="button" data-act="checkupdate" style="align-self:flex-start">Check for a new version</button>`:`<p class="small">This is the web copy. The phone apps can be a version apart.</p>`}</div></section>`; }
 async function exportHouse(){ const dl=await getDownloads(); if(!dl){flash("Saving a file is not available in this view.");return;}
   flash("Packing the house. Paintings take a moment.");
   const out={format:"homehub-house",version:1,exported_at:new Date().toISOString(),collections:{},files:{}};
@@ -1359,7 +1390,7 @@ async function exportHouse(){ const dl=await getDownloads(); if(!dl){flash("Savi
   const urls=new Set(); S.room_photos.forEach(x=>x.url&&urls.add(x.url)); S.mockups.forEach(x=>{x.after_url&&urls.add(x.after_url);x.before_url&&urls.add(x.before_url);}); S.items.forEach(x=>x.image_url&&urls.add(x.image_url));
   for(const u of urls){ if(!/^\/_blob\//.test(u)) continue; try{ const bl=await fetch(u).then(r=>r.blob()); out.files[u]=await new Promise(res=>{const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(bl);}); }catch(e){} }
   const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
-  try{ await dl.save({filename:"homehub-house-"+today()+".json",data:blob}); flash("Saved. Open the hosted HomeHub and bring it in from the Office."); }catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save the file."); } }
+  try{ await dl.save({filename:"homehub-house-"+today()+".json",data:blob}); flash("Saved. Bring it into your other HomeHub from its Office."); }catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save the file."); } }
 async function importHouse(file){ let j=null; try{ j=JSON.parse(await file.text()); }catch(e){} if(!j||j.format!=="homehub-house"){flash("That is not a HomeHub house file.");return;}
   const have=COLS.reduce((n,c)=>n+(S[c]||[]).length,0); if(have>3&&!confirm("This house already has things in it. Bring the file in on top of them?")) return;
   flash("Bringing the house in. Paintings first.");
@@ -1408,20 +1439,20 @@ Start every session with this call, then follow the playbook for your job, the g
 curl -s ${cfg.url}/rest/v1/rpc/agent_hello -H "apikey: ${cfg.anonKey}" -H "Authorization: Bearer ${cfg.anonKey}" -H "Content-Type: application/json" -d '{"agent_key": "${k.key}"}'
 
 The full guide: ${location.origin}${location.pathname.replace(/[^/]*$/,"")}agents.md
-If that call is blocked before it reaches the house, the domain ${String(cfg.url||"").replace(/^https?:\/\//,"")} must be allowed in your network settings (in Claude: Settings, then Capabilities).`; }
+If that call is blocked before it reaches the house, the domain ${String(cfg.url||"").replace(/^https?:\/\//,"")} must be allowed in your assistant's network settings.`; }
 function agentKeysCard(){ if(!HOSTED) return ""; const me=window.HOMEHUB_HOUSEHOLD||{}, owner=me.role==="owner", viewer=me.role==="viewer";
-  if(me.private) return `<section class="sec" id="agentkeys"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">Through your own computer</span></div><div class="panel"><p class="small">Agents reach a private house through your own computer, which holds the key. Same rules: changes wait for you.</p><ol class="small" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px"><li>On that computer: <code>node connector/homehub-home.mjs setup</code> (once), then <code>node connector/homehub-home.mjs start</code>.</li><li>In a second window: <code>tailscale funnel 8787</code>.</li><li>In Muse: add the address it shows, with <code>/mcp</code> on the end, and type the pairing code the connector printed.</li></ol><p class="micro">The full steps are in the studio repo, docs/home-connector.md.</p></div></section>`;
+  if(me.private) return `<section class="sec" id="agentkeys"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">Private houses</span></div><div class="panel"><p class="small">A private house keeps its key on your own devices, so assistants cannot reach it from here. If you want an assistant to help keep the house, use it in one of your regular houses.</p></div></section>`;
   if(agentKeys===null) loadAgentKeys();
   const K=Array.isArray(agentKeys)?agentKeys:[], on=K.filter(k=>!k.revoked_at);
   return `<section class="sec" id="connect"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">${on.length} connected</span></div>
    ${newAgentKey?`<div class="panel"><b>${esc(newAgentKey.name)} is connected.</b><p class="small">Paste this to the agent now. It is shown only once.</p><div class="field"><label for="agentpaste">Message for the agent</label><textarea id="agentpaste" readonly rows="9">${esc(agentPaste(newAgentKey))}</textarea></div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(agentPaste(newAgentKey))}">Copy the message</button><button class="btn ghost" type="button" data-act="agentdone">Done</button></div></div>`:""}
-   ${viewer?`<div class="panel"><p class="small">People who can only look at this house cannot connect agents.</p></div>`:`<div class="panel"><b>The easy way: one address</b><p class="small">Paste this into your agent as a custom connector, then tap Allow when HomeHub opens.</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button></div></div>
-   <details class="panel"><summary class="small"><b>For an agent without connectors: make a key</b></summary><form data-form="agentnew" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><p class="small">Give an agent its own key. It can never pay or order, and nothing is deleted without you.</p>
-   <div class="field"><label for="agname">Agent's name</label><input type="text" id="agname" maxlength="40" placeholder="For example, Muse" required></div>
-   <div class="field"><label>Its job</label><label class="small"><input type="checkbox" id="agkeeper" checked> Household keeper: chores, wants, receipts, what you own</label>${owner?`<label class="small"><input type="checkbox" id="agmoney"> Money keeper: the house's CFO, balances, budgets and bills with their dates</label>`:""}</div>
+   ${viewer?`<div class="panel"><p class="small">People who can only look at this house cannot connect agents.</p></div>`:`<div class="panel"><b>The easy way: one address</b><p class="small">In your assistant's app, find where it adds connectors (sometimes called integrations or tools), add a custom one, and paste this address. When HomeHub opens, check it shows your name and tap Allow.</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button></div></div>
+   <details class="panel"><summary class="small"><b>Assistant has no connectors? Give it a key instead</b></summary><form data-form="agentnew" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><p class="small">Give your assistant its own key. It can never pay or order, and nothing is deleted without you.</p>
+   <div class="field"><label for="agname">What you call it</label><input type="text" id="agname" maxlength="40" placeholder="What you call your assistant" required></div>
+   <div class="field"><label>Its job</label><label class="small"><input type="checkbox" id="agkeeper" checked> Household keeper: chores, wants, receipts, what you own</label>${owner?`<label class="small"><input type="checkbox" id="agmoney"> Money keeper: savings, budgets and bills, each with its date</label>`:""}</div>
    <div class="field"><label for="agmode">How it works with you</label><select id="agmode"><option value="propose">Ask us first</option>${owner?`<option value="trusted">Just do it</option>`:""}</select></div>
    <button class="btn red" type="submit" style="align-self:flex-start">Make its key</button></form></details>`}
-   ${agentKeys&&agentKeys.error?`<div class="callout"><b>Agent keys are not set up on this house yet.</b><span>${esc(cl(agentKeys.error))}</span></div>`:K.length?`<div class="rows">${K.map(k=>`<div class="row"><span class="r-main"><b class="small">${esc(k.name)}</b><span class="micro">${agentJobs(k.roles)} · ${k.mode==="trusted"?"Just does it":"Asks first"} · ${k.revoked_at?"Turned off "+esc(fd(k.revoked_at)):k.last_used_at?"Last heard "+esc(fdt(k.last_used_at)):"Not used yet"}</span></span>${k.revoked_at||!(owner||k.mine)?"":`<button class="btn ghost" type="button" data-act="agentrevoke" data-k="${esc(k.id)}" data-n="${esc(k.name)}">Turn off</button>`}</div>`).join("")}</div>`:""}</section>`; }
+   ${agentKeys&&agentKeys.error?`<div class="callout"><b>Assistants could not be listed just now.</b><span>Close the Office and open it again in a moment.</span></div>`:K.length?`<div class="rows">${K.map(k=>`<div class="row"><span class="r-main"><b class="small">${esc(k.name)}</b><span class="micro">${agentJobs(k.roles)} · ${k.mode==="trusted"?"Just does it":"Asks first"} · ${k.revoked_at?"Turned off "+esc(fd(k.revoked_at)):k.last_used_at?"Last heard "+esc(fdt(k.last_used_at)):"Not used yet"}</span></span>${k.revoked_at||!(owner||k.mine)?"":`<button class="btn ghost" type="button" data-act="agentrevoke" data-k="${esc(k.id)}" data-n="${esc(k.name)}">Turn off</button>`}</div>`).join("")}</div>`:""}</section>`; }
 /* suggestions from agents: each one shows what it would change; a person accepts or declines, with a reason the agent
    gets back on its next hello. "Teach every agent" saves the reason as a house lesson all agents receive. */
 const AG_OP={set:"Add",update:"Change",delete:"Remove"};
@@ -1484,7 +1515,7 @@ function showRecovery(code,next){ const el=document.createElement("div"); el.cla
     if(w==="save"){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["HomeHub private house recovery code\n\n"+code+"\n\nKeep this safe. Anyone with it can open the house.\n"],{type:"text/plain"})); a.download="HomeHub recovery code.txt"; a.click(); }
     if(w==="done"){ el.remove(); next&&next(); } }); }
 function guideCard(){ return `<section class="sec"><div class="sec-head"><h2>Your house guide</h2><span class="micro">The little lantern in the foyer</span></div><form class="panel" data-form="guidename" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap"><img src="${kitSrc("guide-wave")}" width="64" height="64" alt=""><div class="field" style="flex:1 1 180px"><label for="gname">Name</label><input type="text" id="gname" maxlength="24" value="${esc(guideName())}"></div><button class="btn red" type="submit">Save</button></form></section>`; }
-function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To the hosted HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Save a copy in the Claude version of HomeHub, then pick that file here. Everything comes along.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves the whole house into one file on this device. Keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
+function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To another HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Save a copy from your other HomeHub, then pick that file here. Everything comes along.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves the whole house into one file on this device. Keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
 /* The Office as an archaeologist's study (v0.13.0, Robin, Dec 3, 2026: "make the office and this whole thing feel like you're
    opening a master book on the main desk of the office in a archeologist vibe office with wooden accents and grand globes and
    a chair and desk where the book is. within the book there can be tabs for all these master settings"). The scene is drawn
@@ -1515,15 +1546,15 @@ function studySVG(){ return `<svg class="study-art" viewBox="0 0 1200 340" prese
  <g transform="translate(1110 270)" fill="none" stroke="#b8955a" stroke-width="2.5"><path d="M0 0a4 4 0 0 1 8 0a8 8 0 0 1-16 0a12 12 0 0 1 24 0a16 16 0 0 1-32 0"/></g>
 </svg>`; }
 function vaultCard(){ const pv=(window.HOMEHUB_HOUSEHOLD||{}).private, rm=(()=>{let m=null; try{m=localStorage.getItem("hh-reader");}catch(e){} return m||(pv?"device":"cloud");})();
-  const reader=HOSTED?`<form class="panel" data-form="readermode"><b class="small">Reading receipts</b><label class="small"><input type="radio" name="rmode" value="device" ${rm==="device"?"checked":""}> On this device. Free and private; the picture never leaves. Plainer: you sort more by hand.</label><label class="small"><input type="radio" name="rmode" value="cloud" ${rm==="cloud"?"checked":""}> HomeHub's cloud reader. Smarter; the picture is sent to Cloudflare's AI service to be read and is not kept.${pv?" In this private house it asks you each time.":""}</label><div class="btns"><button class="btn" type="submit">Save</button></div></form>`:"";
+  const reader=HOSTED?`<form class="panel" data-form="readermode"><b class="small">Reading receipts</b><label class="small"><input type="radio" name="rmode" value="device" ${rm==="device"?"checked":""}> On this device. Free and private; the picture never leaves. Plainer: you sort more by hand.</label><label class="small"><input type="radio" name="rmode" value="cloud" ${rm==="cloud"?"checked":""}> HomeHub's reader. Smarter; the picture is read online and is not kept.${pv?" In this private house it asks you each time.":""}</label><div class="btns"><button class="btn" type="submit">Save</button></div></form>`:"";
   if(pv) return `<section class="sec" id="vault"><div class="sec-head"><h2>This house is private</h2><span class="micro">Locked with your household's key</span></div><div class="panel">
    <p class="small">Everything here is sealed on your devices before it is sent. Nobody at HomeHub can read it.</p>
    <div class="btns">${window.PublicKeyCredential?`<button class="btn red" type="button" data-act="vaultpk">Open it with ${esc(faceWord())} too</button>`:""}<button class="btn" type="button" data-act="vaultcode">Show the recovery code</button><button class="btn ghost" type="button" data-act="vaultlock">Lock this device</button></div></div>
    <form class="panel" data-form="vaultpass" autocomplete="off"><b class="small">Your passphrase</b><p class="small">Opens this house on your other devices. Set it, or change it, here.</p><div class="field"><label for="vpn1">New passphrase</label><input type="password" id="vpn1" autocomplete="new-password"></div><div class="field"><label for="vpn2">Again</label><input type="password" id="vpn2" autocomplete="new-password"></div><div class="btns"><button class="btn" type="submit">Save</button></div></form>${reader}</section>`;
-  return `<section class="sec" id="vault"><div class="sec-head"><h2>Where your house lives</h2><span class="micro">Plainly, today</span></div><div class="panel">
-  <p class="small">${HOSTED?"Your records and pictures are kept on Supabase, behind rules that let only the people in this house read them. The app runs on Cloudflare. Nobody at HomeHub reads your house, but today the service could, so we do not call it a private vault yet.":"This copy keeps your house inside your Claude account, readable only by you and the people you share the artifact with."}</p>
-  <p class="small"><b>On this device:</b> ${HOSTED?"HomeHub keeps a full copy of this house in this browser. It opens at once, works with no connection, and sends what you changed offline when you are back. Signing out clears it.":"The claude.ai copy has no offline mode."}</p>
-  <p class="small"><b>Want it locked?</b> Start a private house in Houses and people. It is encrypted on your devices with a key only your household holds, and receipts are read right on the device.</p></div>${reader}</section>`; }
+  return `<section class="sec" id="vault"><div class="sec-head"><h2>Where your house lives</h2><span class="micro">Only for the people you invite</span></div><div class="panel">
+  <p class="small">${HOSTED?"Your records and pictures are kept for you and the people you invite. Only members of this house can open it, and each person signs in with their own account.":"This copy keeps your house in your own account, readable only by you and the people you share it with."}</p>
+  <p class="small"><b>On this device:</b> ${HOSTED?"This phone keeps a copy of the house, so it opens at once and works with no signal. What you change offline goes up when you are back. Signing out clears it.":"This copy needs a connection."}</p>
+  <p class="small"><b>Want it locked down?</b> Start a private house in Houses and people. It is locked with a key only your household holds, and receipts are read right on your phone.</p></div>${reader}</section>`; }
 const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"waiting",n:"I",t:"Waiting for you",sub:"Suggestions from your agents, and this week's letter",badge:aw,html:letterTeaser()+proposalsCard()},
   {k:"house",n:"II",t:"Houses and people",sub:"Your houses, and who lives in them",html:whoCard()+housesCard()+inviteCard()},
@@ -1531,9 +1562,9 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"bells",n:"IV",t:"Bells and keys",sub:"Notifications and signing in",html:pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
   {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+weatherCard()+soundCard()+versionCard()},
-  {k:"workshop",n:"VII",t:"The workshop",sub:"Behind the scenes, kept honest",html:`<section class="sec"><p class="small muted">Price freshness, the parity check, the studio, and how the operating agents drive the hub.</p></section>`+workshopGrid()}
+  {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
-function workshopGrid(){ return `<section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
+function workshopGrid(){ return `<section class="office">${[["#paintings","Studio desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting to be painted.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","Checks the house against its own rules.","--accent:var(--green)"],["#actions","Actions","How a connected assistant works with the house.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].filter(([h])=>!HOSTED||h==="#refresh"||h==="#inspo").map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
 function officeTab(a,CH){ const want=a||ls.get("hh-office-tab")||(CH[0]&&CH[0].badge?"waiting":""); return (CH.find(c=>c.k===want)||CH[0]).k; }
 V.office=(a)=>{ const CH=OFFICE_CH(), cur=officeTab(a,CH), hn=(window.HOMEHUB_HOUSEHOLD||{}).name||hub("household")?.name;
   return `<section class="study" aria-label="The office">${studySVG()}<img class="study-paint" src="kit/study.webp" alt="" onerror="this.remove()"><div class="study-cap"><span class="eyebrow">The office</span><h1>The master book</h1><p class="small">Every setting for ${hn?esc(cl(hn)):"this house"}, kept in one book on the desk.</p></div></section>
@@ -1615,9 +1646,9 @@ function paintStatus(){ return painting?`<div class="callout brass" id="paintbox
 async function paintPhoto(x){
   if(painting){flash("One painting at a time. This one is still going.");return;}
   if(!need()) return;
-  const sm=await getSample(); if(!sm){flash("Painting needs Claude, which is not available in this view.");return;}
+  const sm=await getSample(); if(!sm){flash("Painting is not available in this view.");return;}
   if(!assets){flash("Painting needs file storage, which is not available in this view.");return;}
-  painting={pid:x._id,room:room(x.room_id)?.name||"room",angle:x.angle||"",msg:"Looking at the photo. Claude thinks before it paints, so this takes a minute or two."}; render();
+  painting={pid:x._id,room:room(x.room_id)?.name||"room",angle:x.angle||"",msg:"Looking at the photo. A careful sketch takes a minute or two."}; render();
   const setMsg=t=>{painting&&(painting.msg=t); const el=document.getElementById("paintmsg"); if(el) el.textContent=t;};
   try{
     const lim=await sm.limits().catch(()=>null); if(!lim?.images) throw {code:"images_unavailable"};
@@ -1634,18 +1665,18 @@ async function paintPhoto(x){
     painting=null; flash("Painted. It is the cover now."); render();
   }catch(e){
     const c=e&&e.code; painting=null; render();
-    flash(c==="not_granted"?"Painting needs your OK to use Claude. It was declined for this visit.":c==="rate_limited"?"Claude is busy. Try again in a few minutes.":c==="bad_svg"?"The painting came back unusable. Try again.":c==="images_unavailable"?"This view cannot send photos to Claude.":"The painting did not finish. Try again.");
+    flash(c==="not_granted"?"Painting needs your OK. It was declined for this visit.":c==="rate_limited"?"The reader is busy. Try again in a few minutes.":c==="bad_svg"?"The painting came back unusable. Try again.":c==="images_unavailable"?"This view cannot send photos to be painted.":"The painting did not finish. Try again.");
   }
 }
 function roomPhotosBlock(r,Z){
   const P=photosOf(r.id); const zoneOpts=`<option value="">Whole room</option>`+Z.map(z=>`<option value="${z.id}">${T(z.name)}</option>`).join("");
   const figs=P.map(x=>{const zn=x.zone_id!=null?cl(zone(x.zone_id)?.name||""):"Whole room";
-    const status=x.kind==="painting"?(/gemini/i.test(x.source||"")?"painted by Gemini":/HomeHub by Claude/.test(x.source||"")?"quick sketch by Claude":"painting")+(x.from_photo_id!=null?", from photo "+x.from_photo_id:", from a description of the room"):painting&&painting.pid===x._id?"Claude is sketching it now":x.painting==="requested"||x.painting==="sent"?"waiting on the Gemini desk":x.painting==="done"?"photo, painted":"photo";
-    return `<figure><div class="${x.kind!=="painting"?"lit":""}" style="position:relative">${coverImg(x)}</div><figcaption><b>${T(x.angle||"Untitled angle")}</b><span class="micro">${esc(zn)} · ${esc(status)}${x.created_at?" · "+esc(fd(x.created_at)):""}</span>${x.kind!=="painting"?`<span class="btns">${x.painting!=="requested"&&x.painting!=="sent"?`<button class="btn red" style="padding:5px 12px" data-act="paintreq" data-pid="${esc(x._id)}">${x.painting==="done"?"Paint again with Gemini":"Paint with Gemini"}</button>`:`<a class="btn red" style="padding:5px 12px" href="#paintings">Open the Gemini desk</a>`}<button class="btn ghost" style="padding:5px 12px" data-act="paintnow" data-pid="${esc(x._id)}" ${painting?"disabled":""}>Quick sketch</button></span>`:""}</figcaption></figure>`}).join("");
+    const status=x.kind==="painting"?(/gemini/i.test(x.source||"")?"painted by Gemini":/HomeHub by Claude/.test(x.source||"")?"quick sketch":"painting")+(x.from_photo_id!=null?", from photo "+x.from_photo_id:", from a description of the room"):painting&&painting.pid===x._id?"sketching it now":x.painting==="requested"||x.painting==="sent"?"waiting on the studio desk":x.painting==="done"?"photo, painted":"photo";
+    return `<figure><div class="${x.kind!=="painting"?"lit":""}" style="position:relative">${coverImg(x)}</div><figcaption><b>${T(x.angle||"Untitled angle")}</b><span class="micro">${esc(zn)} · ${esc(status)}${x.created_at?" · "+esc(fd(x.created_at)):""}</span>${x.kind!=="painting"?`<span class="btns">${x.painting!=="requested"&&x.painting!=="sent"?`<button class="btn red" style="padding:5px 12px" data-act="paintreq" data-pid="${esc(x._id)}">${x.painting==="done"?"Paint it again":"Paint it"}</button>`:`<a class="btn red" style="padding:5px 12px" href="#paintings">Open the studio desk</a>`}<button class="btn ghost" style="padding:5px 12px" data-act="paintnow" data-pid="${esc(x._id)}" ${painting?"disabled":""}>Quick sketch</button></span>`:""}</figcaption></figure>`}).join("");
   return `<section class="sec">${paintStatus()}<div class="sec-head"><h2>The room as it really is</h2><span class="micro">${P.length} photo${P.length===1?"":"s"} · newest one becomes the cover</span></div>
    ${P.length?`<div class="mock">${figs}</div>`:`<div class="empty"><b>No photos of this room yet.</b><span>Add one below and it becomes this room's cover, and its door in the foyer.</span></div>`}
    <form class="panel" data-form="roomphoto" data-rid="${r.id}"><h3>Add a photo of this room</h3><div class="form"><div class="field"><label for="rpfile">Photo</label><input type="file" id="rpfile" accept="image/*" required></div><div class="field"><label for="rpangle">Angle</label><input type="text" id="rpangle" placeholder="From the doorway"></div>${Z.length?`<div class="field"><label for="rpzone">Zone</label><select id="rpzone">${zoneOpts}</select></div>`:""}</div>
-   <div class="btns"><button class="btn red" type="submit">Add photo</button></div><p class="micro">Shoot the room straight on if you can. People are left out of the painting. The photo shows right away and lands on the Gemini desk in the Office; once Gemini's painting is dropped back in, it takes over as the cover. Quick sketch gives you a rough painting right now from Claude.</p></form></section>`;
+   <div class="btns"><button class="btn red" type="submit">Add photo</button></div><p class="micro">Shoot the room straight on if you can. People are left out of the painting. The photo shows right away and lands on the studio desk in the Office; once its painting is dropped back in, it takes over as the cover. Quick sketch gives you a rough painting right now.</p></form></section>`;
 }
 function mocks(M,label){ if(!M.length) return ""; M=M.slice().sort((a,b)=>a.id-b.id);
   return `<section class="sec"><div class="sec-head"><h2>${esc(label)}</h2><span class="micro">Series · ${M.length} renders</span></div><div class="series mock">${M.map(mockFig).join("")}</div></section>`;}
@@ -1757,8 +1788,8 @@ function kitchenBlock(r){
   const gday=Object.entries(wd).sort((a,b)=>b[1]-a[1])[0]?.[0];
   const due=hub("meta")?.kitchen_due || (last?ageDays(last.date)>=7:false);
   let h=`<section class="grid2"><div class="sec"><div class="sec-head"><h2>The Counter</h2><span class="micro">${esc(new Date(mk+"-15T12:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"}))}</span></div>
-  ${b?stub({bar:"Groceries",bar2:"CFO budget",label:"Spent of "+money(b.cents),fig:money(spent),note:`${esc(pace)} Left: ${money(b.cents-spent)}.<br>Budget source: ${esc(b.source)}, as of ${esc(fd(b.as_of))}.`,stamp:paceStamp||"Pace",tear:`${rec.length} receipt${rec.length===1?"":"s"}`})
-     :`<div class="empty"><b>Grocery budget not confirmed.</b><span>The CFO has not supplied a grocery budget for ${esc(new Date(mk+"-15T12:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"}))}. The older figure came from the October categories, so it is not shown. Receipts still count below.</span></div>`}
+  ${b?stub({bar:"Groceries",bar2:"Budget",label:"Spent of "+money(b.cents),fig:money(spent),note:`${esc(pace)} Left: ${money(b.cents-spent)}.<br>Budget source: ${esc(b.source)}, as of ${esc(fd(b.as_of))}.`,stamp:paceStamp||"Pace",tear:`${rec.length} receipt${rec.length===1?"":"s"}`})
+     :`<div class="empty"><b>Grocery budget not confirmed.</b><span>${esc(MoneyWho())} has not sent a grocery budget for ${esc(new Date(mk+"-15T12:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"}))}. The older figure came from the October categories, so it is not shown. Receipts still count below.</span></div>`}
   <div class="rows"><div class="row"><span class="r-main"><span class="small">Last receipt</span></span><span class="micro">${last?esc(fd(last.date))+" · "+T(last.store):"None yet"}</span></div>
   <div class="row"><span class="r-main"><span class="small">Grocery day</span></span><span class="micro">${gday?esc(gday):"Learned after the first receipts"}</span></div>
   <div class="row"><span class="r-main"><span class="small">Receipt due</span></span><span class="micro ${due?"check-bad":""}">${due?"Yes, send this week's receipt":"Not yet"}</span></div></div></div>
@@ -1777,7 +1808,7 @@ Copy only what the receipt shows. If a price or quantity is not readable, use nu
 let rdraft=null;
 async function readReceipt(file){
   if(!file||!/^image\//.test(file.type)) return;
-  const sm=await getSample(); if(!sm){flash("Reading receipts needs Claude, which is not available in this view.");return;}
+  const sm=await getSample(); if(!sm){flash("Reading receipts is not available in this view.");return;}
   rdraft={state:"reading"}; render();
   try{ const {bmp,c}=await shrink(file,2000); bmp.close&&bmp.close(); const shot=await new Promise(res=>c.toBlob(res,"image/jpeg",.85));
     const res=await sm(RECEIPT_RULES,{images:[shot],modelTier:"default",cache:false});
@@ -1785,7 +1816,7 @@ async function readReceipt(file){
     if(!j||!Array.isArray(j.lines)) throw {code:"unreadable"};
     const lines=j.lines.slice(0,60).map(l=>({name:scrubShot(l.name),qty:Number(l.qty)>0?Number(l.qty):1,unit:scrubShot(l.unit)||"unit",price_cents:Number.isInteger(l.price_cents)&&l.price_cents>=0?l.price_cents:null,grocery:l.grocery===true,shelf:["Fridge","Freezer","Pantry"].includes(l.shelf)?l.shelf:"Pantry",keep:l.grocery===true})).filter(l=>l.name);
     rdraft={state:"ready",store:scrubShot(j.store)||"",date:/^\d{4}-\d{2}-\d{2}$/.test(j.date||"")?j.date:today(),lines};
-  }catch(e){ rdraft={state:"failed",why:e&&e.code==="not_granted"?"Reading receipts needs your OK to use Claude.":e&&e.code==="rate_limited"?"Claude is busy. Try again in a few minutes.":"This receipt could not be read. Nothing was kept."}; }
+  }catch(e){ rdraft={state:"failed",why:e&&e.code==="not_granted"?"Reading receipts needs your OK. Allow it when asked, then try again.":e&&e.code==="rate_limited"?"The reader is busy. Try again in a few minutes.":"This receipt could not be read. Nothing was kept."}; }
   render();
 }
 function receiptIntake(){
@@ -1984,7 +2015,7 @@ function verdictCard(v,i){
   const g=(l,x)=>x?`<div class="grade"><span class="stub-label">${l}</span><br><b>${esc(cl(String(x).replace(/_/g," ")))}</b></div>`:"";
   const blk=(l,x)=>x?`<div><h4>${l}</h4><p>${T(x)}</p></div>`:"";
   return `<section class="verdict"><div class="stub-bar"><span>Decision brief</span><span>Updated ${esc(fd(v.updated_at))}</span></div><div class="verdict-in">
-   <div class="verdict-top"><span class="stamp big ${pb?"green":""}">${pb?"Probable buy":"Not probable buy"}</span>${ov?`<span class="stamp big">Robin: ${esc(ov.stamp==="probable_buy"?"Probable buy":"Not probable buy")}</span>`:""}</div>
+   <div class="verdict-top"><span class="stamp big ${pb?"green":""}">${pb?"Probable buy":"Not probable buy"}</span>${ov?`<span class="stamp big">Our call: ${esc(ov.stamp==="probable_buy"?"Probable buy":"Not probable buy")}</span>`:""}</div>
    <p class="oneline">${T(v.one_line)}</p>${ov?`<p class="small">Override, ${esc(fd(ov.at))}: ${T(ov.reason)}</p>`:""}
    <div class="grades">${g("Evidence",v.evidence)}${g("Worth",v.value_grade)}${g("Fit",v.fit)}${g("Risk",v.risk)}${g("Personal match",v.match_grade)}</div>
    <details><summary>Show more</summary><div class="more">${blk("Why",v.reasoning)}${blk("Buy brief",v.buy_brief)}${blk("Use brief",v.use_brief)}${blk("Comparison",v.comparison)}${blk("Sources",v.sources)}</div></details></div></section>`;
@@ -2064,7 +2095,7 @@ function icsText(){ const t=today(), end=(x=>{x.setDate(x.getDate()+60); return 
   openTasks().forEach(x=>add(x.due<t?t:x.due,cl(x.title||"A chore"),x.due<t?"Was due "+fd(x.due)+". From HomeHub.":"From HomeHub.","task-"+x._id));
   openMaint().forEach(x=>add(x.due<t?t:x.due,cl(x.title||"House care"),"House care, from HomeHub.","maint-"+x._id));
   S.plants.forEach(p=>add(p.next_due&&p.next_due<t?t:p.next_due,"Water "+cl(p.name),"Plant care, from HomeHub.","plant-"+p._id));
-  if(!SAMPLE&&CFO.status().ok) CFO.bills().forEach(b=>add(b.date,"Bill: "+cl(b.bill),(b.amount_cents!=null?money(b.amount_cents)+", ":"")+"from the CFO, as of "+fd(b.as_of)+". HomeHub never pays bills.","bill-"+b.date+"-"+learnKey(b.bill)));
+  if(!SAMPLE&&CFO.status().ok) CFO.bills().forEach(b=>add(b.date,"Bill: "+cl(b.bill),(b.amount_cents!=null?money(b.amount_cents)+", ":"")+"from "+moneyWho()+", as of "+fd(b.as_of)+". HomeHub never pays bills.","bill-"+b.date+"-"+learnKey(b.bill)));
   const esc2=v=>String(v).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
   const fold=l=>{ const o=[]; let x=l; while(x.length>73){ o.push(x.slice(0,73)); x=" "+x.slice(73);} o.push(x); return o.join("\r\n"); };
   const ymd=iso=>iso.replace(/-/g,""), next=iso=>{const x=d(iso); x.setDate(x.getDate()+1); return ymd(localISO(x));}, stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
@@ -2227,7 +2258,7 @@ V.letter=()=>{ ls.set("hh-letter-read",letterKey()); const L=weekLetter(), g=gui
   if(L.watered) parts.push(`<p>The plants were watered ${L.watered} time${L.watered===1?"":"s"}.</p>`);
   if(L.finds.length) parts.push(`<p>New finds:</p><ul>${li(L.finds,x=>x.name)}</ul>`);
   if(L.bought.length) parts.push(`<p>Brought home:</p><ul>${li(L.bought,x=>x.name)}</ul>`);
-  const ahead=[L.comingC?`${L.comingC} chore${L.comingC===1?"":"s"}`:"",L.comingP?`${L.comingP} plant${L.comingP===1?"":"s"} to water`:"",L.bills.length?`${L.bills.length} bill${L.bills.length===1?"":"s"} the CFO knows about`:""].filter(Boolean);
+  const ahead=[L.comingC?`${L.comingC} chore${L.comingC===1?"":"s"}`:"",L.comingP?`${L.comingP} plant${L.comingP===1?"":"s"} to water`:"",L.bills.length?`${L.bills.length} bill${L.bills.length===1?"":"s"} coming up`:""].filter(Boolean);
   parts.push(`<p>${ahead.length?"In the week ahead: "+ahead.join(", ")+".":"Nothing is due in the week ahead yet."}</p>`);
   if(L.vault&&!SAMPLE) parts.push(`<p class="small muted">In the vault: ${money(L.vault.cents)}, as of ${esc(fd(L.vault.as_of))}, from the CFO.</p>`);
   return `<section class="letter-wrap"><article class="letter"><header><img src="${kitSrc("guide-letter")}" width="64" height="64" alt=""><div><span class="eyebrow">A letter from ${esc(g)}</span><p class="micro">The week of ${esc(fd(L.w.from))} to ${esc(fd(L.w.to))}</p></div></header>
@@ -2285,18 +2316,18 @@ function guideNews(){
   const R=S.reviews.filter(x=>!x.reviewed).length;
   if(R) P({k:"rev:"+R,pose:"letter",text:`${R} receipt line${R===1?"":"s"} to check.`,href:"#drop",go:"Check"});
   { const wd=new Date().toLocaleDateString("en-US",{weekday:"short",timeZone:TZ}); if((wd==="Sun"||wd==="Mon")&&ls.get("hh-letter-read")!==letterKey()&&(S.tasks.length||S.items.length)) P({k:"letter:"+letterKey(),pose:"letter",text:"Your weekly letter is here.",href:"#letter",go:"Read"}); }
-  if(!SAMPLE&&CFO.status().ok){ const soon=new Date(d(t).getTime()+7*864e5); CFO.bills().filter(b=>d(b.date)>=d(t)&&d(b.date)<=soon).slice(0,2).forEach(b=>P({k:"bill:"+b.date+":"+learnKey(b.bill),pose:"letter",text:`${cl(b.bill)} due ${fd(b.date).replace(/, \d{4}$/,"")}${b.covered===false?", not covered":""}.`,href:"#bank",go:"View",src:"CFO, as of "+fd(b.as_of)})); }
+  if(!SAMPLE&&CFO.status().ok){ const soon=new Date(d(t).getTime()+7*864e5); CFO.bills().filter(b=>d(b.date)>=d(t)&&d(b.date)<=soon).slice(0,2).forEach(b=>P({k:"bill:"+b.date+":"+learnKey(b.bill),pose:"letter",text:`${cl(b.bill)} due ${fd(b.date).replace(/, \d{4}$/,"")}${b.covered===false?", not covered":""}.`,href:"#bank",go:"View",src:MoneyWho()+", as of "+fd(b.as_of)})); }
   const arr=S.items.filter(i=>i.delivery&&shipIx(i)>=0&&shipIx(i)<3).length;
   if(arr) P({k:"ship:"+arr,pose:"letter",text:`${arr} order${arr===1?"":"s"} on the way.`,href:"#foyer",go:"Track"});
   const painting=S.room_photos.filter(x=>x.painting==="requested"||x.painting==="sent");
   if(painting.length) P({k:"paint:"+painting.length,pose:"paint",text:painting.length===1?`Painting your ${cl(room(painting[0].room_id)?.name||"room")}.`:`Painting ${painting.length} rooms.`,href:"#paintings",go:"See"});
   agentRoster().filter(a=>a.at&&a.at>seen&&a.key!=="reader").slice(0,2).forEach(a=>P({k:"agent:"+a.key+":"+a.at,pose:"letter",text:`${a.name}: ${a.doing||AGENT_WORD[a.status]}.`,href:a.href,go:"Open"}));
-  if(HOSTED&&window.HOMEHUB_USER&&!userMeta().has_password&&!userMeta().has_passkey) P({k:"nag:signin",nag:1,pose:"point",text:"Sign in faster with "+faceWord()+".",href:"#office-bells",go:"Set up"});
-  if(HOSTED&&ls.get("hh-push")!=="1") P({k:"nag:push",nag:1,pose:"bell",text:"Want a ring when things are due?",act:"pushon",go:"Turn on"});
+  const pathOn=!pathRec().finished&&pathLeft().length>0;
+  if(!pathOn&&HOSTED&&window.HOMEHUB_USER&&!userMeta().has_password&&!userMeta().has_passkey) P({k:"nag:signin",nag:1,pose:"point",text:"Sign in faster with "+faceWord()+".",href:"#office-bells",go:"Set up"});
+  if(!pathOn&&HOSTED&&ls.get("hh-push")!=="1") P({k:"nag:push",nag:1,pose:"bell",text:"Want a ring when things are due?",act:"pushon",go:"Turn on"});
   if(myUid()&&S.members.length&&!S.members.some(x=>x.user_id===myUid())) P({k:"nag:whoami",nag:1,pose:"point",text:"Which one is you?",href:"#office-house",go:"Choose"});
-  if(HOSTED&&!SAMPLE&&!S.rooms.length&&!S.items.length) P({k:"nag:import",nag:1,pose:"point",text:"Your house lives in Claude? Bring it here.",href:"#office-vault",go:"How"});
   const need=roomsNeedingArt()[0];
-  if(need&&!SAMPLE) P({k:"nag:photo:"+need.id,nag:1,pose:"point",text:`Show me your ${cl(need.name)}?`,act:"photoask",rid:need.id,go:"Photo"});
+  if(need&&!SAMPLE&&!pathOn) P({k:"nag:photo:"+need.id,nag:1,pose:"point",text:`Show me your ${cl(need.name)}?`,act:"photoask",rid:need.id,go:"Photo"});
   const G=gDone();
   return L.filter(n=>!G[n.k]||(n.nag&&Date.now()-G[n.k]>14*864e5));
 }
@@ -2308,6 +2339,7 @@ function guideHTML(){ appBadge(); const N=guideNews(), pose=guidePose(N), first=
     <div class="gc-head"><b>${N.length?"For you":first?`Hi, I am ${guideName()}`:"All calm at home"}</b><button class="gx" type="button" data-act="guideclose" aria-label="Close">×</button></div>
     ${N.length?`<ul class="gnews">${N.slice(0,4).map(n=>`<li><span class="gt">${esc(n.text)}${n.src?`<span class="micro">${esc(n.src)}</span>`:""}</span>${n.go?(n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`):""}<button class="gx sm" type="button" data-act="gdismiss" data-gk="${esc(n.k)}" aria-label="Put this away">×</button></li>`).join("")}</ul>${N.length>4?`<span class="micro">and ${N.length-4} more</span>`:""}`
       :`<p class="small">${esc(calmLine(first))}</p>${first?`<div class="btns"><button class="btn red" type="button" data-act="gtourstart">Show me around</button></div>`:""}`}
+    ${(()=>{ const left=pathSteps().filter(x=>!x.done).length, R=pathRec(); return left&&(R.hidden||R.finished||!pathShown())?`<button class="glink" type="button" data-act="pathopen" style="align-self:flex-start">Finish setting up (${left} left)</button>`:""; })()}
     ${N.length||!first?`<button class="glink" type="button" data-act="gtourstart" style="align-self:flex-start">${first?"Show me around":"Show me around again"}</button>`:""}</div>`:"";
   return `<div class="guide${guideOpen?" open":""}">${card}<button class="guidebtn" type="button" data-act="guide" aria-expanded="${guideOpen}" aria-label="${guideName()}, the house guide${N.length?": "+N.length+" for you":""}"><img class="guide-img pose-${pose}" src="${kitSrc("guide-"+pose)}" width="92" height="92" alt="" decoding="async">${N.length?`<span class="gbadge num">${N.length}</span>`:""}</button></div>`; }
 
@@ -2331,13 +2363,13 @@ function introDue(){ if(introSeen()) return false; if(SAMPLE) return true;
 async function markIntroSeen(){ ls.set("hh-gtour-done","1"); if(SAMPLE||canWrite===false||!db) return;
   try{ const t=hub("tours"), by=Object.assign({},(t&&t.by)||{}); if(by[tourKey()]) return; by[tourKey()]=new Date().toISOString(); await db.doc("hub/tours").set({by}); }catch(e){} }
 const LANTERN=[
-  [null,"Hi, I am Tomo. I light the way around your house."],
-  ["#scn-board","Today lives on this note. Tap it to see what is due."],
+  [null,"Hi, I am Tomo. I am the lantern of this house, and I light the way."],
+  ["#path","Start here. I walk you through setting up, one step at a time, and say why each one matters."],
+  ["#scn-drop","Snap a receipt, an order or something you want, and drop it here. I put every line where it belongs."],
+  ["#scn-board","Today lives on this note by the door: chores, plants and bills on their days."],
   [".scene .norens","Each door is a room. Tap one to step inside."],
-  ["#scn-drop","Snap a receipt or something you want, and drop it here. I file it."],
   ["#nav .add","Add anything, any time, from here."],
-  ['#nav a[href="#office"]',"The Office keeps your people, helpers and settings."],
-  [".guidebtn","I wait right here. Tap me any time, or to see this again."]];
+  [".guidebtn","I wait right here. Tap me to see what needs you, or to see this again."]];
 let lanternOn=false;
 async function lanternIntro(){
   if(lanternOn) return; lanternOn=true; guideOpen=false; gTour=-1;
@@ -2375,7 +2407,7 @@ async function lanternIntro(){
   say.classList.remove("on"); const r0=hole.getBoundingClientRect(); light(r0.left+r0.width/2,r0.top+r0.height/2,Math.hypot(innerWidth,innerHeight)*2.2,Math.hypot(innerWidth,innerHeight)*2.2,true,700); await sleep(650);
   ov.classList.add("out"); await sleep(350); ov.remove(); document.body.classList.remove("lantern-open");
   markIntroSeen(); lanternOn=false; window.scrollTo({top:0}); }
-const GTOUR=[["#scn-board","This is today's note. Tap it for chores, plants and bills on their days."],["#scn-drop","Drop receipts, orders or screenshots here. I read them and put everything away; you just check."],["#scn-level","Lived in grows as the house fills in. It starts at zero and only counts what is really there."],[".norens","Each curtain is a room. Walk through one to see it, its paintings and what it needs."],["#nav","Piggy Bank shows money from your CFO; Cart holds what you are thinking of buying. Plus Add is for anything new."]];
+const GTOUR=[["#scn-board","This is today's note. Tap it for chores, plants and bills on their days."],["#scn-drop","Drop receipts, orders or screenshots here. I read them and put everything away; you just check."],["#scn-level","Lived in grows as the house fills in. It starts at zero and only counts what is really there."],[".norens","Each curtain is a room. Walk through one to see it, its paintings and what it needs."],["#nav","Piggy Bank is your money picture; Cart holds what you are thinking of buying. Plus Add is for anything new."]];
 function tourHTML(){ if(gTour<0||gTour>=GTOUR.length) return ""; const [sel,txt]=GTOUR[gTour];
   return `<div class="tour-veil" data-act="gtournext"></div><div class="tour-tip" id="tourtip" role="dialog" aria-live="polite"><img src="${kitSrc(gTour===GTOUR.length-1?"guide-hop":"guide-point")}" width="72" height="72" alt=""><div><p class="small">${esc(txt)}</p><div class="btns"><button class="btn red" type="button" data-act="gtournext">${gTour===GTOUR.length-1?"Got it":"Next"}</button><button class="btn ghost" type="button" data-act="gtourend">Skip</button></div><span class="micro">${gTour+1} of ${GTOUR.length}</span></div></div>`; }
 function placeTour(){ document.querySelectorAll(".tour-lit").forEach(e=>e.classList.remove("tour-lit")); if(gTour<0) return; const el=document.querySelector(GTOUR[gTour][0]); if(!el) return; el.classList.add("tour-lit"); el.scrollIntoView({block:"center",behavior:"smooth"}); }
@@ -2435,13 +2467,13 @@ function itemActions(i){
   <div class="grid2">
    <div class="panel"><h3>Stage</h3><div class="btns">${stages.map(([s,l])=>`<button class="btn ${i.status===s?"red":""}" data-act="stage" data-s="${s}" data-id="${i.id}" ${s==="ready"&&!readyOK?"disabled title=\"Needs both gates\"":""}>${l}</button>`).join("")}</div>
     ${!readyOK?`<p class="micro">Ready needs both gates: wants it, and a real finance check.</p>`:""}
-    <label class="toggle"><input type="checkbox" data-act="wants" data-id="${i.id}" ${i.wants_it?"checked":""}>Robin actually wants it</label>
+    <label class="toggle"><input type="checkbox" data-act="wants" data-id="${i.id}" ${i.wants_it?"checked":""}>We actually want it</label>
     <label class="toggle"><input type="checkbox" data-act="mockreq" data-id="${i.id}" ${i.mockup_requested?"checked":""}>Request a mockup</label>
     <div class="form"><div class="field"><label for="mvroom">Room</label><select id="mvroom" data-act="mvroom" data-id="${i.id}">${roomOpts}</select></div><div class="field"><label for="mvzone">Zone</label><select id="mvzone" data-act="mvzone" data-id="${i.id}">${zoneOpts}</select></div></div></div>
-   <form class="panel" data-form="fincheck" data-id="${i.id}"><h3>Record a finance check</h3><p class="micro">Only from a real check against the finance context. HomeHub never answers this itself.</p><div class="form"><div class="field"><label for="fca">Answer</label><select id="fca"><option value="yes">Yes</option><option value="yes_but">Yes but</option><option value="wait">Wait</option></select></div><div class="field"><label for="fcs">Checked by</label><input type="text" id="fcs" placeholder="Grokbot CFO, Dec 1" required></div><div class="field wide"><label for="fcr">Reason and the numbers behind it</label><textarea id="fcr" required></textarea></div></div><div class="btns"><button class="btn" type="submit">Record check</button></div></form>
-   <form class="panel" data-form="bought" data-id="${i.id}"><h3>Mark bought</h3><p class="micro">Buying happens in Robin's own checkout. Record it here after.</p><div class="form"><div class="field"><label for="paid">Real price paid $</label><input type="number" step="0.01" min="0" id="paid" required></div></div><div class="btns"><button class="btn" type="submit">Record purchase</button></div></form>
+   <form class="panel" data-form="fincheck" data-id="${i.id}"><h3>Record a finance check</h3><p class="micro">Only from a real check against the finance context. HomeHub never answers this itself.</p><div class="form"><div class="field"><label for="fca">Answer</label><select id="fca"><option value="yes">Yes</option><option value="yes_but">Yes but</option><option value="wait">Wait</option></select></div><div class="field"><label for="fcs">Checked by</label><input type="text" id="fcs" placeholder="Who checked it, and when" required></div><div class="field wide"><label for="fcr">Reason and the numbers behind it</label><textarea id="fcr" required></textarea></div></div><div class="btns"><button class="btn" type="submit">Record check</button></div></form>
+   <form class="panel" data-form="bought" data-id="${i.id}"><h3>Mark bought</h3><p class="micro">Buying happens in your own checkout. Record it here after.</p><div class="form"><div class="field"><label for="paid">Real price paid $</label><input type="number" step="0.01" min="0" id="paid" required></div></div><div class="btns"><button class="btn" type="submit">Record purchase</button></div></form>
    <form class="panel" data-form="cut" data-id="${i.id}"><h3>Cut</h3><div class="field"><label for="cutr">Reason</label><input type="text" id="cutr" required></div><div class="btns"><button class="btn" type="submit">Cut it</button>${i.status==="cut"?`<button class="btn ghost" type="button" data-act="stage" data-s="considering" data-id="${i.id}">Bring back</button>`:""}</div></form>
-   ${verdictFor(i.id)?`<form class="panel" data-form="override" data-id="${i.id}"><h3>Override the stamp</h3><div class="form"><div class="field"><label for="ovs">Robin's stamp</label><select id="ovs"><option value="probable_buy">Probable buy</option><option value="not_probable_buy">Not probable buy</option></select></div><div class="field wide"><label for="ovr">Reason</label><input type="text" id="ovr" required></div></div><div class="btns"><button class="btn" type="submit">Record override</button>${i.verdict_override?`<button class="btn ghost" type="button" data-act="clearov" data-id="${i.id}">Clear</button>`:""}</div></form>`:""}
+   ${verdictFor(i.id)?`<form class="panel" data-form="override" data-id="${i.id}"><h3>Override the stamp</h3><div class="form"><div class="field"><label for="ovs">Your stamp</label><select id="ovs"><option value="probable_buy">Probable buy</option><option value="not_probable_buy">Not probable buy</option></select></div><div class="field wide"><label for="ovr">Reason</label><input type="text" id="ovr" required></div></div><div class="btns"><button class="btn" type="submit">Record override</button>${i.verdict_override?`<button class="btn ghost" type="button" data-act="clearov" data-id="${i.id}">Clear</button>`:""}</div></form>`:""}
    ${i.status==="bought"?`<form class="panel" data-form="itemdates" data-id="${i.id}"><h3>Return and warranty</h3><p class="micro">From the receipt or the order page. Leave blank if you do not know.</p><div class="form"><div class="field"><label for="idr">Return by</label><input type="date" id="idr" value="${esc(i.return_by||"")}"></div><div class="field"><label for="idw">Warranty until</label><input type="date" id="idw" value="${esc(i.warranty_until||"")}"></div></div><div class="btns"><button class="btn red" type="submit">Save dates</button></div></form>`:""}
    <div class="panel"><h3>Remove from everything</h3><p class="small muted">Removes it everywhere, with its notes and history. Cutting it keeps a record instead.</p><div class="btns" id="delbox"><button class="btn ghost" data-act="delask">Remove this item</button></div></div>
   </div></section>`;
@@ -2451,7 +2483,7 @@ function itemActions(i){
 function conflictsBlock(){
   const C=(hub("price_conflicts")?.items||[]).filter(c=>by("items",c.item_id));
   if(!C.length) return "";
-  return `<section class="sec"><div class="sec-head"><h2>Price conflicts for Robin</h2><span class="micro">Shown side by side, resolved by no one but you</span></div>
+  return `<section class="sec"><div class="sec-head"><h2>Price conflicts to settle</h2><span class="micro">Shown side by side, resolved by no one but you</span></div>
   ${C.map(c=>{const i=by("items",c.item_id);return `<div class="panel conflict"><h3><a href="#item-${i.id}">${T(i.name)}</a></h3><div class="tablewrap"><table><thead><tr><th>Says</th><th>Figure</th><th>Source</th><th>Date</th></tr></thead><tbody>${(c.sides||[]).map(x=>`<tr><td class="small">${T(x.label)}</td><td class="num">${x.lo_cents==null?unknownFig:esc(moneyR(x.lo_cents,x.hi_cents))}</td><td class="small">${T(x.source)}</td><td class="num small">${esc(fd(x.date))}</td></tr>`).join("")}</tbody></table></div>${c.note?`<p class="micro">${T(c.note)}</p>`:""}</div>`}).join("")}</section>`;
 }
 /* ---------- the Piggy Bank as the house ledger (Robin, Dec 3, 2026: like a finance app inside HomeHub) ----------
@@ -2474,7 +2506,7 @@ function sparkline(pts){ if(pts.length<2) return ""; const w=160,h=38, lo=Math.m
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="From ${esc(money(pts[0].c))} on ${esc(fd(pts[0].date))} to ${esc(money(pts[pts.length-1].c))} on ${esc(fd(pts[pts.length-1].date))}"><polyline points="${xy}" fill="none" stroke="${up?"var(--sage)":"var(--red)"}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>`; }
 function moneyTop(){
   const st=CFO.status(), mk=monthKey(), tb=st.ok?CFO.budget("total",mk):null, W=spendWindow(30), A=st.ok?CFO.accounts():null, v=CFO.vault(), bills=st.ok?CFO.bills():[];
-  const acct=[]; if(A&&A.length) A.forEach(a=>acct.push(a)); else { if(v) acct.push({label:v.label,institution:"",kind:"savings",cents:v.cents,as_of:v.as_of,source:v.source}); bills.forEach(b=>acct.push({label:b.bill.replace(/,\s*(statement|current) balance$/i,""),institution:"",kind:/autopay|internet|insurance/i.test(b.bill)?"bill":"card",cents:null,as_of:b.as_of,source:"From the CFO bill list"})); }
+  const acct=[]; if(A&&A.length) A.forEach(a=>acct.push(a)); else { if(v) acct.push({label:v.label,institution:"",kind:"savings",cents:v.cents,as_of:v.as_of,source:v.source}); bills.forEach(b=>acct.push({label:b.bill.replace(/,\s*(statement|current) balance$/i,""),institution:"",kind:/autopay|internet|insurance/i.test(b.bill)?"bill":"card",cents:null,as_of:b.as_of,source:"From "+moneyWho()+"'s bill list"})); }
   const seen=new Set(), uniq=acct.filter(a=>{const k=a.label.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true;});
   const KIND={checking:"Checking",savings:"Savings",card:"Card",investment:"Investing",loan:"Loan",bill:"Bill",other:"Account"};
   const GR=growth(); const accCard=a=>{const site=siteFor(a.institution)||siteFor(a.label); const pts=GR[a.label]||[]; const inner=`<span class="acc-k">${esc(KIND[a.kind]||"Account")}</span><b class="small">${esc(a.label||"An account")}</b><span class="acc-v num">${a.cents!=null?esc(money(a.cents)):'<span class="unk">Balance not in the feed</span>'}</span>${pts.length>1?sparkline(pts)+`<span class="micro">${pts.length} snapshots since ${esc(fd(pts[0].date))}</span>`:""}<span class="micro">${a.as_of?"As of "+esc(fd(a.as_of)):""}${site?" · open "+esc(site.name):""}</span>`;
@@ -2483,14 +2515,14 @@ function moneyTop(){
   const bars=Object.entries(W.cat).map(([k,c])=>`<div class="sbar"><span class="small">${esc(k)}</span><span class="track"><i style="width:${c?Math.max(3,Math.round(c/max*100)):0}%"></i></span><b class="num small">${c?esc(money(c)):"none"}</b></div>`).join("");
   const wk=W.cat.Groceries?Math.round(W.cat.Groceries/(30/7)):0;
   const invest=(A||[]).filter(a=>a.kind==="investment");
-  return `<section class="ledger"><div class="ledger-head"><span class="eyebrow">The house ledger</span><h1>Piggy Bank</h1><p class="muted">What the CFO reports and what your receipts show, side by side. HomeHub shows money; it never moves it.</p></div>
+  return `<section class="ledger"><div class="ledger-head"><span class="eyebrow">The house ledger</span><h1>Piggy Bank</h1><p class="muted">What ${esc(moneyWho())} reports and what your receipts show, side by side. HomeHub shows money; it never moves it.</p></div>
    <div class="lgrid">
     <div class="lcard"><span class="eyebrow">Spent, last 30 days</span><span class="lbig num">${W.total?esc(money(W.total)):"Nothing yet"}</span><span class="micro">From your receipts and drop ins, ${esc(fd(W.start.toISOString()))} to today</span><div class="sbars">${bars}</div>${wk?`<p class="micro">Groceries come to about ${esc(money(wk))} a week over these 30 days.</p>`:""}</div>
-    <div class="lcard"><span class="eyebrow">${esc(new Date(mk+"-15").toLocaleDateString("en-US",{month:"long"}))} budget</span>${tb?`<span class="lbig num">${esc(money(tb.spent??0))}<small> of ${esc(money(tb.cents))}</small></span><div class="fbar"><i style="width:${Math.min(100,Math.round((tb.spent??0)/tb.cents*100))}%"></i></div><span class="micro">As of ${esc(fd(tb.as_of))} · ${esc(tb.source)}</span>`:`<span class="lbig"><span class="unk">Unknown</span></span><span class="micro">${esc(st.ok?"The CFO has not sent a budget for this month.":st.why)}</span>`}</div>
+    <div class="lcard"><span class="eyebrow">${esc(new Date(mk+"-15").toLocaleDateString("en-US",{month:"long"}))} budget</span>${tb?`<span class="lbig num">${esc(money(tb.spent??0))}<small> of ${esc(money(tb.cents))}</small></span><div class="fbar"><i style="width:${Math.min(100,Math.round((tb.spent??0)/tb.cents*100))}%"></i></div><span class="micro">As of ${esc(fd(tb.as_of))} · ${esc(tb.source)}</span>`:`<span class="lbig"><span class="unk">Unknown</span></span><span class="micro">${esc(st.ok?MoneyWho()+" has not sent a budget for this month.":st.why)}</span>`}</div>
    </div>
    <div class="sec-head"><h2>Accounts</h2><span class="micro">Tap one to open its own site</span></div>
-   ${uniq.length?(()=>{const G=[["Cash",["checking","savings"]],["Investing",["investment"]],["Cards and bills",["card","bill","loan"]]];const used=new Set();const out=G.map(([t,ks])=>{const L=uniq.filter(a=>ks.includes(a.kind));L.forEach(a=>used.add(a));return L.length?`<div class="accgroup"><span class="acc-k">${t} · ${L.length}</span><div class="accs">${L.map(accCard).join("")}</div></div>`:""}).join("");const rest=uniq.filter(a=>!used.has(a));return out+(rest.length?`<div class="accgroup"><span class="acc-k">Other · ${rest.length}</span><div class="accs">${rest.map(accCard).join("")}</div></div>`:"")+(uniq.some(a=>(GR[a.label]||[]).length>1)?"":`<p class="micro">Each account draws a growth line once a second snapshot arrives.</p>`);})():`<div class="empty"><b>No accounts in the CFO feed yet.</b><span>When your CFO sends accounts, each shows here with its balance and date.</span></div>`}
-   ${invest.length?"":`<p class="micro">Investments: not in the CFO feed yet.${SAMPLE?"":` <a href="https://robinhood.com" target="_blank" rel="noopener noreferrer">Open Robinhood</a>`}</p>`}
+   ${uniq.length?(()=>{const G=[["Cash",["checking","savings"]],["Investing",["investment"]],["Cards and bills",["card","bill","loan"]]];const used=new Set();const out=G.map(([t,ks])=>{const L=uniq.filter(a=>ks.includes(a.kind));L.forEach(a=>used.add(a));return L.length?`<div class="accgroup"><span class="acc-k">${t} · ${L.length}</span><div class="accs">${L.map(accCard).join("")}</div></div>`:""}).join("");const rest=uniq.filter(a=>!used.has(a));return out+(rest.length?`<div class="accgroup"><span class="acc-k">Other · ${rest.length}</span><div class="accs">${rest.map(accCard).join("")}</div></div>`:"")+(uniq.some(a=>(GR[a.label]||[]).length>1)?"":`<p class="micro">Each account draws a growth line once a second snapshot arrives.</p>`);})():`<div class="empty"><b>No accounts yet.</b><span>When ${esc(moneyWho())} sends accounts, each shows here with its balance and date.</span></div>`}
+   ${invest.length?"":`<p class="micro">Investments: none sent yet.${SAMPLE?"":` <a href="https://robinhood.com" target="_blank" rel="noopener noreferrer">Open Robinhood</a>`}</p>`}
    ${W.lines.length?`<div class="sec-head"><h2>Biggest lines, last 30 days</h2></div><div class="rows">${W.lines.slice(0,5).map(l=>`<div class="row"><span class="r-main"><span class="small">${esc(l.name)}</span><span class="micro">${esc(fd(l.date))}${l.store?" · "+esc(l.store):""}</span></span><b class="num small">${esc(money(l.c))}</b></div>`).join("")}</div>`:""}
   </section>`;}
 const bankDetail=()=>{
@@ -2505,8 +2537,8 @@ const bankDetail=()=>{
   const monthName=new Date(mk+"-15T12:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const refill=hub("vault")?.decision_note;
   let h=`<section class="hero" style="min-height:220px"><img src="${SURFACE.bank}" alt=""><div class="hero-in"><span class="micro">Off the Foyer · read only, always</span><h1>Piggy Bank</h1></div></section>`;
-  h+=`<section class="sec"><div class="sec-head"><h2>Savings vault</h2><span class="micro">${vault?esc(vault.label||"Savings account"):"No CFO figure"}</span></div><div class="stubs">
-   ${stub({bar:"Vault balance",bar2:vault?("as of "+fd(vault.as_of)):"unknown",label:"Saved",fig:bal==null?unknownFig:money(bal),note:vault?`Source: ${esc(vault.source)}`:`The CFO snapshot has no vault figure${st.ok?"":" right now"}, so none is shown.`,stamp:bal==null?"Unknown":bal===0?"Empty":"Vault",tear:bal==null?"":`${pct}% funded`})}
+  h+=`<section class="sec"><div class="sec-head"><h2>Savings vault</h2><span class="micro">${vault?esc(vault.label||"Savings account"):"No figure yet"}</span></div><div class="stubs">
+   ${stub({bar:"Vault balance",bar2:vault?("as of "+fd(vault.as_of)):"unknown",label:"Saved",fig:bal==null?unknownFig:money(bal),note:vault?`Source: ${esc(vault.source)}`:`${esc(MoneyWho())} has not sent a savings figure${st.ok?"":" yet"}, so none is shown.`,stamp:bal==null?"Unknown":bal===0?"Empty":"Vault",tear:bal==null?"":`${pct}% funded`})}
    ${stub({bar:"Whole home",bar2:"Still needed",label:"Still needed",fig:bal==null?unknownFig:(needLo===needHi?money(needHi):`${money(needLo)}<small> to </small>${money(needHi)}`),note:`Against the whole home total of ${esc(moneyR(t.lo,t.hi))}${bal==null?", with the vault unknown":""}. Percent funded is figured against the high end.`,stamp:"Saving",tear:`${t.n} items`})}</div>
    <div class="meter" aria-label="Percent funded"><i style="width:${pct}%"></i></div>
    ${refill?`<div class="callout"><span class="small">${T(refill)}</span></div>`:""}
@@ -2518,12 +2550,12 @@ const bankDetail=()=>{
     h+=`<div class="stubs">${stub({bar:cl(p.source_label),bar2:"Pool "+p.id,label:"Left after plan",fig:money(m.left),note:`Total ${money(p.total_cents)} · earmarked ${money(m.ear)} · spent ${money(m.spent)}. ${m.ok?"Reconciles to the item list.":"Does not reconcile."}`,stamp:m.left===0?"Spoken for":"Open",tear:`${m.pinned.filter(i=>i.status!=="cut").length} items pinned`})}</div>
     <div class="tablewrap"><table><thead><tr><th>Pinned item</th><th>Stage</th><th>Claim</th><th>Latest check</th></tr></thead><tbody>${m.pinned.map(i=>`<tr><td><a href="#item-${i.id}">${T(i.name)}</a></td><td>${esc(STAGE_NAME[i.status]||i.status)}</td><td class="num">${i.status==="cut"?"Freed":esc(money(i.status==="bought"?i.price_paid_cents:(i.earmark_cents??i.price_low_cents)))}</td><td class="num small">${esc(moneyR(i.checked_low_cents,i.checked_high_cents)||"Unchecked")}</td></tr>`).join("")}</tbody></table></div>
     ${p.note?`<p class="micro">${T(p.note)}</p>`:""}`});
-  h+=`</section><section class="sec"><div class="sec-head"><h2>This month's budget</h2><span class="micro">${esc(monthName)} · from the CFO</span></div>
-   ${B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.category)}</b><span class="micro">${esc(b.source)} · as of ${esc(fd(b.as_of))}${b.spent!=null?` · spent so far ${esc(money(b.spent))}`:""}</span></span><span class="poster sm num">${esc(money(b.cents))}</span></div>`).join("")}</div>`:`<div class="empty"><b>Budgets unknown.</b><span>${st.ok?`The CFO snapshot has no budgets for ${esc(monthName)}.`:esc(st.why)} No older figure is shown in their place.</span></div>`}
-   ${B.some(b=>b.key==="groceries")?"":`<div class="callout brass"><b>Groceries: not confirmed</b><span class="small">The CFO has not supplied a grocery budget for ${esc(monthName)}. The older figure came from the October categories and is not shown.</span></div>`}</section>`;
-  h+=`<section class="sec"><div class="sec-head"><h2>Bills coming up</h2><span class="micro">Coverage from the CFO · card numbers hidden</span></div>
-   ${bills.length?`<div class="rows">${bills.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:`<div class="empty"><b>Bill coverage unknown.</b><span>${st.ok?"The CFO snapshot lists no upcoming bills.":esc(st.why)}</span></div>`}</section>`;
-  h+=`<section class="sec"><div class="sec-head"><h2>Finance feed</h2><span class="micro">Grokbot CFO</span></div><div class="callout ${st.ok?"":"brass"}"><b>${st.ok?(st.sample?"Example snapshot":"Connected"):"Not connected"}</b><span class="small">${st.sample?`Sample household mode: these figures are invented example data, not a real household's money.`:st.ok?`Snapshot written ${esc(fdt(st.written_at))}, imported ${esc(fdt(st.imported_at))} after the ledger check passed.${st.note?" CFO note: "+T(st.note):""}`:esc(st.why)+" Figures that need it read unknown."}</span></div></section>`;
+  h+=`</section><section class="sec"><div class="sec-head"><h2>This month's budget</h2><span class="micro">${esc(monthName)} · from ${esc(moneyWho())}</span></div>
+   ${B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.category)}</b><span class="micro">${esc(b.source)} · as of ${esc(fd(b.as_of))}${b.spent!=null?` · spent so far ${esc(money(b.spent))}`:""}</span></span><span class="poster sm num">${esc(money(b.cents))}</span></div>`).join("")}</div>`:`<div class="empty"><b>Budgets unknown.</b><span>${st.ok?`${esc(MoneyWho())} has not sent budgets for ${esc(monthName)}.`:esc(st.why)} No older figure is shown in their place.</span></div>`}
+   ${B.some(b=>b.key==="groceries")?"":`<div class="callout brass"><b>Groceries: not confirmed</b><span class="small">${esc(MoneyWho())} has not sent a grocery budget for ${esc(monthName)}. The older figure came from the October categories and is not shown.</span></div>`}</section>`;
+  h+=`<section class="sec"><div class="sec-head"><h2>Bills coming up</h2><span class="micro">From ${esc(moneyWho())} · card numbers hidden</span></div>
+   ${bills.length?`<div class="rows">${bills.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:`<div class="empty"><b>Bill coverage unknown.</b><span>${st.ok?MoneyWho()+" lists no upcoming bills.":esc(st.why)}</span></div>`}</section>`;
+  h+=`<section class="sec"><div class="sec-head"><h2>Money feed</h2><span class="micro">${esc(MoneyWho())}</span></div><div class="callout ${st.ok?"":"brass"}"><b>${st.ok?(st.sample?"Example snapshot":"Connected"):"Not connected"}</b><span class="small">${st.sample?`Sample household mode: these figures are invented example data, not a real household's money.`:st.ok?`Snapshot written ${esc(fdt(st.written_at))}, imported ${esc(fdt(st.imported_at))} after the ledger check passed.${st.note?" Note: "+T(st.note):""}`:esc(st.why)+" Figures that need it read unknown."}</span></div></section>`;
   h+=conflictsBlock();
   return h;
 };V.bank=()=>moneyTop()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
@@ -2579,8 +2611,8 @@ function cropOut(bmp,box){ if(!box) return null; const n=v=>Math.max(0,Math.min(
   c.getContext("2d").drawImage(bmp,sx,sy,sw,sh,0,0,c.width,c.height); return new Promise(res=>c.toBlob(res,"image/jpeg",.88)); }
 async function intakeShots(files){
   files=[...files].filter(f=>/^image\//.test(f.type)).slice(0,8); if(!files.length) return;
-  const sm=await getSample(); if(!sm){flash("Reading screenshots needs Claude, which is not available in this view.");return;}
-  const lim=await sm.limits().catch(()=>null); if(!lim?.images){flash("This view cannot send pictures to Claude.");return;}
+  const sm=await getSample(); if(!sm){flash("Reading screenshots is not available in this view.");return;}
+  const lim=await sm.limits().catch(()=>null); if(!lim?.images){flash("This view cannot send pictures to be read.");return;}
   for(const f of files){ const dr={key:++draftSeq,state:"reading",file:f.name}; drafts.push(dr); render();
     try{ const {bmp,c}=await shrink(f,1600); const shot=await new Promise(res=>c.toBlob(res,"image/jpeg",.85));
       const res=await sm(SHOT_RULES,{images:[shot],modelTier:"default",cache:false});
@@ -2590,12 +2622,12 @@ async function intakeShots(files){
       Object.assign(dr,{state:"ready",name:scrubShot(j.name),shop:scrubShot(j.shop),pack:scrubShot(j.size_or_pack),price_text:pc?scrubShot(j.price_text):null,price_cents:pc,at:today()});
       dr.crop=await cropOut(bmp,j.box); dr.cropUrl=dr.crop?URL.createObjectURL(dr.crop):null;
       bmp.close&&bmp.close();
-    }catch(e){ Object.assign(dr,{state:"failed",why:e&&e.code==="not_granted"?"Reading screenshots needs your OK to use Claude.":e&&e.code==="rate_limited"?"Claude is busy. Try again in a few minutes.":"This screenshot could not be read. Nothing was kept."}); }
+    }catch(e){ Object.assign(dr,{state:"failed",why:e&&e.code==="not_granted"?"Reading screenshots needs your OK. Allow it when asked, then try again.":e&&e.code==="rate_limited"?"The reader is busy. Try again in a few minutes.":"This screenshot could not be read. Nothing was kept."}); }
     render(); }
 }
 function dropDraft(key){ const dr=drafts.find(x=>x.key===key); if(dr?.cropUrl) URL.revokeObjectURL(dr.cropUrl); drafts=drafts.filter(x=>x.key!==key); }
 function draftCard(dr){
-  if(dr.state==="reading") return `<div class="panel draft"><b class="small">Reading ${esc(dr.file)}</b><span class="micro">Claude is reading the screenshot. Only the product picture will be kept.</span></div>`;
+  if(dr.state==="reading") return `<div class="panel draft"><b class="small">Reading ${esc(dr.file)}</b><span class="micro">Reading the screenshot. Only the product picture will be kept.</span></div>`;
   if(dr.state==="failed") return `<div class="panel draft"><b class="small">${esc(dr.file)}</b><span class="small">${esc(dr.why)}</span><div class="btns"><button class="btn ghost" type="button" data-act="draftno" data-k="${dr.key}">Dismiss</button></div></div>`;
   const roomOpts=`<option value="">No room yet</option>`+S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("");
   const memOpts=S.members.map(m=>`<option value="${m.id}">${T(m.name)}</option>`).join("");
@@ -2609,7 +2641,7 @@ function draftCard(dr){
     <div class="field"><label for="dr${k}">Room</label><select id="dr${k}">${roomOpts}</select></div>
     <div class="field"><label for="df${k}">Added by</label><select id="df${k}">${memOpts}</select></div>
    </div></div>
-   <p class="micro">Source: Robin's screenshot, ${esc(fd(dr.at))}. ${dr.price_cents!=null?"Price read as "+esc(dr.price_text)+".":"Price could not be read, so it stays unknown unless you type it."} Nothing is filed until you confirm.</p>
+   <p class="micro">Source: ${esc(shotBy())}, ${esc(fd(dr.at))}. ${dr.price_cents!=null?"Price read as "+esc(dr.price_text)+".":"Price could not be read, so it stays unknown unless you type it."} Nothing is filed until you confirm.</p>
    <div class="btns"><button class="btn red" type="submit">Confirm and file</button><button class="btn ghost" type="button" data-act="draftno" data-k="${k}">Discard</button></div></form>`;
 }
 function intakeBlock(){
@@ -2653,12 +2685,12 @@ V.tasks=()=>{
 const AGENT_COLORS=["#7a2e3a","#3f6b4f","#b0813a","#3d5a80","#8a5a9b","#a0522d"];
 function agentRoster(){
   const A=[]; const st=CFO.status();
-  if(st.ok) A.push({key:"cfo",name:SAMPLE?"Example CFO":"The CFO",role:"Money: balances, budgets and bills",status:"idle",doing:`Snapshot written ${fd(st.written_at)}`,at:st.imported_at||st.written_at,source:"Imported CFO snapshot",href:"#bank",derived:true,example:SAMPLE});
+  if(st.ok) A.push({key:"cfo",name:SAMPLE?"Example money keeper":MoneyWho(),role:"Money: savings, budgets and bills",status:"idle",doing:`Snapshot written ${fd(st.written_at)}`,at:st.imported_at||st.written_at,source:"Latest money picture",href:"#bank",derived:true,example:SAMPLE});
   const req=S.room_photos.filter(x=>x.painting==="requested"||x.painting==="sent"), done=S.room_photos.filter(x=>x.kind==="painting");
   if(req.length||done.length) A.push({key:"studio",name:"The studio",role:"Paints rooms from photos",status:req.length?"working":"idle",doing:req.length?`${req.length} painting${req.length===1?"":"s"} waiting`:`${done.length} painting${done.length===1?"":"s"} delivered`,at:(done.map(x=>x.created_at).sort().pop())||null,source:"Painting jobs on record",href:"#paintings",derived:true});
   const lr=hub("meta")?.last_refresh; if(lr?.ran_at) A.push({key:"prices",name:"The price checker",role:"Checks live prices for things to buy",status:"idle",doing:`Last ran ${fd(lr.ran_at)}`,at:lr.ran_at,source:"Last price refresh",href:"#refresh",derived:true});
   const rd=S.activity.filter(x=>x.kind==="intake").sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  if(rd.length) A.push({key:"reader",name:"Claude, the house reader",role:"Sorts receipts, screenshots and notes you drop in",status:dropState&&dropState.state==="reading"?"working":"idle",doing:cl(rd[0].text),at:rd[0].at,source:"Your drop ins, each one confirmed by you",href:"#foyer",derived:true});
+  if(rd.length) A.push({key:"reader",name:"The house reader",role:"Sorts receipts, screenshots and notes you drop in",status:dropState&&dropState.state==="reading"?"working":"idle",doing:cl(rd[0].text),at:rd[0].at,source:"Your drop ins, each one confirmed by you",href:"#foyer",derived:true});
   S.agents.slice().sort((a,b)=>Number(a.id)-Number(b.id)).forEach(a=>A.push({key:"a"+a.id,id:a.id,name:cl(a.name||"An agent"),role:cl(a.role||""),status:["working","waiting","idle"].includes(a.status)?a.status:"idle",doing:cl(a.doing||""),at:a.updated_at||null,source:cl(a.source||"Filed agent record"),href:"#agents",example:!!a.example}));
   return A.map((a,n)=>Object.assign(a,{color:AGENT_COLORS[n%AGENT_COLORS.length],n}));
 }
@@ -2748,8 +2780,8 @@ async function dropPhotos(files){
   fill={stage:"read",msg:`Opening ${files.length} picture${files.length===1?"":"s"}`,p:3}; fillShow();
   let step="claude";
   try{
-    const sm=await getSample(); if(!sm) return fail("Reading pictures needs Claude, and Claude is not available in this view.","no Claude sampler","claude");
-    try{ const lim=sm.limits?await sm.limits():null; if(lim&&!lim.images) return fail("This view cannot send pictures to Claude.","pictures not allowed here","limits"); }catch(e){}
+    const sm=await getSample(); if(!sm) return fail("Reading pictures is not available in this view.","no Claude sampler","claude");
+    try{ const lim=sm.limits?await sm.limits():null; if(lim&&!lim.images) return fail("This view cannot send pictures to be read.","pictures not allowed here","limits"); }catch(e){}
     const per=3, groups=[]; for(let i=0;i<files.length;i+=per) groups.push(files.slice(i,i+per));
     let head=null, lines=[];
     for(let g=0;g<groups.length;g++){ step="shrink";
@@ -2759,7 +2791,7 @@ async function dropPhotos(files){
       const extra=files.length>1?`\nThese ${files.length} images are screenshots of ONE receipt or order, in order (this call has images ${g*per+1} to ${g*per+groups[g].length}). Screenshots overlap when scrolled: list each purchased line once.${seen?" Lines already read from earlier screenshots, do not list them again: "+seen:""}`:"";
       step="read"; const res=await sm(dropRules()+extra,{images:shots,modelTier:"default",cache:false});
       let j=null; try{ j=JSON.parse(String(res.text).match(/\{[\s\S]*\}/)[0]); }catch(e){}
-      if(!j) return fail("Claude could not make out those pictures.","the answer was not readable","parse");
+      if(!j) return fail("Those pictures could not be made out.","the answer was not readable","parse");
       if(files.length===1&&j.kind==="product"){ fill=null; fillShow(); location.hash="#add"; intakeShots(files); flash("That looks like a product. It is a draft on the Add page."); return; }
       if(!head&&(j.store||j.date)) head=j; if(!head) head=j;
       const got=(Array.isArray(j.lines)?j.lines:[]).slice(0,80).map(l=>{const x={name:scrubShot(l.name),qty:Number(l.qty)>0?Number(l.qty):1,unit:scrubShot(l.unit)||"unit",price_cents:Number.isInteger(l.price_cents)&&l.price_cents>=0?l.price_cents:null,category:["grocery","health_body","household","other"].includes(l.category)?l.category:"other",health_kind:l.health_kind==="medicine"?"medicine":"care",shelf:["Fridge","Freezer","Pantry"].includes(l.shelf)?l.shelf:null,match_item_id:Number.isInteger(l.match_item_id)?l.match_item_id:null,store:scrubShot(l.store)||null,date:/^\d{4}-\d{2}-\d{2}$/.test(l.date||"")?l.date:null}; x.match_item_id=verifyMatch(x); x.act=dropDefault(x); x.item=x.match_item_id; return x;}).filter(l=>l.name);
@@ -2780,7 +2812,7 @@ async function dropPhotos(files){
     const by={}; placed.forEach(pl=>{const k=pl.kind==="fridge"?"Kitchen":pl.kind==="cabinet"?"Medicine cabinet":pl.kind==="owned"?"What we own":pl.kind==="bought"?"Finds bought":pl.kind==="find"?"New finds":"Skipped"; by[k]=(by[k]||0)+1;});
     dropState=null; render(); fill={stage:"done",n,store:ctx.store,by,before,after:houseLevel()}; fillShow();
     dropLog({ok:true,files:files.length,lines:n,step:"done"});
-  }catch(e){ fail(e&&e.code==="not_granted"?"Reading pictures needs your OK to use Claude. Allow it when asked, then try again.":e&&e.code==="rate_limited"?"Claude is busy right now. Try again in a few minutes.":"Something broke while reading those pictures.",(e&&(e.code||e.message))||String(e),step); }
+  }catch(e){ fail(e&&e.code==="not_granted"?"Reading pictures needs your OK. Allow it when asked, then try again.":e&&e.code==="rate_limited"?"The reader is busy right now. Try again in a few minutes.":"Something broke while reading those pictures.",(e&&(e.code||e.message))||String(e),step); }
 }
 let lastDropFiles=null;
 async function dropPhoto(file){ return dropPhotos([file]); }
@@ -2791,11 +2823,11 @@ async function dropText(text){ const sm=await getSample(); if(!sm) return false;
     const A=(j?.actions||[]).slice(0,10).map(a=>({type:["task","maintenance","find","next_run","cabinet"].includes(a.type)?a.type:"task",title:scrubShot(a.title)||"",due:/^\d{4}-\d{2}-\d{2}$/.test(a.due||"")?a.due:null,repeat_days:Number.isInteger(a.repeat_days)&&a.repeat_days>0?a.repeat_days:null,keep:true})).filter(a=>a.title&&!/\$\s?\d/.test(a.title));
     if(!A.length) throw {code:"unreadable"};
     dropState={state:"text",said:text,actions:A};
-  }catch(e){ dropState={state:"failed",why:e&&e.code==="rate_limited"?"Claude is busy. Try again in a few minutes.":"That could not be sorted. Pick where it goes from the list instead."}; }
+  }catch(e){ dropState={state:"failed",why:e&&e.code==="rate_limited"?"The reader is busy. Try again in a few minutes.":"That could not be sorted. Pick where it goes from the list instead."}; }
   render(); return true; }
 const TEXT_WORD={task:"Household task",maintenance:"Maintenance reminder",find:"New find",next_run:"Next run list",cabinet:"Medicine cabinet"};
 function dropProposals(){ if(!dropState) return "";
-  if(dropState.state==="reading") return `<div class="empty"><b>Claude is reading${dropState.of?" pictures "+esc(dropState.of):" it"}.</b></div>`;
+  if(dropState.state==="reading") return `<div class="empty"><b>Reading${dropState.of?" pictures "+esc(dropState.of):" it"}.</b></div>`;
   if(dropState.state==="failed") return `<div class="empty"><b>${esc(dropState.why)}</b><button class="btn ghost" data-act="dropx">Close</button></div>`;
   const foot=`<div class="btns"><button class="btn red" data-act="dropgo">Apply</button><button class="btn ghost" data-act="dropx">Discard</button></div><p class="micro">Nothing changes until you press Apply.</p>`;
   if(dropState.state==="text") return `<div class="panel"><h3>Here is how I would file it</h3><p class="micro">You said: ${esc(dropState.said)}</p><div class="rows">${dropState.actions.map((a,n)=>`<label class="row toggle small"><input type="checkbox" data-act="dropkeep" data-n="${n}" ${a.keep?"checked":""}><span class="r-main"><span>${esc(a.title)}</span><span class="micro">${esc(TEXT_WORD[a.type])}${a.due?" · due "+esc(fd(a.due)):""}${a.repeat_days?" · every "+a.repeat_days+" days":""}${a.type==="cabinet"&&!bathRoom()?" · no bathroom yet, goes to what we own":""}</span></span></label>`).join("")}</div>${foot}</div>`;
@@ -2905,16 +2937,16 @@ function agentsStrip(){
   const A=agentRoster();
   return `<section class="sec agents-strip"><div class="sec-head"><h2>Who's working</h2><a class="micro" href="#agents">${A.length?"All agents":"Connect an agent"}</a></div>
    ${A.length?`<div class="petrow">${A.map(a=>`<div class="petwrap"><button class="petcard" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}">${agentPet(a,56)}<b class="small">${esc(a.name)}</b><span class="micro">${esc(AGENT_WORD[a.status])}${a.example?" · example":""}</span></button>${petOpen===a.key?`<div class="bubble small" role="status">${esc(a.doing||AGENT_WORD[a.status])}${a.at?`<span class="micro">${esc(fd(a.at))} · ${esc(a.source)}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("")}</div>`
-   :`<div class="empty"><b>No agents are feeding this house yet.</b><span>When an agent you use, like a CFO or a shopper, sends updates, it moves in here. <a href="#agents">How to connect one</a></span></div>`}</section>`;
+   :`<div class="empty"><b>No agents are feeding this house yet.</b><span>When an assistant you use, like a money keeper or a shopper, sends updates, it moves in here. <a href="#agents">How to connect one</a></span></div>`}</section>`;
 }
-const TEACH_NOTE=`You can keep a household's HomeHub up to date. Write one JSON file per update to inbox/agents/ in the household's studio repo, named <your name>-<date>.json, like this: {"agent": "your name", "role": "what you do for the household", "status": "working" or "waiting" or "idle", "doing": "one short line", "at": "the date and time", "kind": "update", "text": "what happened", "source": "where this came from"}. Only report what you actually did or found, with its source and date. Never write a card number, an account number or a password. HomeHub only shows your updates; it never buys, pays or orders anything. Claude reads the inbox and files your updates into the house when the household syncs.`;
+const TEACH_NOTE=`You can keep a household's HomeHub up to date. Write one JSON file per update to inbox/agents/ in the household's studio repo, named <your name>-<date>.json, like this: {"agent": "your name", "role": "what you do for the household", "status": "working" or "waiting" or "idle", "doing": "one short line", "at": "the date and time", "kind": "update", "text": "what happened", "source": "where this came from"}. Only report what you actually did or found, with its source and date. Never write a card number, an account number or a password. HomeHub only shows your updates; it never buys, pays or orders anything. Updates are filed into the house when the household syncs.`;
 /* who does what (Robin, Dec 3, 2026): a household picks which agent does each job. One agent can do everything, or each job can
    go to a different agent from a different company. HomeHub adapts to the choice; it never needs a particular agent.
    hub/agent_setup {jobs: {job: name}}. Unset jobs show what the records already say. */
 const JOBS=[["money","Money","Balances, budgets and bills"],["reading","Reading","Receipts, orders and screenshots"],["shopping","Shopping","Finding things and checking prices"],["chores","Chores","Tasks and reminders"],["art","Art","Room paintings and mockups"]];
-function jobDefaults(){const R=agentRoster(), has=k=>R.some(a=>a.key===k); return {money:has("cfo")?(SAMPLE?"Example CFO":"The CFO"):"",reading:"HomeHub's built in reader (Claude)",shopping:has("prices")?"The price checker":"",chores:"",art:has("studio")?"The studio":""};}
+function jobDefaults(){const R=agentRoster(), has=k=>R.some(a=>a.key===k); return {money:has("cfo")?(SAMPLE?"Example money keeper":moneyWho()):"",reading:"HomeHub's reader",shopping:has("prices")?"The price checker":"",chores:"",art:has("studio")?"The studio":""};}
 function whoDoes(){const set=hub("agent_setup")?.jobs||{}, d=jobDefaults(); const o={}; JOBS.forEach(([k])=>o[k]={name:set[k]??d[k]??"",chosen:k in set}); return o;}
-function jobsForm(){const W=whoDoes(); const names=[...new Set(agentRoster().map(a=>a.name).concat(["HomeHub's built in reader (Claude)","Me, by hand"]))];
+function jobsForm(){const W=whoDoes(); const names=[...new Set(agentRoster().map(a=>a.name).concat(["HomeHub's reader","Me, by hand"]))];
   return `<form class="panel" data-form="jobs"><h3>Who does what</h3><p class="micro">Pick an agent for each job. One agent can do them all, or each job can go to a different one, from any company. Leave a job empty and you do it by hand.</p>
    <datalist id="agentnames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    <div class="form">${JOBS.map(([k,l,sub])=>`<div class="field"><label for="job_${k}">${esc(l)}: ${esc(sub)}</label><input type="text" id="job_${k}" list="agentnames" maxlength="60" value="${esc(W[k].name)}" placeholder="Nobody yet"></div>`).join("")}</div>
@@ -2924,7 +2956,7 @@ function learnedList(){const R=Object.entries(learned()); return `<section class
 V.agents=()=>{
   const A=agentRoster();
   const ev=[]; S.agent_updates.forEach(u=>{const a=S.agents.find(x=>String(x.id)===String(u.agent_id)); ev.push({at:u.at,who:cl(a?.name||u.agent||"An agent"),text:cl(u.text||""),src:cl(u.source||""),example:!!u.example});});
-  const st=CFO.status(); if(st.ok&&st.imported_at) ev.push({at:st.imported_at,who:SAMPLE?"Example CFO":"The CFO",text:`Snapshot written ${fd(st.written_at)} was imported`,src:"CFO snapshot record"});
+  const st=CFO.status(); if(st.ok&&st.imported_at) ev.push({at:st.imported_at,who:SAMPLE?"Example money keeper":MoneyWho(),text:`Sent a money picture written ${fd(st.written_at)}`,src:"Money picture record"});
   S.room_photos.filter(x=>x.kind==="painting").forEach(x=>ev.push({at:x.created_at,who:"The studio",text:`Painted ${cl(room(x.room_id)?.name||"a room")}`,src:cl(x.source||"Painting record")}));
   const lr=hub("meta")?.last_refresh; if(lr?.ran_at) ev.push({at:lr.ran_at,who:"The price checker",text:"Ran a price refresh",src:"Last refresh record"});
   ev.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -2979,7 +3011,7 @@ V.review=()=>{
   const finB=fin.length?`<div class="rows">${fin.map(x=>`<div class="row"><span class="r-main"><span class="small">${T(x.title)}</span><span class="micro">${esc(x.kind)} · done ${esc(fd(x.at))}</span></span></div>`).join("")}</div>`:none("No household task or maintenance reminder was finished in the last seven days.");
   const decB=dq.length?`<div class="rows">${dq.slice(0,8).map(i=>`<div class="row"><span class="r-main"><a class="small" href="#item-${i.id}"><b>${T(i.name)}</b></a><span class="micro">${T(room(i.room_id)?.name||"No room yet")}</span></span><span class="stamp flat">Undecided</span></div>`).join("")}</div>${dq.length>8?`<p class="micro"><a href="#cart-decisions">${dq.length-8} more waiting</a></p>`:""}`:none("No items are waiting on a decision.");
   const plantB=!S.plants.length?none("No plants are filed."):plants.length?plantRows(plants):none("No plant care is due in the next seven days.");
-  const billB=!st.ok?none("Bill coverage is unknown.",esc(st.why)):B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:none(`No bills are due in the next seven days, per the ${st.sample?"example":"CFO"} snapshot.`);
+  const billB=!st.ok?none("Bill coverage is unknown.",esc(st.why)):B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:none(`No bills are due in the next seven days, per ${st.sample?"the example money picture":moneyWho()}.`);
   return `<section class="sec"><span class="eyebrow">The foyer</span><h1>Weekly review</h1><p class="muted">${esc(fd(back.toISOString()))} to ${esc(fd(fwd.toISOString()))}. Every part reads its own records, and says so when there is nothing on record. <a href="#today">Back to Today</a></p></section>
   ${sec("Bought in the last seven days",`${bought.length}`,boughtB)}${sec("Finished in the last seven days",`${fin.length}`,finB)}${sec("Waiting on a decision",`${dq.length}`,decB)}${sec("Plant care, next seven days","",plantB)}${sec("Bills, next seven days","Card numbers hidden",billB)}`;
 };
@@ -3084,7 +3116,7 @@ V.today=()=>{
   const gymB=!S.workouts.length||!plan?none("No gym plan is filed.","Build a workout and put it on a weekday in the gym."):todays.length?`<div class="rows">${todays.map(w=>{const key=dayKey+"_"+w.id;return `<div class="row"><label class="toggle small"><input type="checkbox" data-act="tick" data-key="${esc(key)}" ${ticks[key]?"checked":""}>${T(w.name)}</label></div>`}).join("")}</div>`:none(`Rest day: nothing on the plan for ${DAYS[tdx][1]}.`);
   const petB=!S.pets.length?none("No pet records are filed.","Pet care shows here once a pet and its care profile are filed."):`<div class="rows">${S.pets.map(p=>{const c=p.care||{};const bits=[c.feeding&&"Feeding: "+cl(c.feeding),c.medicine&&"Medicine: "+cl(c.medicine),c.notes&&cl(c.notes)].filter(Boolean);return `<div class="row"><span class="r-main"><b class="small">${T(p.name)}</b><span class="micro">${bits.length?esc(bits.join(" · ")):"No care details filed yet"}</span></span></div>`}).join("")}</div>`;
   const st=CFO.status(); const soon=new Date(dd.getTime()+14*864e5); const B=CFO.bills().filter(b=>d(b.date)>=dd&&d(b.date)<=soon);
-  const billB=!st.ok?none("Bills unknown.",esc(st.why)):B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:none(`No bills due in the next 14 days, per the ${st.sample?"example":"CFO"} snapshot.`);
+  const billB=!st.ok?none("Bills unknown.",esc(st.why)):B.length?`<div class="rows">${B.map(b=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${b.cents!=null?" · "+esc(money(b.cents)):""}</span></span><span class="stamp flat ${b.covered?"green":""}">${b.covered?"Covered":"Short "+esc(money(b.short))}</span></div>`).join("")}</div>`:none(`No bills due in the next 14 days, per ${st.sample?"the example money picture":moneyWho()}.`);
   const count=dueNow.length+dueP.length+todays.filter(w=>!ticks[dayKey+"_"+w.id]).length+B.filter(b=>b.date===t).length;
   return `<section class="sec"><span class="eyebrow">The foyer</span><h1>Today</h1><p class="muted">${count?`${count} thing${count===1?"":"s"} due today or overdue.`:"Nothing is due today or overdue."} Everything here comes from records in the hub.</p>${weNeedCard()}<div class="btns">${hourNow()>=17?`<a class="btn red" href="#close">Close the house</a>`:""}${calBtn()}</div></section>
   ${boardHTML(true)}
@@ -3099,6 +3131,130 @@ V.today=()=>{
 /* first run flow (t028): the new household empty house only. Four steps in order, built from the existing forms.
    A step reads done only from records in this tab; a skipped step stays visibly skipped. Nothing is saved beyond the tab. */
 const setupSkip={};
+/* ---------- neutral names (v0.31.0, Robin, Dec 4, 2026: "make sure the app is neutral until the user connects their
+   respective agent and then it can point to its actual name"). The app never names an AI company, an agent or a person by
+   default. Once a household connects an agent (Office, Agents) or picks one for a job, that agent's own name shows where its
+   work shows; until then the job's plain name does ("your money keeper", "the house reader"). ---------- */
+function agentNamed(job){
+  const pick=String((hub("agent_setup")?.jobs||{})[job]||"").trim();
+  if(pick&&!/by hand|^nobody|^homehub|house reader|^the cfo$|^example cfo$/i.test(pick)) return cl(pick);
+  if(HOSTED&&agentKeys===null&&!agentKeysLoading&&!SAMPLE) loadAgentKeys();
+  if(HOSTED&&Array.isArray(agentKeys)){ const role=job==="money"?"money":"keeper";
+    const k=agentKeys.find(k=>!k.revoked_at&&((k.roles&&k.roles.length?k.roles:["keeper"]).includes(role))); if(k) return cl(k.name); }
+  return ""; }
+const moneyWho=()=>agentNamed("money")||"your money keeper";
+const MoneyWho=()=>{ const s=moneyWho(); return s.charAt(0).toUpperCase()+s.slice(1); };
+const readerWho=()=>agentNamed("reading")||"the house reader";
+function meName(){ const m=S.members.find(x=>String(x.id)===String(meId())); return m&&m.name&&m.name!=="You"?cl(m.name):""; }
+const shotBy=()=>meName()?meName()+"'s screenshot":"A screenshot";
+
+/* ---------- Tomo's path (v0.31.0, Robin, Dec 4, 2026: "she is getting confused by feature overload ... reworking it so that
+   it kinda guides the user on how to go about using the whole thing and what this app can truly do and unlock for them ...
+   make sure you really guide a new user somehow maybe with tomo"). One path replaces the four first run pieces that used to
+   stack on the foyer (the five step setup, the welcome tour card, first three wins and the second tour). It opens with what
+   the house can do, then shows one step at a time in three chapters, each step in Tomo's voice saying why it matters and
+   what it unlocks, with the one thing to tap. Steps already true in the house tick themselves (a person who joins a set up
+   house sees only their own steps). Skips and the finish are kept per person in hub/path, so every device agrees. ---------- */
+const PATH_CH=["Move in","Bring it to life","Make it yours"];
+const pathKey=()=>myUid()||"owner";
+function pathRec(){ const p=hub("path"), r=(p&&p.by&&p.by[pathKey()])||{}; let l={}; try{ l=JSON.parse(ls.get("hh-path")||"{}"); }catch(e){}
+  return {skip:Object.assign({},l.skip,r.skip), mark:Object.assign({},l.mark,r.mark), welcomed:r.welcomed||l.welcomed||null, finished:r.finished||l.finished||null, hidden:r.hidden||l.hidden||null}; }
+async function pathSave(patch){ const cur=pathRec(), nx=Object.assign({},cur,patch,{skip:Object.assign({},cur.skip,patch.skip||{}),mark:Object.assign({},cur.mark,patch.mark||{})});
+  ls.set("hh-path",JSON.stringify(nx)); render();
+  if(SAMPLE||canWrite===false||!db) return;
+  try{ const p=hub("path"), by=Object.assign({},(p&&p.by)||{}); by[pathKey()]=nx; await db.doc("hub/path").set({by}); }catch(e){} }
+const realOf=A=>(A||[]).filter(x=>!x.example);
+function houseSettled(){ const old=Date.now()-864e5, older=x=>x&&Date.parse(x)<old;
+  return S.activity.some(a=>older(a.at))||S.items.some(i=>older(i.created_at))||S.rooms.some(r=>older(r.created_at)); }
+function joinedHouse(){ const h=window.HOMEHUB_HOUSEHOLD||{}; return HOSTED&&h.role&&h.role!=="owner"; }
+const standaloneApp=()=>(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||!!navigator.standalone;
+function pathSteps(){
+  const R=pathRec(), me=S.members.find(m=>String(m.id)===String(meId()||"1")), hn=hub("household")?.name||(window.HOMEHUB_HOUSEHOLD||{}).name;
+  const keys=Array.isArray(agentKeys)?agentKeys.filter(k=>!k.revoked_at):[], ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), android=/Android/i.test(navigator.userAgent);
+  const kinds=[["living","Living room"],["kitchen","Kitchen"],["bedroom","Bedroom"],["bathroom","Bathroom"],["office","Office"]];
+  const have=new Set(S.rooms.map(r=>String(r.name||"").toLowerCase()));
+  const S0=[];
+  S0.push({k:"name",ch:0,title:"Give the house a name",done:!!hn||!!(me&&me.name&&me.name!=="You"),
+    say:"First things first. What do you call this place, and what should I call you? The name hangs over the front door, and I use yours when something is meant for you.",
+    body:`<form class="pathform" data-form="pathname"><div class="field"><label for="phn">The house</label><input type="text" id="phn" maxlength="60" value="${esc(hn?cl(hn):"")}" placeholder="The Example home, Apartment 4B, Home"></div>
+      <div class="field"><label for="pmn">Your name</label><input type="text" id="pmn" maxlength="40" value="${me&&me.name&&me.name!=="You"?esc(cl(me.name)):""}" placeholder="What I should call you"></div>
+      <div class="btns"><button class="btn red" type="submit">That's us</button></div></form>`});
+  S0.push({k:"rooms",ch:0,title:"Open up your rooms",done:S.rooms.length>0&&(!!R.mark.rooms||S.rooms.length>=4||houseSettled()||joinedHouse()),
+    say:"Every room you add becomes a door off this foyer, and rooms are where everything lives: the things you want for them, the chores that belong to them, the plants on the sill, even paintings of how they really look. Tap the rooms you have. You can rename them or add more any time.",
+    body:`<div class="chips">${kinds.map(([k,l])=>have.has(l.toLowerCase())?`<span class="chip on">✓ ${l}</span>`:`<button class="chip" type="button" data-act="pathroom" data-k="${k}" data-n="${l}">+ ${l}</button>`).join("")}${S.rooms.filter(r=>!kinds.some(([,l])=>l.toLowerCase()===String(r.name||"").toLowerCase())).map(r=>`<span class="chip on">✓ ${esc(cl(r.name))}</span>`).join("")}</div>
+      <details class="pathmore"><summary class="micro">Something else</summary>${addRoomForm()}</details>
+      ${S.rooms.length?`<div class="btns"><button class="btn red" type="button" data-act="pathmark" data-k="rooms">These are my rooms</button></div>`:""}`});
+  S0.push({k:"people",ch:0,title:"Bring your people in",done:S.members.filter(m=>m.name&&m.name!=="You").length>1||!!R.mark.people||joinedHouse(),skip:"Just me for now",
+    say:"A house is better shared. Everyone you invite gets their own sign in and walks into this same house: they can pick up chores, add things you need, and drop in receipts. When someone finishes a chore, the others can thank them. If it is just you, that is perfectly fine.",
+    body:HOSTED?`<div class="btns"><a class="btn red" href="#office-house" data-act="pathclose">Invite someone</a></div>`:setupForms().split('</form>')[1]+'</form>'});
+  S0.push({k:"drop",ch:1,title:"Drop in your first receipt",done:S.reviews.length>0||realOf(S.items).length>0||S.activity.some(a=>a.kind==="intake")||realOf(S.owned).length>0,skip:"Later",
+    say:"This is the part that feels like magic. Snap a receipt, an order confirmation, or a screenshot of something you want, and drop it in the basket on the foyer. I read it and put every line where it belongs: groceries in the fridge, shampoo in the medicine cabinet, the lamp you bought with what you own, the one you are eyeing in the cart. Nothing is kept until you check it, and every drop fills the house a little more.",
+    body:`<div class="btns"><button class="btn red" type="button" data-act="pathdrop">Show me the basket</button><a class="btn" href="#add" data-act="pathclose">Type something in instead</a></div>`});
+  S0.push({k:"keep",ch:1,title:"Add one thing to keep up with",done:realOf(S.tasks).length+realOf(S.plants).length+realOf(S.maintenance).length>0,skip:"Later",
+    say:"The note by the front door is today. Chores, plants to water, things to replace and bills on their days all gather there, and I ring when something is due. Ticking things off keeps a streak going, and every Sunday I write you a short letter about the week. Start with one chore you always forget.",
+    body:`<form class="pathform" data-form="pathchore"><div class="field"><label for="pct">A chore</label><input type="text" id="pct" maxlength="80" placeholder="Take out the recycling" required></div>
+      <div class="field"><label for="pcr">How often</label><select id="pcr"><option value="">Just once</option><option value="1">Every day</option><option value="7" selected>Every week</option><option value="14">Every two weeks</option><option value="30">Every month</option></select></div>
+      <div class="btns"><button class="btn red" type="submit">Put it on the note</button></div></form>`});
+  S0.push({k:"agent",ch:2,title:"Connect the assistant you already use",done:keys.length>0||realOf(S.agents).length>0,skip:"I don't use one",
+    say:"If you already talk to an AI assistant, it can help run the house. Connect it once, and while you chat with it, it can add things you need, file receipts and set up chores, and it learns how your house likes things done. It asks you first: its suggestions wait in the Office for a yes or a no. Once it is connected, I call it by its own name. No assistant? Skip this. Everything works by hand too.",
+    body:`<div class="btns"><a class="btn red" href="${HOSTED?"#office-agents":"#agents"}" data-act="pathclose">Connect it</a></div>`});
+  if(HOSTED) S0.push({k:"reach",ch:2,title:"Let me reach you",done:ls.get("hh-push")==="1",skip:"Not now",
+    say:"Keep HomeHub on your home screen so it opens like any other app, then let me ring you when a chore is due or a plant is thirsty. I keep it quiet: only what is due, nothing else.",
+    body:`${standaloneApp()?"":`<p class="small">${ios?"In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open HomeHub from your home screen and come back to this step.":android?"Using the HomeHub app? You are set. In Chrome, open the menu and tap <b>Install app</b>.":"On your phone, open this page and add it to your home screen."}</p>`}
+      <div class="btns"><button class="btn red" type="button" data-act="pushon">Turn on rings</button><a class="btn" href="#office-bells" data-act="pathclose">Sign in with ${esc(faceWord())}</a></div>`});
+  S0.push({k:"money",ch:2,title:"Meet the Piggy Bank",done:CFO.status().ok||!!R.mark.money,skip:"Later",
+    say:"The Piggy Bank is your money picture: what is saved, how this month's budgets are going, and which bills are coming up. It never touches your accounts and never moves a cent. The figures come from whoever keeps your money, an assistant you connect as your money keeper or you, and every number shows where it came from and when.",
+    body:`<div class="btns"><a class="btn red" href="#bank" data-act="pathmark" data-k="money">Open the Piggy Bank</a></div>`});
+  return S0.map(s=>Object.assign(s,{skipped:!!R.skip[s.k]&&!s.done}));
+}
+function pathShown(){ const R=pathRec(); if(R.finished||R.hidden) return false; if(ls.get("hh-path-open")==="1") return true;
+  if(SAMPLE&&!EMPTY_HOUSE) return false; return true; }
+const pathLeft=()=>pathSteps().filter(s=>!s.done&&!s.skipped);
+let pathAt=null;
+function pathHTML(){
+  if(!pathShown()) return "";
+  const R=pathRec(), g=guideName();
+  if(!R.welcomed) return `<section class="path welcome" id="path" aria-label="Welcome to HomeHub"><div class="path-head"><img src="${kitSrc("guide-wave")}" width="72" height="72" alt=""><div><span class="eyebrow">Welcome home</span><h2>Hi, I am ${esc(g)}.</h2><p class="small">I look after this house with you. Here is what it can do once it knows a little about your home.</p></div></div>
+    <ul class="promises">
+      <li><img src="${kitSrc("obj-lantern")}" width="40" height="40" alt=""><span><b>Every room, and what is in it</b><span class="micro">Your rooms become doors. Each one holds what you own, what you want for it, and what it needs.</span></span></li>
+      <li><img src="${kitSrc("obj-basket")}" width="40" height="40" alt=""><span><b>Receipts that put themselves away</b><span class="micro">Snap a receipt or a screenshot and I file every line. You just check it.</span></span></li>
+      <li><img src="${kitSrc("guide-bell")}" width="40" height="40" alt=""><span><b>Today, by the front door</b><span class="micro">Chores, plants and bills on their days, with a gentle ring when something is due.</span></span></li>
+      <li><img src="${kitSrc("obj-piggy")}" width="40" height="40" alt=""><span><b>Your money picture, never your money</b><span class="micro">Savings, budgets and bills in one calm place, each figure with its source and date.</span></span></li>
+      <li><img src="${kitSrc("guide-letter")}" width="40" height="40" alt=""><span><b>Your assistants, working together</b><span class="micro">Connect the AI you already use and it helps keep the house, asking you first.</span></span></li></ul>
+    <p class="small">Setting it up takes about five minutes, and I will walk you through it one step at a time.</p>
+    <div class="btns"><button class="btn red" type="button" data-act="pathwelcome">Let's set up the house</button><button class="btn ghost" type="button" data-act="pathhide">I'll look around first</button></div></section>`;
+  const L=pathSteps(), left=L.filter(s=>!s.done&&!s.skipped), done=L.filter(s=>s.done).length;
+  if(!left.length) return `<section class="path lit" id="path" aria-label="Your house is set up"><div class="path-head"><img src="${kitSrc("guide-hop")}" width="80" height="80" alt=""><div><span class="eyebrow">All set</span><h2>The house is lit.</h2><p class="small">You know your way around now. From here the house mostly runs itself: drop things in the basket, tick off what is due, and tap me whenever you want to know what needs you.${L.some(s=>s.skipped)?" Anything you skipped is waiting in my bubble whenever you want it.":""}</p></div></div>
+    <div class="btns"><button class="btn red" type="button" data-act="pathfinish">Thanks, ${esc(g)}</button></div></section>`;
+  const cur=L.find(s=>s.k===pathAt&&!s.done)||left[0], n=L.indexOf(cur);
+  const pct=Math.round(done/L.length*100);
+  return `<section class="path" id="path" aria-label="Set up your house">
+   <div class="path-head"><img src="${kitSrc("guide-point")}" width="60" height="60" alt=""><div><span class="eyebrow">${esc(PATH_CH[cur.ch])} · step ${n+1} of ${L.length}</span><h2>${esc(cur.title)}</h2></div><button class="gx" type="button" data-act="pathhide" aria-label="Hide setup for now">×</button></div>
+   <div class="path-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+   <p class="say">${esc(cur.say)}</p>
+   <div class="path-do">${cur.body}</div>
+   ${cur.skip?`<button class="glink" type="button" data-act="pathskip" data-k="${cur.k}">${esc(cur.skip)}</button>`:""}
+   <ol class="path-list">${L.map((s,i)=>`<li class="${s.done?"ok":s.skipped?"skipped":s===cur?"now":""}"><button type="button" data-act="pathgo" data-k="${s.k}" ${s.done?"disabled":""}><span class="num">${s.done?"✓":i+1}</span><span>${esc(s.title)}</span>${s.skipped?`<span class="micro">Skipped</span>`:""}</button></li>`).join("")}</ol>
+  </section>`; }
+
+/* ---------- Tomo's notes on each page (v0.31.0). The first time a person opens one of the main pages, one short card in
+   Tomo's voice says what the page is for and the first thing worth doing there. Put away with a tap; kept on this device. */
+const HINTS={
+  rooms:["Your rooms","Every door here is a room in your home. Step into one to see what you own there, what you want for it, and anything it needs. A new room is one tap at the bottom."],
+  room:["Inside a room","This is everything about one room: its painting, the things you want for it, what you own here, and its photos. Add a photo of the real room and it becomes this room's door."],
+  cart:["The cart","Things you are thinking about buying live here, from just an idea to ready to buy. Move them along as you decide, cut what you change your mind about, and mark them bought when you do. HomeHub never buys anything for you."],
+  bank:["The Piggy Bank","Your money picture: savings, this month's budgets and bills coming up. Nothing here can move money. Every figure shows where it came from and when, and an empty spot means nobody has told the house yet."],
+  today:["Today","Everything due today in one place: chores, plants, house care and bills. Tick things off as you go. Keeping the house a few days in a row starts a streak."],
+  tasks:["Chores","Pin a chore, hand it to someone, and set how often it comes back. Open chores show on the note by the front door."],
+  office:["The office","Every setting for the house, kept in one book. Invite people under Houses and people, connect your assistant under Agents, and turn on rings under Bells and keys."],
+  add:["Add anything","Type what you need, a chore, or something you want to buy, and pick where it goes. Got a receipt or a screenshot? Drop it in the basket on the foyer instead and I sort it for you."],
+  garden:["The garden","Your plants live here with their watering days. Water one and I count it; when one gets thirsty it shows on today's note."],
+  owned:["What you own","Everything you have bought for the house, filled in from your receipts. Handy for warranties, returns and remembering what you already have."],
+  agents:["Your helpers","Everyone who helps keep the house shows here as a little lantern: what they are doing and when they last checked in. Connect your own assistant in the Office."],
+  care:["Care","Plants, pets and the gym plan, gathered so the living things in the house never miss a day."]};
+function pageHint(r){ const h=HINTS[r.v]; if(!h||ls.get("hh-hint-"+r.v)==="1") return "";
+  return `<aside class="hint" role="note"><img src="${kitSrc("guide-point")}" width="48" height="48" alt=""><div><b>${esc(h[0])}</b><p class="small">${esc(h[1])}</p></div><button class="gx" type="button" data-act="hintx" data-v="${r.v}" aria-label="Got it">×</button></aside>`; }
+
 function setupFlow(){
   const me=S.members.find(m=>String(m.id)==="1");
   const done={1:!!(hub("household")?.name)||!!(me&&me.name!=="You"),2:S.members.length>1,3:S.rooms.length>0,4:!!hub("agent_setup"),5:S.items.length>0||S.reviews.length>0};
@@ -3271,7 +3427,7 @@ function render(){
   if(!ready){
     view.innerHTML=dbState==="absent"?`<div class="empty"><b>The data store is not available in this view.</b><span>Open HomeHub from its claude.ai link while signed in.</span></div>`
       :dbState==="stale"?`<div class="empty"><b>The house data cannot be reached yet.</b><span>Still trying. A weak signal can take a moment.</span><button class="btn red" type="button" onclick="location.reload()" style="align-self:flex-start;margin-top:10px">Try again</button></div>`
-      :dbState==="error"?`<div class="empty"><b>The data store returned an error.</b><span>Reload the page to try again.</span></div>`
+      :dbState==="error"?`<div class="empty"><b>The house could not be opened.</b><span>Reload to try again.</span></div>`
       :`<div class="loading">Opening the house</div>`;
     return;
   }
@@ -3285,8 +3441,9 @@ function render(){
   try{html=fn(r.a);}catch(e){console.error(e);html=`<div class="empty"><b>This view hit a snag.</b><span>${esc(e.message)}</span></div>`;}
   if(EMPTY_HOUSE||HOSTED){const fl=document.getElementById("floor"),hn=hub("household")?.name; if(fl) fl.textContent=hn?"HomeHub · "+cl(hn):"HomeHub";}
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
+  if(r.v!=="foyer") html=pageHint(r)+html;
   if(r.v!=="foyer") html=`<a class="homecrumb" href="#foyer"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8 L8 2 L14 8 M4 7 V14 H12 V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back to the foyer</a>`+html;
-  if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+tourCard(r)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
+  if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
   /* snappy (v0.21.0, Robin, Dec 4: "slight lag and pictures turning dark and cutting in and out"): an update inside the same
      view patches only what changed, so pictures are never recreated (no dark flash), scroll stays put and typed text stays */
   if(window.morphdom&&r.v===lastView.v&&r.a===lastView.a&&view.childElementCount){ const nv=document.createElement("div"); nv.innerHTML=html;
@@ -3545,6 +3702,20 @@ document.addEventListener("click",async e=>{
   if(act==="guide"){guideOpen=!guideOpen; if(guideOpen) ls.set("hh-guide-seen",new Date().toISOString()); render(); return;}
   if(act==="guideclose"){guideOpen=false; if(b.tagName!=="A") {e.preventDefault(); render();} else setTimeout(render,0); return;}
   if(act==="gtourstart"){ lanternIntro(); return;}
+  /* Tomo's path (v0.31.0) */
+  if(act==="pathwelcome"){ ls.set("hh-path-open","1"); pathSave({welcomed:new Date().toISOString(),hidden:null}); return;}
+  if(act==="pathhide"){ ls.set("hh-path-open","0"); pathSave({hidden:new Date().toISOString(),welcomed:pathRec().welcomed||new Date().toISOString()}); flash("Tap "+guideName()+" whenever you want to pick setup back up."); return;}
+  if(act==="pathopen"){ guideOpen=false; ls.set("hh-path-open","1"); pathAt=null; pathSave({hidden:null,finished:null,skip:Object.fromEntries(Object.keys(pathRec().skip).map(k=>[k,false])),welcomed:pathRec().welcomed||new Date().toISOString()}); if(route().v!=="foyer") location.hash="#foyer"; setTimeout(()=>document.getElementById("path")?.scrollIntoView({block:"start",behavior:"smooth"}),120); return;}
+  if(act==="pathfinish"){ ls.set("hh-path-open","0"); pathSave({finished:new Date().toISOString()}); markIntroSeen(); return;}
+  if(act==="pathskip"){ pathAt=null; pathSave({skip:{[b.dataset.k]:true}}); return;}
+  if(act==="pathmark"){ pathAt=null; pathSave({mark:{[b.dataset.k]:true}}); return;}
+  if(act==="pathgo"){ pathAt=b.dataset.k; render(); return;}
+  if(act==="pathclose"){ return;}
+  if(act==="pathroom"){ const name=b.dataset.n, nid=nextId("rooms"); b.disabled=true;
+    await W(async()=>{await db.doc("rooms/"+nid).set({id:nid,name,kind:b.dataset.k||"other",priority:nid,notes:"",created_at:new Date().toISOString()});await log("room",`New room: ${cl(name)}`);},name+" is a door off the foyer now."); return;}
+  if(act==="pathdrop"){ const z=document.getElementById("drop"); if(z){ z.scrollIntoView({block:"center",behavior:"smooth"}); z.classList.remove("pulse"); void z.offsetWidth; z.classList.add("pulse"); } return;}
+  if(act==="hintx"){ ls.set("hh-hint-"+b.dataset.v,"1"); render(); return;}
+
   if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
   if(act==="otab"){ const t=b.dataset.t; ls.set("hh-office-tab",t); document.querySelectorAll(".book-toc .ribbon").forEach(x=>{const on=x.dataset.t===t; x.classList.toggle("on",on); x.setAttribute("aria-selected",on);}); document.querySelectorAll(".book-page .chapter").forEach(x=>x.hidden=x.id!=="ch-"+t); const pg=document.querySelector(".book-page"); if(pg&&pg.getBoundingClientRect().top<0) pg.scrollIntoView({behavior:"smooth",block:"start"}); return;}
   if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
@@ -3567,7 +3738,7 @@ document.addEventListener("click",async e=>{
       const pc=hub("price_conflicts"); if(pc&&(pc.items||[]).some(c=>String(c.item_id)===String(id))) await db.doc("hub/price_conflicts").update({items:pc.items.filter(c=>String(c.item_id)!==String(id))});
       await db.doc("items/"+i._id).delete(); await log("delete",`Deleted: ${cl(i.name)}`);},"Removed from everything.");
     if(ok) location.hash="#cart"; return;}
-  if(act==="clearov"){await W(async()=>{await db.doc("items/"+id).update({verdict_override:null});await log("override","Cleared Robin's stamp override",{item_id:Number(id)});},"Override cleared.");return;}
+  if(act==="clearov"){await W(async()=>{await db.doc("items/"+id).update({verdict_override:null});await log("override","Cleared the stamp override",{item_id:Number(id)});},"Override cleared.");return;}
   if(act==="useup"){const rc=S.receipts.find(x=>x._id===b.dataset.rid); if(!rc) return; const lines=JSON.parse(JSON.stringify(rc.lines||[])); lines[Number(b.dataset.ix)].used=true;
     await W(async()=>{await db.doc("receipts/"+rc._id).update({lines});await log("kitchen",`Used up: ${cl(lines[Number(b.dataset.ix)].name)}`);},"Marked used up.");return;}
   if(act==="water"){const p=S.plants.find(x=>x._id===b.dataset.pid); if(!p) return; const t=today(); const nd=new Date(d(t).getTime()+(Number(p.cadence_days)||7)*864e5);
@@ -3585,11 +3756,11 @@ document.addEventListener("click",async e=>{
   if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+error.message);return;} inviteLink=location.origin+location.pathname+"?join="+data; if((window.HOMEHUB_HOUSEHOLD||{}).private&&window.HomeHubVault){ const fr=await window.HomeHubVault.inviteFragment((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(fr) inviteLink+="#"+fr; } render(); return;}
   if(act==="checkupdate"){ flash("Checking."); const r=await (window.HomeHubUpdate?window.HomeHubUpdate.check(true):Promise.resolve("nocheck")); flash(r==="current"?"You have the newest version.":r==="nocheck"?"Updates are checked in the hosted app.":"A new version is ready."); return;}
   if(act==="shareinvite"){ if(!inviteLink) return; try{ if(navigator.share){ await navigator.share({title:"Join our HomeHub",text:"Come into our house on HomeHub. Open this and follow the steps, it takes about five minutes.",url:startLink()}); } else { await navigator.clipboard.writeText(startLink()); flash("Link copied."); } }catch(e){} return;}
-  if(act==="savefile"){const dl=await getDownloads(); if(!dl){flash("Saving is not available here. Drag the picture into Gemini instead.");return;}
-    try{const blob=await fetch(b.dataset.u).then(r=>r.blob()); await dl.save({filename:b.dataset.n,data:blob}); flash("Saved.");}catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save it. Drag the picture into Gemini instead."); } return;}
+  if(act==="savefile"){const dl=await getDownloads(); if(!dl){flash("Saving is not available here. Drag the picture into your painting app instead.");return;}
+    try{const blob=await fetch(b.dataset.u).then(r=>r.blob()); await dl.save({filename:b.dataset.n,data:blob}); flash("Saved.");}catch(e){ if(e&&e.code!=="declined"&&e.code!=="cancelled") flash("Could not save it. Drag the picture into your painting app instead."); } return;}
   if(act==="paintnow"){const x=S.room_photos.find(y=>y._id===b.dataset.pid); if(x) paintPhoto(x); return;}
   if(act==="paintreq"){const x=S.room_photos.find(y=>y._id===b.dataset.pid); if(!x) return;
-    await W(async()=>{await db.doc("room_photos/"+x._id).update({painting:"requested",painting_requested_at:new Date().toISOString()});await log("photo",`Painting requested for a ${cl(room(x.room_id)?.name||"room")} photo`);},"On the Gemini desk now.");return;}
+    await W(async()=>{await db.doc("room_photos/"+x._id).update({painting:"requested",painting_requested_at:new Date().toISOString()});await log("photo",`Painting requested for a ${cl(room(x.room_id)?.name||"room")} photo`);},"On the studio desk now.");return;}
   if(act==="tournext"||act==="tourskip"){ if(act==="tourskip"||tourStep>=TOUR.length-1){tourStep=-1; try{localStorage.setItem("hh-tour-done","1")}catch(e){}} else {tourStep++; location.hash="#"+TOUR[tourStep][0];} render(); return;}
   if(act==="rdrop"){rdraft=null; render(); return;}
   if(act==="rfile"&&rdraft?.state==="ready"){const store=val("rdstore")||"Unnamed store", date=val("rddate")||today();
@@ -3664,7 +3835,17 @@ document.addEventListener("submit",async e=>{
   if(kind==="cut"&&i){const r=val("cutr"); if(!r) return;
     await W(async()=>{await db.doc("items/"+i._id).update({status:"cut",cut_reason:r,cut_at:now,mockup_requested:false});await log("stage",`Cut: ${cl(i.name)}. Reason: ${cl(r)}`,{item_id:i.id});},"Cut. Its earmark and totals are freed.");}
   if(kind==="override"&&i){const ov={stamp:val("ovs"),reason:val("ovr"),at:now};
-    await W(async()=>{await db.doc("items/"+i._id).update({verdict_override:ov});await log("override",`Robin's stamp: ${ov.stamp==="probable_buy"?"probable buy":"not probable buy"}. ${cl(ov.reason)}`,{item_id:i.id});},"Override recorded.");}
+    await W(async()=>{await db.doc("items/"+i._id).update({verdict_override:ov});await log("override",`Stamp: ${ov.stamp==="probable_buy"?"probable buy":"not probable buy"}. ${cl(ov.reason)}`,{item_id:i.id});},"Override recorded.");}
+  if(kind==="pathname"){const hn=val("phn"), mn=val("pmn"); const me=S.members.find(m=>String(m.id)===String(meId()||"1"));
+    if(!hn&&!mn){flash("Type a name for the house, or for you.");return;}
+    if(HOSTED&&hn&&window.HOMEHUB_SB&&(window.HOMEHUB_HOUSEHOLD||{}).role==="owner"){ try{ await window.HOMEHUB_SB.rpc("rename_house",{hid:window.HOMEHUB_HOUSEHOLD.household_id,new_name:hn}); (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===window.HOMEHUB_HOUSEHOLD.household_id)h.name=hn;}); }catch(e){} }
+    const ok=await W(async()=>{ if(hn) await db.doc("hub/household").set({name:hn}); if(me&&mn) await db.doc("members/"+me._id).update({name:mn}); },mn?"Nice to meet you, "+mn+".":"Saved.");
+    if(ok) render(); return;}
+  if(kind==="pathchore"){const title=val("pct"); if(!title){flash("Name the chore.");return;}
+    if(/\$\s?\d|\b\d+\s?(dollars|bucks)\b/i.test(title)){flash("No money on this list. Amounts belong in the Piggy Bank.");return;}
+    const nid=nextId("tasks"), rp=val("pcr")?Number(val("pcr")):null;
+    const ok=await W(async()=>{await db.doc("tasks/"+nid).set({id:nid,title,assignee_member_id:null,due:today(),repeat_days:rp,status:"open",created_at:new Date().toISOString(),created_by_member_id:meId()?Number(meId()):null,done_at:null});await log("task",`New task: ${cl(title)}`);},"On the note by the front door.");
+    if(ok){f.reset(); render();} return;}
   if(kind==="jobs"){const jobs={}; JOBS.forEach(([k])=>{jobs[k]=val("job_"+k);});
     const ok=await W(async()=>{await db.doc("hub/agent_setup").set({jobs,updated_at:new Date().toISOString()});await log("agent","Who does what was updated");},"Saved who does what."); if(ok) render(); return;}
   if(kind==="hname"&&EMPTY_HOUSE){const hn=val("hhn"), mn=val("myn"); const me=S.members.find(m=>String(m.id)==="1");
@@ -3695,7 +3876,7 @@ document.addEventListener("submit",async e=>{
     const inSheet=!!f.closest(".qs"); const done=()=>{ if(inSheet){ quickOpen=false; render(); } };
     if(k==="next"){const nid=nextId("next_run"); const ok=await W(async()=>{await db.doc("next_run/"+nid).set({id:nid,name:text,status:"open",at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null});},"On the we need list."); if(ok){ f.reset(); done(); } return;}
     if(k==="auto"){ if(/\$\s?\d|\b\d+\s?(dollars|bucks)\b/i.test(text)){flash("No money in a note. Amounts need a dated source.");return;} f.reset(); if(inSheet){ quickOpen=false; if(route().v!=="foyer") location.hash="#foyer"; else render(); setTimeout(()=>document.querySelector(".drop")?.scrollIntoView({behavior:"smooth",block:"center"}),350); }
-      const used=await dropText(text); if(!used){ flash("Claude is not available in this view. Pick where it goes from the list."); const q=document.getElementById("qn"); if(q) q.value=text; } return; }
+      const used=await dropText(text); if(!used){ flash("Reading is not available in this view. Pick where it goes from the list."); const q=document.getElementById("qn"); if(q) q.value=text; } return; }
     if(/\$\s?\d|\b\d+\s?(dollars|bucks)\b/i.test(text)){flash("No money in a quick note. Amounts need a dated source.");return;}
     if(k==="find"){const nid=Math.max(nextId("items"),takenItemId+1); takenItemId=nid;
       const ok=await W(async()=>{await db.doc("items/"+nid).set({id:nid,name:text,room_id:null,zone_id:null,pet_id:null,for_member_id:null,from_member_id:null,status:"considering",fund_source:"household",price_low_cents:null,price_high_cents:null,price_note:"No price yet.",source_note:"Quick note, "+today()+".",fit_note:"",risk_note:"",wants_it:false,finance_checked:false,mockup_requested:false,decision_group:"",arrival_state:"none",image_url:null,builtin_image:null,created_at:new Date().toISOString(),checked_low_cents:null,checked_high_cents:null,checked_source:null,checked_at:null,checked_note:null,price_paid_cents:null,acquisition:null});await log("stage",`New find: ${cl(text)}`,{item_id:nid});},"Filed as a find, in the Hallway until it has a room.");
@@ -3724,12 +3905,12 @@ document.addEventListener("submit",async e=>{
       if(dr.crop){ if(!assets) throw {code:"assets"}; const up=await assets.upload(new File([dr.crop],"item"+nid+".jpg",{type:"image/jpeg"})); image_url=up.url; asset_id=up.id; }
       await db.doc("items/"+nid).set({id:nid,name:pack&&!name.toLowerCase().includes(pack.toLowerCase())?name+", "+pack:name,room_id:rid,zone_id:null,pet_id:null,for_member_id:null,from_member_id:val("df"+k)?Number(val("df"+k)):null,
         status:"considering",fund_source:"household",price_low_cents:c,price_high_cents:c,
-        price_note:c==null?`Price unknown: it could not be read from Robin's screenshot, ${day}.`:typed?`${money(c)} typed by Robin while filing from his screenshot, ${day}.`:`${dr.price_text} listed, as shown in Robin's screenshot, ${day}.`,
-        price_paid_cents:null,shop_url:null,shop_name:shop||null,pack:pack||null,image_url,asset_id,image_source:"Product crop from Robin's screenshot",builtin_image:null,fit_note:"",risk_note:"",
-        source_note:`Robin's screenshot${shop?" from "+shop:""}, ${day}.`,decision_group:"",wants_it:false,finance_checked:false,finance_request:"pending",mockup_requested:false,acquisition:null,expected_arrival:null,arrival_state:"none",arrival_photo_url:null,arrival_photo_at:null,
+        price_note:c==null?`Price unknown: it could not be read from the screenshot, ${day}.`:typed?`${money(c)} typed in while filing from the screenshot, ${day}.`:`${dr.price_text} listed, as shown in the screenshot, ${day}.`,
+        price_paid_cents:null,shop_url:null,shop_name:shop||null,pack:pack||null,image_url,asset_id,image_source:"Product crop from "+shotBy().toLowerCase().replace(/^a /,"a "),builtin_image:null,fit_note:"",risk_note:"",
+        source_note:`${shotBy()}${shop?" from "+shop:""}, ${day}.`,decision_group:"",wants_it:false,finance_checked:false,finance_request:"pending",mockup_requested:false,acquisition:null,expected_arrival:null,arrival_state:"none",arrival_photo_url:null,arrival_photo_at:null,
         checked_low_cents:null,checked_high_cents:null,checked_source:null,checked_url:null,checked_at:null,checked_note:null,created_at:new Date().toISOString()});
       await log("add",`Filed from a screenshot: ${cl(name)}`,{item_id:nid});
-    },"Filed. A purchase check request goes to the CFO on the next sync.");
+    },"Filed.");
     if(ok){dropDraft(k); render();} return;}
   if(kind==="add"){
     const name=val("aname"); if(!name) return; const lo=cents(val("alo")), hi=cents(val("ahi"))??lo;
@@ -3753,7 +3934,7 @@ document.addEventListener("submit",async e=>{
     const ok=await W(async()=>{await db.doc("receipts/"+nid).set({id:nid,store:val("rstore"),date:val("rdate"),lines,created_at:now});await log("kitchen",`Receipt filed: ${cl(val("rstore"))}, ${lines.length} lines`);},"Receipt filed. The Fridge is stocked.");
     if(ok) f.reset();
   }
-  if(kind==="geminiback"){const file=f.querySelector('input[type=file]')?.files?.[0]; if(!file){flash("Choose Gemini's painting first.");return;}
+  if(kind==="geminiback"){const file=f.querySelector('input[type=file]')?.files?.[0]; if(!file){flash("Choose the painting first.");return;}
     const ok=await W(async()=>{ if(!assets) throw {code:"assets"}; const up=await assets.upload(file);
       if(f.dataset.kind==="room"){const x=S.room_photos.find(y=>y._id===f.dataset.ref); if(!x) throw {code:"gone"}; const nid=nextId("room_photos");
         await db.doc("room_photos/"+nid).set({id:nid,room_id:x.room_id,zone_id:x.zone_id??null,url:up.url,asset_id:up.id,kind:"painting",from_photo_id:Number(x.id),angle:x.angle||"",created_at:now,seq:nid,source:"Painted by Gemini (Nano Banana, Gemini app) from photo "+x.id});
@@ -3768,7 +3949,7 @@ document.addEventListener("submit",async e=>{
     const rid=Number(f.dataset.rid); const zid=val("rpzone")?Number(val("rpzone")):null; const nid=nextId("room_photos");
     const ok=await W(async()=>{ if(!assets) throw {code:"assets"}; const up=await assets.upload(file);
       await db.doc("room_photos/"+nid).set({id:nid,room_id:rid,zone_id:zid,url:up.url,asset_id:up.id,kind:"photo",angle:val("rpangle"),painting:"requested",painting_requested_at:now,created_at:now,seq:nid,source:"Uploaded in HomeHub"});
-      await log("photo",`New photo of the ${cl(room(rid)?.name||"room")}${val("rpangle")?": "+cl(val("rpangle")):""}`);},"Photo added. It is the cover for now, and it is waiting on the Gemini desk.");
+      await log("photo",`New photo of the ${cl(room(rid)?.name||"room")}${val("rpangle")?": "+cl(val("rpangle")):""}`);},"Photo added. It is this room's door until its painting comes back.");
     if(ok) f.reset();}
   if(kind==="erasehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}, nm=(document.getElementById("erasename")||{}).value||""; if(!nm.trim()){flash("Type the house name to confirm.");return;}
     flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){}
