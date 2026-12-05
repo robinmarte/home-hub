@@ -215,6 +215,9 @@ p{margin:0;max-width:68ch}
 .cal-c[role=button]{cursor:pointer}.cal-c.picked{outline:2px solid var(--burgundy);outline-offset:-2px}.daydetail{margin-top:10px;padding:10px;border:1px solid #d8cfc0;border-radius:8px;background:#fbf7ef}.daydetail .row{color:#2b201a;text-decoration:none}.daydetail .micro{color:#6b5a4d}
 .findbtn{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--panel2);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
 @media (max-width:760px){.findlbl{display:none}.findbtn{margin-left:auto}}
+#sound .sndrow{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;cursor:pointer}#sound .sndrow+.sndrow{border-top:1px solid var(--rule)}#sound .sndrow input{position:static;flex:0 0 auto;width:18px;height:18px;margin:2px 0 0;padding:0;accent-color:#6e1f2b}#sound .sndrow>span{display:flex;flex-direction:column;gap:3px;min-width:0}#sound .sndrows{gap:0}
+#sound input[type=range]{width:100%;max-width:340px;height:26px;padding:0;border:0;background:none;box-shadow:none;accent-color:#6e1f2b}
+.sndbtn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:32px;margin-left:6px;padding:0;border:1.5px solid var(--ink);border-radius:999px;background:var(--panel2);color:var(--fg);cursor:pointer;opacity:.85}.sndbtn .sx{display:none}.sndbtn.off{opacity:.55}.sndbtn.off .sw{display:none}.sndbtn.off .sx{display:inline}
 .finder{position:fixed;inset:0;z-index:50;background:rgba(43,32,26,.45);display:flex;justify-content:center;align-items:flex-start;padding:min(12vh,90px) 12px 12px}
 .finder-in{width:min(640px,100%);max-height:76vh;display:flex;flex-direction:column;gap:8px;padding:14px;border:2px solid var(--ink);border-radius:16px;background:var(--panel);box-shadow:0 6px 0 var(--rule)}
 .finder-in input{font-size:18px}.finder-list{overflow:auto;display:flex;flex-direction:column;gap:2px}.finder-list a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none}.finder-list a.on,.finder-list a:hover{background:var(--panel2)}
@@ -853,6 +856,7 @@ html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
   <a class="brand" href="#foyer"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="12" r="11" fill="#f2b65c" opacity=".35"/><path d="M5 24 V12 A8 8 0 0 1 21 12 V24 Z" fill="#fdf6e8" stroke="#2b201a" stroke-width="1.5"/><path d="M8 24 V13 A5 5 0 0 1 18 13 V24 Z" fill="#6e1f2b" stroke="#2b201a" stroke-width="1.5"/><circle cx="15.5" cy="18" r="1.1" fill="#f2b65c"/><path d="M2 24.2 H24" stroke="#2b201a" stroke-width="1.5"/></svg><span>HomeHub</span></a>
   <nav class="nav" id="nav"></nav>
   <button class="findbtn" type="button" data-act="find" aria-label="Search the house"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13 L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="findlbl">Search</span></button>
+  <button class="sndbtn" type="button" data-act="sound" aria-pressed="true" aria-label="Sound is on. Tap to mute"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 7.5 H6 L10 4 V16 L6 12.5 H3 Z" fill="currentColor"/><path class="sw" d="M13 7 Q15 10 13 13 M15.5 5 Q19 10 15.5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="sx" d="M13 7.5 L18 12.5 M18 7.5 L13 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <span class="conn" id="conn"><i></i>connecting</span>
 </div></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lounge" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
@@ -1321,7 +1325,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.29.0";
+const APP_VERSION="0.30.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1507,7 +1511,7 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
   {k:"bells",n:"IV",t:"Bells and keys",sub:"Notifications and signing in",html:pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
-  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, and which version this is",html:guideCard()+weatherCard()+versionCard()},
+  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+weatherCard()+soundCard()+versionCard()},
   {k:"workshop",n:"VII",t:"The workshop",sub:"Behind the scenes, kept honest",html:`<section class="sec"><p class="small muted">Price freshness, the parity check, the studio, and how the operating agents drive the hub.</p></section>`+workshopGrid()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
 function workshopGrid(){ return `<section class="office">${[["#paintings","Gemini desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting for Gemini.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","The step 1 acceptance list, computed live.","--accent:var(--green)"],["#actions","Actions","How the operating agent drives the hub.","--accent:var(--oxblood)"],["#inspo","Spark shelf","Photos saved before they become items.","--accent:var(--rose)"]].map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
@@ -2340,7 +2344,7 @@ async function lanternIntro(){
     if(el){ const b0=el.getBoundingClientRect(); if(b0.top<70||b0.bottom>innerHeight-70){ el.scrollIntoView({block:"center",behavior:rm?"auto":"smooth"}); let last=-1, same=0; for(let k=0;k<40&&same<3;k++){ await new Promise(r=>requestAnimationFrame(r)); const y=scrollY; same=y===last?same+1:0; last=y; } } }
     const W=innerWidth, H=innerHeight;
     if(i===0){ const cx=W/2, cy=H*.42; moveTomo(cx-48,cy-48,0); tomo.style.opacity="0"; light(cx,cy,0,0,true,0); void hole.offsetWidth;
-      tomo.style.opacity="1"; await sleep(300); light(cx,cy,300,300,true,1600); await sleep(1500); sayAt(cx,cy+120,0); }
+      tomo.style.opacity="1"; SND.fx("lantern"); await sleep(300); light(cx,cy,300,300,true,1600); await sleep(1500); sayAt(cx,cy+120,0); }
     else { const r=el.getBoundingClientRect(), pad=16, cx=r.left+r.width/2, cy=r.top+r.height/2, w=Math.min(W-12,r.width+pad*2), h=r.height+pad*2, round=sel===".guidebtn";
       light(cx,cy,w,h,round,850);
       const right=cx>W/2, tx=Math.max(8,Math.min(W-104,right?r.left-104:r.right+8)), ty=Math.max(8,Math.min(H-104,cy-48));
@@ -2709,7 +2713,8 @@ V.level=()=>{const L=houseLevel();
 let fill=null;
 function fillShow(){ let el=document.getElementById("fill"); if(!fill){ el&&el.remove(); return; }
   if(!el){ el=document.createElement("div"); el.id="fill"; el.className="fill"; el.setAttribute("role","dialog"); el.setAttribute("aria-live","polite"); document.body.appendChild(el); }
-  const f=fill, bar=x=>`<div class="fbar"><i style="width:${Math.max(2,Math.min(100,x))}%"></i></div>`;
+  const f=fill; if(f.stage==="done"&&!f.sounded){ f.sounded=true; SND.fx("fill",Object.keys(f.by||{}).length,!!(f.after&&f.before&&f.after.pct>f.before.pct)); }
+  const bar=x=>`<div class="fbar"><i style="width:${Math.max(2,Math.min(100,x))}%"></i></div>`;
   el.innerHTML=`<div class="fill-in">${f.stage==="read"?`<div class="fspin" aria-hidden="true"></div><h2>Reading your pictures</h2><p>${esc(f.msg)}</p>${bar(f.p)}<p class="micro">Keep this open. Long orders take a minute.</p>`
    :f.stage==="file"?`<div class="fspin" aria-hidden="true"></div><h2>Filling the house</h2><p>${esc(f.msg)}</p>${bar(f.p)}`
    :f.stage==="done"?`<h2>The house filled up</h2><p class="fbig num">+${f.n}</p><p>thing${f.n===1?"":"s"} from ${esc(f.store)}</p><div class="fchips">${Object.entries(f.by).map(([k,v],i)=>`<span class="fchip" style="animation-delay:${i*140}ms">${esc(k)} <b>+${v}</b></span>`).join("")}</div>
@@ -3279,7 +3284,7 @@ function render(){
   view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
-  lastView=r;
+  lastView=r; SND.place(r);
   if(r.v==="foyer"&&!lanternOn&&!navigator.webdriver&&ready&&seen.hub&&seen.activity&&introDue()) setTimeout(()=>{ if(route().v==="foyer"&&!lanternOn&&introDue()) lanternIntro(); },900);
   if(r.v==="parity") dashScan();
   if(HOSTED&&ready) pushReplan();
@@ -3298,6 +3303,194 @@ function dashScan(){
   const row=document.getElementById("dashrow"); if(!row) return;
   row.innerHTML=`<span class="r-main"><b class="small">No dashes in rendered prose</b><span class="micro">${hits.length?esc(hits.length+" found: "+hits.slice(0,4).join(" | ")):"Scanned "+views.length+" rendered views, none found"}</span></span><span class="stamp flat ${hits.length?"":"green"}">${hits.length?"Check":"Pass"}</span>`;
 }
+
+/* ---------- sound (v0.30.0, Robin, Dec 4, 2026: "calm and zen like with sounds that match the atmosphere of the rooms you
+   are in and don't feel clunky or out of place or too many sounds overdoing it"). Everything is made on the device with Web
+   Audio: no sound files, nothing sent anywhere. Two kinds of sound, and only two:
+   1. A quiet bed for the place you are in. The outside layer follows the same weather, season and time of day the foyer
+      paints (rain only when it really rains, birds on mild days, crickets on summer nights, wind in winter), heard through
+      the window: open in the garden, muffled deeper inside. Each room adds at most one sound of its own: a simmer in the
+      kitchen, the Forge's fan in the lab, a slow drip in the bathroom, the fire in the office, a clock in the Piggy Bank.
+      Places crossfade over about two seconds.
+   2. Five small moments, never on ordinary taps: a cloth swish through a door or curtain, a soft wooden tock when something
+      is kept, plucked notes when a receipt fills the house, a bell when the guide lights the house, a low bell at closing.
+   Starts with the first tap (phones require it). On iPhone it plays as ambient audio: the silent switch mutes it and music
+   keeps playing. It pauses when the app goes to the background. The settings live on this device only. ---------- */
+const SND=(()=>{
+  const KEY="hh-sound", DEF={on:true,amb:true,fx:true,vol:.6};
+  const P=Object.assign({},DEF); try{ Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+  const off=!!navigator.webdriver; // the render checks stay silent
+  let ctx=null, started=false, bag=null, master=null, ambBus=null, fxBus=null, win=null, ambVerb=null, fxVerb=null, want=null, curKey="";
+  const live={}, bufs={}, rnd=(a,b)=>a+Math.random()*(b-a), pick=A=>A[Math.floor(Math.random()*A.length)];
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} };
+
+  function boot(){
+    if(ctx||off) return ctx; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    try{ if(navigator.audioSession) navigator.audioSession.type="ambient"; }catch(e){}
+    try{ ctx=new AC({latencyHint:"playback"}); }catch(e){ try{ ctx=new AC(); }catch(x){ return null; } }
+    const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-16; lim.knee.value=10; lim.ratio.value=5; lim.attack.value=.005; lim.release.value=.25;
+    master=ctx.createGain(); master.gain.value=0; master.connect(lim); lim.connect(ctx.destination);
+    ambBus=ctx.createGain(); ambBus.gain.value=P.amb?1:0; ambBus.connect(master);
+    fxBus=ctx.createGain(); fxBus.gain.value=P.fx?1:0; fxBus.connect(master);
+    win=ctx.createBiquadFilter(); win.type="lowpass"; win.Q.value=.4; win.frequency.value=2600; win.connect(ambBus);
+    const imp=impulse(2.6,2.8);
+    ambVerb=ctx.createConvolver(); ambVerb.buffer=imp; ambVerb.connect(ambBus);
+    fxVerb=ctx.createConvolver(); fxVerb.buffer=imp; fxVerb.connect(fxBus);
+    document.addEventListener("visibilitychange",()=>{ if(!ctx) return; if(document.hidden) ctx.suspend().catch(()=>{}); else if(P.on) ctx.resume().catch(()=>{}); });
+    return ctx;
+  }
+  const running=()=>ctx&&ctx.state==="running"&&P.on;
+  function level(){ if(!master) return; master.gain.setTargetAtTime(P.on?P.vol*P.vol*.9:0,ctx.currentTime,.25); }
+  // the first tap opens the sound (phones never allow it earlier)
+  function unlock(){ if(!P.on||off) return; if(!boot()) return; const go=()=>{ if(started) return; started=true; master.gain.setValueAtTime(P.vol*P.vol*.9,ctx.currentTime); if(want) scene(want); };
+    if(ctx.state==="running") go(); else ctx.resume().then(go).catch(()=>{}); }
+  // the weather and the hour change while the app is open: look again every five minutes
+  setInterval(()=>{ if(running()&&want) scene(want); },300000);
+  ["pointerdown","touchend","keydown","click"].forEach(t=>document.addEventListener(t,unlock,{capture:true,passive:true}));
+
+  /* ---- buffers ---- */
+  function impulse(sec,decay){ const sr=ctx.sampleRate, n=Math.floor(sec*sr), b=ctx.createBuffer(2,n,sr);
+    for(let c=0;c<2;c++){ const d=b.getChannelData(c); let lp=0; for(let i=0;i<n;i++){ lp+=.35*((Math.random()*2-1)-lp); d[i]=lp*Math.pow(1-i/n,decay); } } return b; }
+  // a loop with a half second equal power crossfade folded into its start, so it never clicks where it wraps
+  function loopBuf(sec,gen,peak){ const sr=ctx.sampleRate, n=Math.floor(sec*sr), k=Math.floor(.5*sr), a=new Float32Array(n+k); gen(a,sr,n+k);
+    const b=ctx.createBuffer(1,n,sr), d=b.getChannelData(0); let m=0;
+    for(let i=0;i<n;i++){ d[i]=i<k?a[i]*Math.sqrt(i/k)+a[n+i]*Math.sqrt(1-i/k):a[i]; m=Math.max(m,Math.abs(d[i])); }
+    if(peak&&m>0) for(let i=0;i<n;i++) d[i]*=peak/m; return b; }
+  const memo=(k,f)=>bufs[k]||(bufs[k]=f());
+  const pinkBuf=()=>memo("pink",()=>loopBuf(9,(a,sr,n)=>{ let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1;
+    b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898;
+    a[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11; b6=w*.115926; } },.8));
+  const brownBuf=()=>memo("brown",()=>loopBuf(9,(a,sr,n)=>{ let v=0; for(let i=0;i<n;i++){ v=(v+.02*(Math.random()*2-1))*.998; a[i]=v; } },.8));
+  // rain on the glass and the sill: thousands of tiny ticks plus a few heavier drops
+  const rainBuf=heavy=>memo("rain"+heavy,()=>loopBuf(8,(a,sr,n)=>{
+    const ticks=(heavy?1100:420)*n/sr, plops=(heavy?6:2.5)*n/sr;
+    for(let c=0;c<ticks;c++){ const t=Math.floor(Math.random()*n), amp=.015+Math.pow(Math.random(),3)*.2, f=rnd(1800,5200), L=Math.floor(rnd(.003,.01)*sr), ph=Math.random()*6;
+      for(let j=0;j<L&&t+j<n;j++){ const e=Math.exp(-j/(L*.28)); a[t+j]+=amp*e*(.55*Math.sin(ph+6.2832*f*j/sr)+.45*(Math.random()*2-1)); } }
+    for(let c=0;c<plops;c++){ const t=Math.floor(Math.random()*n), amp=rnd(.05,.16), f=rnd(420,900), L=Math.floor(rnd(.025,.05)*sr);
+      for(let j=0;j<L&&t+j<n;j++){ const e=Math.min(1,j/(.001*sr))*Math.exp(-j/(L*.25)); a[t+j]+=amp*e*Math.sin(6.2832*f*(1+j/L*.5)*j/sr); } } },.55));
+  // a pot on a low simmer: small bubbles that rise in pitch as they pop
+  const simmerBuf=()=>memo("simmer",()=>loopBuf(8,(a,sr,n)=>{ let t=0;
+    while(t<n){ t+=Math.floor(sr*(-Math.log(1-Math.random())/5)); const burst=Math.random()<.18?Math.floor(rnd(2,5)):1;
+      for(let q=0;q<burst;q++){ const s=t+Math.floor(q*rnd(.02,.06)*sr), f0=rnd(500,1500), L=Math.floor(rnd(.02,.06)*sr), amp=rnd(.05,.18); let ph=0;
+        for(let j=0;j<L&&s+j<n;j++){ const f=f0*(1+1.4*j/L), e=Math.min(1,j/(.0015*sr))*Math.exp(-j/(L*.3)); ph+=6.2832*f/sr; a[s+j]+=amp*e*Math.sin(ph); } } } },.5));
+  // a fire: the low breath of the flames and dry crackles, sometimes in little clusters
+  const fireBuf=()=>memo("fire",()=>loopBuf(9,(a,sr,n)=>{ let v=0, lp=0, fl=.6;
+    for(let i=0;i<n;i++){ if(i%256===0) fl=Math.max(.25,Math.min(1,fl+rnd(-.05,.05))); v=(v+.03*(Math.random()*2-1))*.997; lp+=.08*(v-lp); a[i]=lp*fl*.5; }
+    let t=0; while(t<n){ t+=Math.floor(sr*(-Math.log(1-Math.random())/7)); const cl=Math.random()<.2?Math.floor(rnd(3,7)):1;
+      for(let q=0;q<cl;q++){ const s=t+Math.floor(q*rnd(.006,.03)*sr), L=Math.floor(rnd(.001,.006)*sr), amp=Math.pow(Math.random(),2)*.7+.05; let prev=0;
+        for(let j=0;j<L&&s+j<n;j++){ const w=Math.random()*2-1, hp=w-prev; prev=w; a[s+j]+=amp*hp*Math.exp(-j/(L*.3)); } } } },.6));
+  // three crickets at different distances, each with its own slow rhythm
+  const cricketBuf=()=>memo("crickets",()=>loopBuf(10,(a,sr,n)=>{ for(let k=0;k<3;k++){ const fc=rnd(4200,4900), per=rnd(.7,1.15), amp=[.12,.07,.045][k]; let t=rnd(0,per);
+      while(t*sr<n){ for(let p=0;p<3;p++){ const s=Math.floor((t+p*.034)*sr), L=Math.floor(.019*sr);
+          for(let j=0;j<L&&s+j<n;j++){ const e=Math.pow(Math.sin(Math.PI*j/L),2); a[s+j]+=amp*e*Math.sin(6.2832*fc*j/sr); } }
+        t+=per*rnd(.9,1.12); } } },.4));
+  // a wall clock in another room: tick, tock
+  const clockBuf=()=>memo("clock",()=>loopBuf(2,(a,sr,n)=>{ [[0,2900,1],[1,2450,.8],[2,2900,1]].forEach(([at,f,g])=>{ const s=Math.floor(at*sr); if(s>=n) return;
+      for(let j=0;j<.04*sr&&s+j<n;j++){ const e1=Math.exp(-j/(.004*sr)), e2=Math.exp(-j/(.012*sr)); a[s+j]+=g*(.5*e1*(Math.random()*2-1)+.6*e2*Math.sin(6.2832*f*j/sr)+.35*e2*Math.sin(6.2832*f*.37*j/sr)); } }); },.5));
+
+  /* ---- small helpers for building layers ---- */
+  const src=(b,at)=>{ const s=ctx.createBufferSource(); s.buffer=b; s.loop=true; s.start(ctx.currentTime,at==null?rnd(0,b.duration):at); if(bag) bag.push(s); return s; };
+  const filt=(type,f,q)=>{ const x=ctx.createBiquadFilter(); x.type=type; x.frequency.value=f; if(q!=null) x.Q.value=q; return x; };
+  const gain=v=>{ const g=ctx.createGain(); g.gain.value=v; return g; };
+  const chain=(...N)=>{ for(let i=0;i<N.length-1;i++) N[i].connect(N[i+1]); return N[N.length-1]; };
+  const lfo=(hz,depth,param)=>{ const o=ctx.createOscillator(), g=gain(depth); o.frequency.value=hz; o.connect(g); g.connect(param); o.start(); if(bag) bag.push(o); return o; };
+  // events at gentle random gaps; skipped while the app is in the background, so nothing piles up
+  function every(lo,hi,fn){ let on=true, id=0; const go=()=>{ if(!on) return; if(running()) fn(); id=setTimeout(go,rnd(lo,hi)*1000); }; id=setTimeout(go,rnd(lo*.4,hi*.6)*1000); return ()=>{ on=false; clearTimeout(id); }; }
+  function bell(dest,f,dur,amp,ratios,verb,at){ const t=at||ctx.currentTime, R=ratios||[1,2.71,5.15,8.4], A=[1,.45,.22,.08], out=gain(1); out.connect(dest); if(verb){ const s=gain(.4); out.connect(s); s.connect(verb); }
+    R.forEach((r,i)=>[-.6,.6].forEach(dt=>{ const o=ctx.createOscillator(), g=ctx.createGain(), d=dur*[1,.6,.35,.2][i]; o.frequency.value=f*r+dt*(i+1);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(amp*A[i]*.5,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(out); o.start(t); o.stop(t+d+.05); })); }
+  function chirp(dest){ const t0=ctx.currentTime, syl=Math.floor(rnd(2,6)), base=rnd(2800,4600), dn=Math.random()<.5, amp=rnd(.035,.07); let t=t0;
+    for(let i=0;i<syl;i++){ const o=ctx.createOscillator(), g=ctx.createGain(), L=rnd(.05,.11), f=base*rnd(.92,1.08); o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*(dn?rnd(.55,.75):rnd(1.15,1.4)),t+L);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(amp,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+L); o.connect(g); g.connect(dest); o.start(t); o.stop(t+L+.02); t+=L+rnd(.03,.09); } }
+
+  /* ---- the layers. Each returns its gain and a stop. Outside ones go through the window; room ones straight in. ---- */
+  const L={
+    rain:(dest,heavy)=>{ const g=gain(0); chain(src(pinkBuf()),filt("highpass",450,.5),filt("lowpass",5200,.5),gain(heavy?.3:.18),g); chain(src(rainBuf(heavy)),gain(heavy?.75:.6),g); g.connect(dest);
+      const stop=heavy?every(25,70,()=>{ const s=ctx.createBufferSource(), e=gain(0), t=ctx.currentTime; s.buffer=brownBuf(); chain(s,filt("lowpass",160,.7),e,g); e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(.9,t+.8); e.gain.exponentialRampToValueAtTime(.0001,t+6); s.start(t,rnd(0,3)); s.stop(t+6.2); }):()=>{};
+      return {g,stop}; },
+    wind:(dest)=>{ const g=gain(0), bp=filt("bandpass",520,.9), sw=gain(.22); chain(src(pinkBuf()),bp,sw,g); g.connect(dest); const o1=lfo(.06,240,bp.frequency), o2=lfo(.11,.1,sw.gain);
+      return {g,stop:()=>{ o1.stop(); o2.stop(); }}; },
+    birds:(dest)=>{ const g=gain(0); g.connect(dest); const s=gain(.25); g.connect(s); s.connect(ambVerb); return {g,stop:every(6,18,()=>chirp(g))}; },
+    crickets:(dest)=>{ const g=gain(0); chain(src(cricketBuf()),filt("highpass",2500),gain(.35),g); g.connect(dest); return {g,stop:()=>{}}; },
+    furin:(dest)=>{ const g=gain(0); g.connect(dest); const N=[1174.66,1318.51,1479.98,1760,1975.53];
+      return {g,stop:every(22,55,()=>{ const k=Math.floor(rnd(1,4)); for(let i=0;i<k;i++) bell(g,pick(N),2.6,.06,[1,2.32,4.25,6.63],ambVerb,ctx.currentTime+i*rnd(.18,.5)); })}; },
+    air:(dest)=>{ const g=gain(0); chain(src(pinkBuf()),filt("lowpass",380,.5),gain(.08),g); g.connect(dest); return {g,stop:()=>{}}; },
+    simmer:(dest)=>{ const g=gain(0); chain(src(simmerBuf()),filt("bandpass",1100,.6),gain(.5),g); chain(src(brownBuf()),filt("lowpass",260),gain(.06),g); g.connect(dest); return {g,stop:()=>{}}; },
+    fan:(dest)=>{ const g=gain(0); chain(src(pinkBuf()),filt("highpass",140,.5),filt("lowpass",950,.6),gain(.22),g); chain(src(brownBuf()),filt("bandpass",240,1.5),gain(.25),g); g.connect(dest); return {g,stop:()=>{}}; },
+    drip:(dest)=>{ const g=gain(0); g.connect(dest); const s=gain(.7); g.connect(s); s.connect(ambVerb);
+      return {g,stop:every(4,11,()=>{ const t=ctx.currentTime, o=ctx.createOscillator(), e=ctx.createGain(), f=rnd(650,1050); o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*2.3,t+.03);
+        e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(.14,t+.002); e.gain.exponentialRampToValueAtTime(.0001,t+.09); o.connect(e); e.connect(g); o.start(t); o.stop(t+.1); })}; },
+    fire:(dest)=>{ const g=gain(0); chain(src(fireBuf()),filt("highpass",120,.5),filt("lowpass",6000,.5),gain(.8),g); g.connect(dest); return {g,stop:()=>{}}; },
+    clock:(dest)=>{ const g=gain(0); chain(src(clockBuf(),0),filt("lowpass",4200,.5),gain(.22),g); g.connect(dest); return {g,stop:()=>{}}; },
+  };
+
+  /* ---- what each place sounds like ---- */
+  function outside(){ const w=typeof wxNow==="function"?wxNow():null, c=w&&w.code, m=Number(new Date().toLocaleDateString("en-US",{month:"numeric",timeZone:TZ})), t=tod(), dark=t==="night"||t==="evening", warm=m>=5&&m<=9;
+    if(w&&WX_STORM.has(c)) return {rain:[.85,1]};
+    if(w&&WX_RAIN.has(c)) return {rain:[c<60?.7:.9,0]};
+    if(w&&(WX_SNOW.has(c)||WX_FOG.has(c))) return {wind:[WX_FOG.has(c)?.35:.55]};
+    if(dark) return m>=6&&m<=10?{crickets:[.8]}:{wind:[.5]};
+    const o=m>=3&&m<=11?{birds:[1]}:{wind:[.6]}; if(warm) o.furin=[.8]; return o; }
+  // [how much of outside comes in, how open the window is in hertz, the room's own sound]
+  const PLACE={foyer:[1,2600], garden:[1.2,12000], gym:[.8,4000], living:[.6,1300,"air",1], kitchen:[.45,1100,"simmer",.8], lab:[.35,900,"fan",.8],
+    bathroom:[.35,800,"drip",1], office:[.35,900,"fire",.9], bank:[.4,1000,"clock",.7], close:[.7,2000,"air",.6], house:[.5,1300]};
+  function placeOf(r){ if(r.v==="room"){ const rm=(S.rooms||[]).find(x=>String(x.id)===String(r.a)), k=rm&&rm.kind; return k==="kitchen"?"kitchen":k==="lab"?"lab":k==="gym"?"gym":k==="bathroom"?"bathroom":k==="room"||k==="living"?"living":"house"; }
+    return {foyer:"foyer",garden:"garden",bank:"bank",close:"close",office:"office",refresh:"office",parity:"office",actions:"office",inspo:"office",paintings:"office",letter:"office"}[r.v]||"house"; }
+  function scene(key){ want=key; if(!running()) return; const t=ctx.currentTime, pl=PLACE[key]||PLACE.house, tgt={};
+    if(P.amb){ const o=outside(); Object.entries(o).forEach(([n,[v,h]])=>{ tgt[n+(h?"!":"")]={v:v*pl[0],out:true,heavy:!!h,n}; if(n==="furin"&&key!=="foyer"&&key!=="garden") delete tgt[n]; });
+      if(pl[2]) tgt[pl[2]]={v:pl[3],out:false,n:pl[2]}; }
+    win.frequency.setTargetAtTime(pl[1],t,.7);
+    Object.keys(live).forEach(k=>{ if(!tgt[k]){ const x=live[k]; delete live[k]; x.g.gain.setTargetAtTime(0,t,.6); x.stop();
+      setTimeout(()=>{ (x.nodes||[]).forEach(n=>{ try{ n.stop(); }catch(e){} }); try{ x.g.disconnect(); }catch(e){} },4000); } });
+    Object.entries(tgt).forEach(([k,s])=>{ if(!live[k]){ bag=[]; try{ live[k]=L[s.n](s.out?win:ambBus,s.heavy); live[k].nodes=bag; }catch(e){ bag=null; return; } bag=null; }
+      live[k].g.gain.setTargetAtTime(s.v,t,live[k].seen?.6:.8); live[k].seen=true; }); }
+
+  /* ---- the small moments ---- */
+  const FX={
+    door(){ const t=ctx.currentTime, s=ctx.createBufferSource(), bp=filt("bandpass",500,1.1), g=gain(0); s.buffer=pinkBuf();
+      bp.frequency.setValueAtTime(450,t); bp.frequency.exponentialRampToValueAtTime(2000,t+.16); bp.frequency.exponentialRampToValueAtTime(800,t+.46);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.5,t+.1); g.gain.exponentialRampToValueAtTime(.0001,t+.5); chain(s,bp,g,fxBus); s.start(t,rnd(0,6)); s.stop(t+.55); },
+    tock(){ const t=ctx.currentTime, o=ctx.createOscillator(), g=gain(0), o2=ctx.createOscillator(), g2=gain(0), out=gain(1); out.connect(fxBus); const sv=gain(.12); out.connect(sv); sv.connect(fxVerb);
+      o.frequency.setValueAtTime(720,t); o.frequency.exponentialRampToValueAtTime(560,t+.04); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.2,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+      o2.frequency.value=1610; g2.gain.setValueAtTime(0,t); g2.gain.linearRampToValueAtTime(.05,t+.001); g2.gain.exponentialRampToValueAtTime(.0001,t+.035);
+      chain(o,g,out); chain(o2,g2,out); o.start(t); o2.start(t); o.stop(t+.16); o2.stop(t+.05); },
+    pluck(f,at,amp){ const b=memo("ks"+Math.round(f),()=>{ const sr=ctx.sampleRate, n=Math.floor(2*sr), p=Math.max(2,Math.round(sr/f-.5)), line=new Float32Array(p), bb=ctx.createBuffer(1,n,sr), d=bb.getChannelData(0);
+        for(let i=0;i<p;i++) line[i]=Math.random()*2-1; for(let r=0;r<2;r++) for(let i=1;i<p;i++) line[i]=(line[i]+line[i-1])*.5;
+        let ix=0, m=0; for(let i=0;i<n;i++){ const nx=(ix+1)%p, v=line[ix]; d[i]=v; m=Math.max(m,Math.abs(v)); line[ix]=.997*.5*(v+line[nx]); ix=nx; }
+        for(let i=0;i<n;i++) d[i]/=m||1; return bb; });
+      const s=ctx.createBufferSource(), g=gain(amp), lp=filt("lowpass",3400,.4), sv=gain(.3); s.buffer=b; chain(s,lp,g,fxBus); g.connect(sv); sv.connect(fxVerb); s.start(at); },
+    fill(n,rose){ const N=[587.33,659.25,739.99,880,987.77], k=Math.max(2,Math.min(5,n||2)), t=ctx.currentTime+.12;
+      for(let i=0;i<k;i++) FX.pluck(N[i],t+i*.14,.16);
+      if(rose) bell(fxBus,1174.66,2.4,.07,[1,2.32,4.25,6.63],fxVerb,t+k*.14+.18); },
+    lantern(){ bell(fxBus,587.33,5,.13,null,fxVerb); },
+    close(){ bell(fxBus,392,6.5,.13,null,fxVerb); },
+  };
+  function fx(name,...a){ if(!P.on||!P.fx||off) return; unlock(); if(!ctx||!FX[name]) return;
+    const go=()=>{ try{ FX[name](...a); }catch(e){} }, t0=Date.now(); if(ctx.state==="running") go(); else ctx.resume().then(()=>{ if(Date.now()-t0<400) go(); }).catch(()=>{}); }
+
+  function set(k,v){ P[k]=v; save();
+    if(k==="on"){ if(v){ unlock(); if(ctx) ctx.resume().then(()=>{ level(); if(want) scene(want); }).catch(()=>{}); } else if(ctx){ level(); setTimeout(()=>{ if(!P.on) ctx.suspend().catch(()=>{}); },900); } }
+    if(!ctx) return; if(k==="vol") level(); if(k==="fx") fxBus.gain.setTargetAtTime(v?1:0,ctx.currentTime,.1);
+    if(k==="amb"){ ambBus.gain.setTargetAtTime(v?1:0,ctx.currentTime,.5); if(want) scene(want); } }
+  return { prefs:()=>Object.assign({},P), set, fx, place:r=>{ const k=placeOf(r); if(k===curKey&&running()&&Object.keys(live).length) return; curKey=k; scene(k); }, refresh:()=>{ if(want) scene(want); } };
+})();
+function soundBtn(){ const b=document.querySelector(".sndbtn"); if(!b) return; const on=SND.prefs().on; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",on?"Sound is on. Tap to mute":"Sound is off. Tap to turn it on"); b.classList.toggle("off",!on); }
+function soundCard(){ const p=SND.prefs(), g=guideName();
+  const sw=(k,t,sub)=>`<label class="sndrow"><input type="checkbox" data-act="sndset" data-k="${k}" ${p[k]?"checked":""}${k!=="on"&&!p.on?" disabled":""}><span><b class="small">${t}</b><span class="micro">${sub}</span></span></label>`;
+  return `<section class="sec" id="sound"><div class="sec-head"><h2>Sound</h2><span class="micro">${p.on?"On":"Off"} on this device</span></div>
+  <div class="rows sndrows">${sw("on","Sound","Quiet sounds that follow the room you are in")}${sw("amb","Room sounds","Rain only when it really rains, the fire in the office, a simmer in the kitchen")}${sw("fx","Small moments","A curtain, a tick, a house filling up, "+esc(g)+"'s bell")}</div>
+  <div class="field" style="margin-top:10px"><label for="sndvol">Volume</label><input type="range" id="sndvol" min="5" max="100" step="1" value="${Math.round(p.vol*100)}"${p.on?"":" disabled"}></div>
+  <p class="small muted">Made on this device, never sent anywhere. Nothing plays until your first tap. On iPhone the silent switch mutes it, and your music keeps playing.${wxNow()?"":" Pick your town above and the foyer hears rain only when it really rains."}</p></section>`; }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="sndvol") SND.set("vol",Math.max(.05,Math.min(1,Number(e.target.value)/100))); });
+document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) return;
+  if(t.closest("a.door,[data-act=walk]")) SND.fx("door");
+  const a=t.closest("[data-act]")?.dataset.act;
+  if(a==="taskdone"||a==="maintdone"||a==="water"||a==="cooked") SND.fx("tock");
+  if(a==="closehouse") SND.fx("close");
+  if(a==="sound"){ e.preventDefault(); SND.set("on",!SND.prefs().on); soundBtn(); if(route().v==="office") render(); } });
+document.addEventListener("change",e=>{ const el=e.target, a=el&&el.dataset&&el.dataset.act;
+  if(a==="tick"&&el.checked) SND.fx("tock");
+  if(a==="sndset"){ SND.set(el.dataset.k,!!el.checked); soundBtn(); render(); } });
 
 /* ---------- events ---------- */
 document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[role=button][data-act]')){e.preventDefault();t.click();}});
@@ -3608,7 +3801,7 @@ document.addEventListener("submit",async e=>{
     const ok=await W(async()=>{await db.doc("checkins/"+nid).set({id:nid,at:now,measurements:val("cmeas"),note:val("cnote")});},"Check in saved.");
     if(ok) f.reset();}
 });
-window.addEventListener("hashchange",render);
+window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
 </script>

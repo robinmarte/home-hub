@@ -1,4 +1,4 @@
-const C="homehub-0.29.0";
+const C="homehub-0.30.0";
 /* v0.28.0 (Robin, Dec 4: the iPhone app sat on "cannot be reached" and showed nothing after Update on a weak signal):
    the app opens from what is already on the phone. Each version's helper saves that version's app files when it installs
    and serves them straight from the phone; a new version arrives as a new helper (the browser checks on every open, and

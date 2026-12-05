@@ -8,6 +8,21 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.30.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **The house has sound now, and it stays quiet.** Each place has one calm bed of sound, made on the device, with no sound
+  files and nothing sent anywhere. Outside is heard through the window and follows the same weather, season and time of day
+  the foyer paints: rain only when it really rains (with far thunder in a storm), wind on winter days, birds on mild days,
+  crickets on summer nights. The garden hears it open; deeper rooms hear it muffled. Each room adds at most one sound of its
+  own: a low simmer in the kitchen, the Forge's fan in the lab, a slow drip in the bathroom, the fire in the office, a wall
+  clock in the Piggy Bank, the warm hush of the living room. Walking between places crossfades over about two seconds.
+- **Five small moments, and nothing on ordinary taps.** A cloth swish through a door or curtain, a soft wooden tock when a
+  chore, house care, a plant or a meal is kept, plucked notes as a receipt fills the house (a bell too when Lived in goes up),
+  a bell when Tomo lights the house, and a low bell when the house is closed for the night. Tabs, typing and buttons stay silent.
+- **Easy to quiet.** A speaker button sits beside search at the top. The Office, chapter VI, has Sound, Room sounds, Small
+  moments and a volume slider, kept on this device. Nothing plays until the first tap. On iPhone it plays as ambient sound:
+  the silent switch mutes it and music from other apps keeps playing. It pauses when the app goes to the background.
+
 ## v0.29.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Tomo's lantern intro is for newcomers only.** It used to start whenever the browser had forgotten that you had seen it,
