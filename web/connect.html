@@ -31,6 +31,9 @@ select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);b
 button{width:100%;padding:14px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--red),var(--red2));color:#fbefdc;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 button.ghost{background:none;color:var(--brass);font-weight:600;padding:8px}
 details.more summary{cursor:pointer;list-style:none;color:var(--ink);line-height:1.5;font-size:15px}details.more summary::-webkit-details-marker{display:none}.chg{color:var(--brass);font-weight:600;text-decoration:underline}.inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}.inner h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:18px;margin:0}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px;line-height:1.5}.addr{margin:8px 0 2px;padding:10px;border-radius:12px;background:rgba(10,7,5,.45);border:1px solid var(--line);word-break:break-all;user-select:all;font-size:14px}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(10,7,5,.4);color:inherit;font:inherit;font-size:16px}
+a{color:var(--brass)}
 button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e8a99a}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
@@ -50,11 +53,24 @@ button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e
   const P = { client_id: q.get("client_id") || "", redirect_uri: q.get("redirect_uri") || "", state: q.get("state") || "",
     code_challenge: q.get("code_challenge") || "", code_challenge_method: q.get("code_challenge_method") || "S256" };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const stop = (title, text) => { main.innerHTML = `<div class="pair"><img src="kit/guide-sleep.webp" alt=""></div><h1>${esc(title)}</h1><p>${esc(text)}</p>`; };
-  if (!P.client_id || !P.redirect_uri || !P.code_challenge) return stop("Start from your agent", "This page connects an agent to a HomeHub house. Open your agent's connector settings, add HomeHub's connector address, and it brings you back here.");
+  const ADDR = location.origin + "/mcp";
+  const help = () => `<div class="card"><h2>How to connect your assistant</h2><ol class="steps">
+      <li>In your assistant's app, open its settings and find <b>Connectors</b> (some apps say integrations or tools), then <b>Add custom connector</b>.</li>
+      <li>Paste this address:<div class="addr">${esc(ADDR)}</div><button type="button" class="ghost" data-copy="${esc(ADDR)}">Copy the address</button></li>
+      <li>If it asks for a <b>Client ID</b>, type <b>homehub</b>. Leave <b>Client Secret</b> empty.<button type="button" class="ghost" data-copy="homehub">Copy homehub</button></li>
+      <li>Save. Your assistant sends you here to sign in and tap Allow, then back.</li></ol></div>
+    <details class="card"><summary>Still stuck?</summary><div class="inner">
+      <p class="small"><b>Cannot find Add custom connector:</b> some assistants only allow it on their website or computer app, not the phone app. Try it there; the connection works on every device after.</p>
+      <p class="small"><b>It will not accept the address:</b> check it was pasted whole, with nothing before or after it.</p>
+      <p class="small"><b>No connector option at all:</b> give your assistant a key instead. Open HomeHub, then Office, then Agents, and use <b>Give it a key instead</b>.</p>
+      <p class="small"><a href="./#office-agents">Open the Office</a> · <a href="agents.md">The full guide for assistants</a></p></div></details>`;
+  const wire = () => main.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; } catch (e) { b.textContent = "Press and hold to copy"; } });
+  const stop = (title, text, more) => { main.innerHTML = `<div class="pair"><img src="kit/guide-${more ? "point" : "sleep"}.webp" alt=""></div><h1>${esc(title)}</h1><p>${esc(text)}</p>${more ? help() : ""}`; wire(); };
+  if (!P.client_id || !P.redirect_uri || !P.code_challenge) return stop("Start from your assistant", "This page lets an AI assistant you already use help keep your house. You start in the assistant, and it brings you here to say yes.", true);
   const c = await fetch(`api/oauth/client?client_id=${encodeURIComponent(P.client_id)}&redirect_uri=${encodeURIComponent(P.redirect_uri)}`).then((r) => r.json()).catch(() => ({ ok: false, why: "HomeHub did not answer. Try again in a moment." }));
-  if (!c.ok) return stop("That did not work", c.why);
-  const agent = c.client_name || "Your agent";
+  if (!c.ok) return stop("That did not work", c.why, true);
+  let agent = c.client_name || "Your assistant"; const named = !!c.client_name;
+  let backTo = ""; try { const x = new URL(P.redirect_uri); backTo = /^https?:$/.test(x.protocol) ? x.hostname : x.protocol.replace(/:$/, "") + " app"; } catch (e) {}
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, experimental: { passkey: true } } });
   let { data: { session } } = await sb.auth.getSession();
   if (!session) session = await window.HomeHubSignIn.start(sb, { title: "Connect " + agent, lead: `Sign in to HomeHub to let ${agent} help with your house.`, offerPasskey: true });
@@ -68,20 +84,22 @@ button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e
       <h1>Let ${esc(agent)} help with your house?</h1>
       <p>${esc(agent)} will read your house and file things for you, with a note saying why. It can never pay or order, and nothing gets removed without you.</p>
       <form id="f" style="display:contents">
+      ${named ? "" : `<div class="card"><h2>What do you call your assistant?</h2><input type="text" id="aname" maxlength="40" placeholder="Its name, as you know it" value="${esc(agent === "Your assistant" ? "" : agent)}" required><p class="small">This is the name HomeHub shows next to everything it does.</p></div>`}
       ${houses.length > 1 ? `<div class="card"><h2>Which house</h2><select id="house">${houses.map((x) => `<option value="${esc(x.household_id)}" ${x.household_id === h.household_id ? "selected" : ""}>${esc(x.name || "A house")}</option>`).join("")}</select></div>` : ""}
       <details class="card more"><summary>${esc(agent)} will be your <b>household keeper</b> and ask you first. <span class="chg">Change</span></summary>
       <div class="inner"><h2>${esc(agent)}'s job</h2>
         <label class="opt"><input type="checkbox" name="job" value="keeper" checked><img src="kit/obj-notebook.webp" alt=""><span><b>Household keeper</b>Chores and reminders, wants and what they cost, receipts, what you own, plants and pets.</span></label>
-        <label class="opt ${owner ? "" : "off"}"><input type="checkbox" name="job" value="money" ${owner ? "" : "disabled"}><img src="kit/obj-piggy.webp" alt=""><span><b>Money keeper</b>${owner ? "Your house's CFO: balances, budgets and bills from what you tell it, each with its date. Lights up the Piggy Bank." : "Only the person who started this house can choose this."}</span></label></div>
+        <label class="opt ${owner ? "" : "off"}"><input type="checkbox" name="job" value="money" ${owner ? "" : "disabled"}><img src="kit/obj-piggy.webp" alt=""><span><b>Money keeper</b>${owner ? "Savings, budgets and bills from what you tell it, each with its date. Lights up the Piggy Bank." : "Only the person who started this house can choose this."}</span></label></div>
       <div class="inner"><h2>How it works with you</h2>
         <label class="opt"><input type="radio" name="mode" value="propose" checked><span><b>Ask us first</b>Its changes wait in the Office until someone taps Accept.</span></label>
         <label class="opt ${owner ? "" : "off"}"><input type="radio" name="mode" value="trusted" ${owner ? "" : "disabled"}><span><b>Just do it</b>${owner ? "Changes go straight in, with its name on them. Removals still wait for you." : "Only the person who started this house can choose this."}</span></label></div>
       </details>
+      ${backTo ? `<p class="small">When you tap Allow, you go back to <b>${esc(backTo)}</b>. If that is not your assistant, tap Not now.</p>` : ""}
       ${viewer ? `<p class="msg">You can only look at this house, so you cannot connect an agent to it.</p>` : `<button type="submit" id="go">Allow</button>`}
       <p class="msg" id="msg" role="status"></p>
       <button type="button" class="ghost" id="no">Not now</button></form>
       <p class="small">Next, back in ${esc(agent)}, say: <b>Start with my house.</b></p>
-      <p class="small">You can turn ${esc(agent)} off any time in HomeHub, under Office, Connect an agent.</p>`;
+      <p class="small">You can turn ${esc(agent)} off any time in HomeHub, under Office, Agents.</p>`;
     const sel = document.getElementById("house"); if (sel) sel.onchange = () => render(sel.value);
     document.getElementById("no").onclick = () => back({ error: "access_denied" });
     const f = document.getElementById("f");
@@ -89,6 +107,7 @@ button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e
       const roles = [...f.querySelectorAll('input[name="job"]:checked')].map((x) => x.value), mode = f.querySelector('input[name="mode"]:checked').value;
       const msg = document.getElementById("msg"), go = document.getElementById("go");
       if (!roles.length) { msg.textContent = "Pick at least one job."; return; }
+      const nm = document.getElementById("aname"); if (nm) { const v = nm.value.trim(); if (!v) { msg.textContent = "Give your assistant a name first."; nm.focus(); return; } agent = v.replace(/[<>]/g, "").slice(0, 40); }
       go.disabled = true; msg.textContent = "Connecting.";
       const { data: k, error: e1 } = await sb.rpc("create_agent_key", { hid: h.household_id, key_name: agent, key_mode: mode, key_roles: roles });
       if (e1) { go.disabled = false; msg.textContent = e1.message.replace(/[-‐-―]/g, " "); return; }

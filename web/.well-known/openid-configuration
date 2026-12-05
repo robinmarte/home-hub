@@ -19,5 +19,6 @@
   "scopes_supported": [
     "homehub"
   ],
+  "client_id_metadata_document_supported": true,
   "service_documentation": "https://homehub-app-ddm.pages.dev/agents.md"
 }
