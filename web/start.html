@@ -47,7 +47,7 @@ summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8
 
 <section class="step" id="s1"><div class="head"><span class="num">1</span><h2>Get the HomeHub app</h2></div>
 <div id="s1android" class="hide"><ol>
-<li>Robin sends you the <b>HomeHub app file</b>. Tap it.</li>
+<li>If you were sent the <b>HomeHub app file</b>, tap it.</li>
 <li>If your phone asks, tap <b>Settings</b>, allow installs from that source once, then go back and tap <b>Install</b>.</li>
 <li>HomeHub is now on your home screen with Tomo's face.</li></ol>
 <button class="btn soft hide" id="installbtn" type="button">Or install it from here</button>
@@ -59,11 +59,11 @@ summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8
 <button class="btn" data-done="1" type="button">Done, I have it</button></section>
 
 <section class="step" id="s2"><div class="head"><span class="num">2</span><h2>Join the house</h2></div>
-<ol><li>Tap the button below. It opens Robin's invite.</li>
+<ol><li>Tap the button below. It opens your invite.</li>
 <li>Tap <b>New here? Make your account</b>.</li>
 <li>Type your email. Let your phone make and save a password for you.</li></ol>
 <a class="btn hide" id="joinbtn" href="./">Join our house</a>
-<p class="note hide" id="nojoin">This page did not come with an invite. Ask Robin to open HomeHub, go to Office, then Invite someone in, and send you the link. It brings you back here.</p>
+<p class="note hide" id="nojoin">This page did not come with an invite. Ask the person who invited you to open HomeHub, go to Office, then Invite someone in, and send you the link. It brings you back here.</p>
 <button class="btn soft" data-done="2" type="button">Done, I am in the house</button></section>
 
 <section class="step" id="s3"><div class="head"><span class="num">3</span><h2>Turn on <span class="face">Face ID</span></h2></div>
@@ -72,28 +72,28 @@ summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8
 <p class="note">Missed it? Go to Office, then Signing in, and turn it on there.</p>
 <button class="btn soft" data-done="3" type="button">Done</button></section>
 
-<section class="step" id="s4"><div class="head"><span class="num">4</span><h2>Connect Muse</h2></div>
+<section class="step" id="s4"><div class="head"><span class="num">4</span><h2>Connect your assistant</h2></div><p class="small">Use an AI assistant already? It can help keep the house. No assistant? Tap Skip.</p>
 <p class="small">Tap to copy HomeHub's address:</p>
 <div class="addr" id="addr"></div>
 <button class="btn" id="copyaddr" type="button">Copy the address</button>
-<ol><li>Open the <b>Muse</b> app.</li><li>Go to <b>Settings</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
-<li>Paste the address and save.</li><li>Muse opens HomeHub. Check it says your name, then tap <b>Allow</b>.</li></ol>
-<p class="note">Muse will ask you first before it changes anything in the house. You can turn it off any time in HomeHub under Office.</p>
-<button class="btn soft" data-done="4" type="button">Done, Muse is connected</button></section>
+<ol><li>Open your assistant's app.</li><li>Find where it adds connectors (sometimes called integrations or tools) and add a <b>custom connector</b>.</li>
+<li>Paste the address and save.</li><li>HomeHub opens. Check it says your name, then tap <b>Allow</b>.</li></ol>
+<p class="note">Your assistant asks you first before it changes anything in the house. You can turn it off any time in HomeHub under Office.</p>
+<button class="btn soft" data-done="4" type="button">Done, it is connected</button><button class="link" data-done="4" type="button">Skip, I don't use one</button></section>
 
 <section class="step" id="s5"><div class="head"><span class="num">5</span><h2>Say hello to your house</h2></div>
-<p class="small">Back in Muse, say this word for word:</p>
+<p class="small">Back in your assistant, say this word for word:</p>
 <div class="say" id="say">Start with my house.</div>
 <button class="btn" id="copysay" type="button">Copy it</button>
-<p class="small">Muse reads HomeHub's instructions, then asks you a few easy questions about your home. Answer like you would to a friend. What it learns shows up in HomeHub for you to accept.</p>
-<button class="btn soft" data-done="5" type="button">Done, I said it</button></section>
+<p class="small">Your assistant reads HomeHub's instructions, then asks you a few easy questions about your home. Answer like you would to a friend. What it learns shows up in HomeHub for you to accept.</p>
+<button class="btn soft" data-done="5" type="button">Done, I said it</button><button class="link" data-done="5" type="button">Skip this step</button></section>
 
-<section class="finish hide" id="fin"><img src="kit/guide-hop.webp" alt=""><h1>You are all set</h1><p>HomeHub and Muse now work together on your house. Open HomeHub any time to see what Muse suggested.</p></section>
+<section class="finish hide" id="fin"><img src="kit/guide-hop.webp" alt=""><h1>You are all set</h1><p>Open HomeHub any time. Tomo will show you around, and anything your assistant suggests waits there for a yes or a no.</p></section>
 
 <details><summary>Something not working?</summary>
-<p><b>Muse says it cannot connect:</b> check the address was pasted whole, with nothing before or after it, then try again.</p>
+<p><b>Your assistant says it cannot connect:</b> check the address was pasted whole, with nothing before or after it, then try again.</p>
 <p><b>No Allow screen:</b> sign in with the same email you used in step 2.</p>
-<p><b>Anything else:</b> take a screenshot and send it to Robin. That is exactly what he needs.</p></details>
+<p><b>Anything else:</b> take a screenshot and send it to the person who invited you.</p></details>
 <button class="link" id="reset" type="button">Start this checklist over</button>
 </main>
 <script>
