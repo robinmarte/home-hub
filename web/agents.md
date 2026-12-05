@@ -116,7 +116,6 @@ The answer lists each write with `result`: `applied` or `refused` (with `reason`
 ### Your changes
 
 * Every change, removals included, applies at once and can be undone by the household. Only remove something they asked you to.
-* A private house reached through the household's own computer still holds your changes for a person to accept; its hello says so.
 
 ## The rules
 
