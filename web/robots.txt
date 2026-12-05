@@ -5,4 +5,6 @@ Allow: /terms
 Allow: /privacy
 Allow: /start
 Allow: /connect
+Allow: /demo
+Allow: /trust
 Disallow: /

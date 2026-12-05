@@ -16,6 +16,7 @@
   .hh-gate input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid rgba(240,214,170,.15);background:rgba(10,7,5,.4);color:inherit;font:inherit;font-size:16px}
   .hh-gate button{width:100%;padding:13px;border-radius:999px;border:0;background:linear-gradient(180deg,#8e2c3a,#6e1f2b);color:#fbefdc;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
   .hh-gate button.soft{background:rgba(217,183,126,.12);border:1px solid rgba(217,183,126,.45);color:#f0d9a8}
+  .hh-gate a.demo{display:block;box-sizing:border-box;width:100%;padding:12px;border-radius:999px;border:1px dashed rgba(217,183,126,.5);color:#f0d9a8;text-decoration:none;font-weight:600;font-size:15px}
   .hh-gate button.link{background:none;color:#d9b77e;font-weight:600;padding:6px;width:auto}
   .hh-gate button[disabled]{opacity:.6}.hh-gate .msg{min-height:1.4em;color:#e8a99a}
   .hh-gate .legal{font-size:13px;color:#7d6c58}.hh-gate .legal a{color:#d9b77e}
@@ -52,13 +53,14 @@
       const pk = canPasskey(sb);
       root.innerHTML = `<form autocomplete="on"><img src="${kit("guide-wave")}" alt=""><h1>${esc(opts.title || "Welcome home")}</h1>
         <p>${esc(opts.lead || "Sign in to your house.")}</p>
+        ${opts.demo ? `<a class="demo" href="${esc(opts.demo)}">Look around a sample house first</a>` : ""}
         ${pk ? `<button type="button" class="soft" data-x="pk">Sign in with ${esc(faceWord())}</button><div class="or">or</div>` : ""}
         <input type="email" name="email" id="hhemail" required placeholder="you@example.com" autocomplete="username webauthn" value="${esc(email)}">
         <input type="password" name="password" id="hhpass" required placeholder="Password" autocomplete="current-password">
         <button type="submit">Sign in</button><p class="msg" role="status"></p>
         <button type="button" class="link" data-x="new">New here? Make your account</button>
         <button type="button" class="link" data-x="link">Signed up before passwords? Email me a sign in link</button>
-        <p class="legal"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></form>`;
+        <p class="legal"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="trust.html" target="_blank" rel="noopener">What the house never does</a></p></form>`;
       const f = root.querySelector("form");
       f.onsubmit = async (e) => { e.preventDefault(); const em = f.hhemail.value.trim();
         busy(true); const { error } = await sb.auth.signInWithPassword({ email: em, password: f.hhpass.value }); busy(false);

@@ -8,6 +8,19 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.36.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **A sample house at the front door.** Someone arriving at HomeHub without an account can tap "Look around a sample
+  house first" on the sign in screen and walk through an example house straight away. Everything in it is example data,
+  nothing is kept on their phone, and "Make my own house" takes them back to sign up.
+- **Signed out is not an error.** Before someone signs in, HomeHub says they are signed out instead of waiting a minute
+  and blaming a weak signal. A signed in house that truly cannot be reached still says so.
+- **What the house never does, inside the app.** The trust page now sits beside the privacy policy and terms, linked from
+  the sign in screen, the Office and the sample house. It matches the app as it stands: what an assistant adds goes in
+  with its name and Undo, and in a private house it still waits for a person.
+- **Old promises corrected.** Tomo's setup, the end of the guided setup, the terms and the guide connected assistants read
+  no longer say that an assistant's changes wait for a yes. The guide assistants receive is now version 3.
+
 ## v0.35.0, Dec 5, 2026 (hosted, and live artifact)
 
 - **What your assistant adds goes straight into the house, with Undo.** Robin's call: nothing waits for a yes anymore.
