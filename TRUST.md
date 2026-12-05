@@ -15,7 +15,8 @@ words, what the house does with what it holds, and what it never does.
   to keep the house working.
 - It never lets an agent act unseen. What an assistant adds goes in with its name on it and a
   copy of what was there before, the last seven days are listed in the Office, and any one
-  change can be undone. In a private house, an assistants changes wait for a person to accept them.
+  change can be undone. Private houses work the same way, sealed with the house key on the
+  household's own computer.
 
 ## What a household can count on
 
