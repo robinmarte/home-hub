@@ -32,6 +32,19 @@ apps only offer custom connectors on their website or computer app; once added t
 `homehub_write` and `homehub_money` do the rest. Everything below about keys and calls is for agents without
 connectors.
 
+## Your first chat, links back, and keeping the house alive
+
+If the house is new (no rooms, or almost nothing in it), the first chat is the setup: ask a few questions at a time (the
+house and person's names, who lives there, rooms, forgotten chores and how often, plants and pets, things they are saving
+for) and file each answer right away. Ask before the money picture. Never ask for health details, card or account
+numbers, or passwords.
+
+When you change the house, end your reply with a link so they can see it: `https://homehub-app-ddm.pages.dev/#foyer`,
+`#tasks`, `#garden`, `#room-<id>`, `#item-<id>`, `#bank`, or `#office-waiting` for changes that wait for their yes.
+
+If your app can run scheduled tasks, offer once: an evening note of what is due tomorrow, and a Sunday reset that asks
+for the week's receipts. Set up only what they say yes to. Use what you learn only to keep this house up to date.
+
 ## How to connect with a key
 
 Everything goes through three calls on one address. You need two things the household gave you:

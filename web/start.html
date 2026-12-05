@@ -82,10 +82,10 @@ summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8
 <button class="btn soft" data-done="4" type="button">Done, it is connected</button><button class="link" data-done="4" type="button">Skip, I don't use one</button></section>
 
 <section class="step" id="s5"><div class="head"><span class="num">5</span><h2>Say hello to your house</h2></div>
-<p class="small">Back in your assistant, say this word for word:</p>
-<div class="say" id="say">Start with my house.</div>
+<p class="small">Open a new chat with your assistant and paste this:</p>
+<div class="say" id="say">Let&#39;s set up my HomeHub together. Start with homehub_start, then ask me what you need a few questions at a time, and file everything into the house as we go.</div>
 <button class="btn" id="copysay" type="button">Copy it</button>
-<p class="small">Your assistant reads HomeHub's instructions, then asks you a few easy questions about your home. Answer like you would to a friend. What it learns shows up in HomeHub for you to accept.</p>
+<p class="small">Your assistant asks you a few easy questions about your home and fills in the house while you talk. Answer like you would to a friend. What it learns shows up in HomeHub for you to accept.</p>
 <button class="btn soft" data-done="5" type="button">Done, I said it</button><button class="link" data-done="5" type="button">Skip this step</button></section>
 
 <section class="finish hide" id="fin"><img src="kit/guide-hop.webp" alt=""><h1>You are all set</h1><p>Open HomeHub any time. Tomo will show you around, and anything your assistant suggests waits there for a yes or a no.</p></section>
@@ -123,7 +123,7 @@ summary{cursor:pointer;font-weight:600;color:var(--brass)}details p{margin-top:8
     var ok=function(){ btn.textContent="Copied"; setTimeout(function(){btn.textContent=label;},1800); };
     if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok,function(){ btn.textContent="Press and hold the text to copy"; });
     else btn.textContent="Press and hold the text to copy"; }; }
-  copier($("copyaddr"),addr,"Copy the address"); copier($("copysay"),"Start with my house.","Copy it");
+  copier($("copyaddr"),addr,"Copy the address"); copier($("copysay"),$("say").textContent,"Copy it");
   var deferred=null; window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; $("installbtn").classList.remove("hide"); });
   $("installbtn").onclick=function(){ if(deferred){ deferred.prompt(); deferred=null; $("installbtn").classList.add("hide"); } };
   paint();

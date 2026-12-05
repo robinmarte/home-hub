@@ -113,8 +113,13 @@ button[disabled]{opacity:.6}.small{font-size:13px}.msg{min-height:1.3em;color:#e
       if (e1) { go.disabled = false; msg.textContent = e1.message.replace(/[-‐-―]/g, " "); return; }
       const r = await fetch("api/oauth/code", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...P, agent_key: k.key }) }).then((x) => x.json()).catch(() => ({}));
       if (!r.redirect) { go.disabled = false; msg.textContent = r.error || "HomeHub could not finish. Try again."; return; }
-      main.innerHTML = `<div class="pair"><img src="kit/guide-hop.webp" alt=""></div><h1>${esc(agent)} is in</h1><p>Taking you back to ${esc(agent)}. Ask it to start with your house.</p>`;
-      setTimeout(() => (location.href = r.redirect), 600);
+      const FIRST = "Let's set up my HomeHub together. Start with homehub_start, then ask me what you need a few questions at a time, and file everything into the house as we go.";
+      main.innerHTML = `<div class="pair"><img src="kit/guide-hop.webp" alt=""></div><h1>${esc(agent)} is in</h1>
+        <p>One last thing. Copy this, go back, and paste it into a new chat with ${esc(agent)}. It asks you a few easy questions and fills in your whole house while you talk.</p>
+        <div class="addr" style="text-align:left">${esc(FIRST)}</div>
+        <button type="button" id="cgo">Copy it and go back</button><button type="button" class="ghost" id="jgo">Go back without it</button>`;
+      document.getElementById("cgo").onclick = async () => { try { await navigator.clipboard.writeText(FIRST); } catch (x) {} location.href = r.redirect; };
+      document.getElementById("jgo").onclick = () => { location.href = r.redirect; };
     };
   }
   render((houses.find((x) => x.is_default) || houses[0]).household_id);
