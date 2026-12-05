@@ -8,6 +8,20 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.32.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Connecting an assistant works when its app asks for a Client ID.** Gio's assistant reported that its connector card
+  would not go on without a Client ID, and HomeHub had none to give. HomeHub now has a public one: type `homehub` and
+  leave the secret empty. The connect page then asks what you call your assistant, so its own name shows in the house.
+  Apps that publish their own details at a link (the newer way to connect) now work with the address alone, alongside
+  the apps that register themselves.
+- **You can see where Allow sends you.** The connect page names the app or site you go back to, with a plain line to tap
+  Not now if it is not your assistant.
+- **No more dead end on the connect page.** Opened on its own, it now shows the steps, the address and Client ID to copy,
+  what to do if the phone app has no custom connector option (add it on the assistant's website or computer app), and the
+  key route for assistants with no connectors. The same help is in Tomo's setup step, the Office, the setup page and the
+  guide for assistants.
+
 ## v0.31.0, Dec 4, 2026 (hosted, and live artifact)
 
 - **Tomo walks a new person through setting up, one step at a time.** Gio found the house overwhelming: four different

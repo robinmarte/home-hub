@@ -23,9 +23,12 @@ Follow your playbook. It says how to start the first session, what to file and h
 
 ## The easy way: HomeHub's connector
 
-If your app takes custom connectors (Meta's Muse: Settings, then Connectors, then Add custom connector), add
-`https://homehub-app-ddm.pages.dev/mcp`. You are sent to HomeHub to sign in, pick the house, your job and whether you
-ask first, and you come back connected. Then call `homehub_start` first in every conversation; `homehub_read`,
+If your app takes custom connectors (usually Settings, then Connectors, then Add custom connector), add
+`https://homehub-app-ddm.pages.dev/mcp`. HomeHub supports dynamic client registration and client ID metadata
+documents, so most apps need nothing else. If the app's connector card asks for a Client ID, use the public client
+`homehub` and leave the Client Secret empty (public client, PKCE S256, no secret). The person is sent to HomeHub to sign
+in, name you if your app did not, pick the house, your job and whether you ask first, and comes back connected. Some
+apps only offer custom connectors on their website or computer app; once added there, it works on every device. Then call `homehub_start` first in every conversation; `homehub_read`,
 `homehub_write` and `homehub_money` do the rest. Everything below about keys and calls is for agents without
 connectors.
 
