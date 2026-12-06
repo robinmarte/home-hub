@@ -8,6 +8,20 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.37.0, Dec 5, 2026 (hosted, and the home connector)
+
+- **Private houses now match: changes go straight in, with Undo.** Robin's call, the same rule as v0.35.0. An assistant
+  that reaches a private house through the household's own computer no longer leaves suggestions waiting. Every change it
+  makes, removals included, goes straight into the house with its name on it, sealed with the house key on that computer
+  like everything else. Each change keeps a sealed copy of what was there before, so Office, Needs your OK lists it and
+  Undo puts it back the way it was, through the same lock. The checks stay: a note on every change, at most 25 a call,
+  and no money figure without its source and date.
+- **The home connector says so.** What it tells an assistant when it says hello, its connect page and the Agents card
+  now say changes apply at once and the household can undo any of them. The "Just do it" box on its connect page now
+  only lets an assistant see the money picture. The household's computer needs the update before this takes effect there.
+- **Promises corrected.** The trust page, the terms, the guide connected assistants read (now version 4) and the message
+  for a key based assistant no longer say a private house, or a removal, waits for a yes.
+
 ## v0.36.0, Dec 5, 2026 (hosted, and live artifact)
 
 - **A sample house at the front door.** Someone arriving at HomeHub without an account can tap "Look around a sample
