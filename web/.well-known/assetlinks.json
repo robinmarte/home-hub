@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.homehub.android",
+      "sha256_cert_fingerprints": [
+        "4C:FF:05:02:92:94:24:07:B5:40:BC:B4:D9:65:A3:C7:19:3B:E3:9A:11:00:B3:1E:6C:55:F0:52:D1:3C:21:24"
+      ]
+    }
+  }
+]

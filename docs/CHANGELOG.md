@@ -8,6 +8,435 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.37.0, Dec 5, 2026 (hosted, and the home connector)
+
+- **Private houses now match: changes go straight in, with Undo.** Robin's call, the same rule as v0.35.0. An assistant
+  that reaches a private house through the household's own computer no longer leaves suggestions waiting. Every change it
+  makes, removals included, goes straight into the house with its name on it, sealed with the house key on that computer
+  like everything else. Each change keeps a sealed copy of what was there before, so Office, Needs your OK lists it and
+  Undo puts it back the way it was, through the same lock. The checks stay: a note on every change, at most 25 a call,
+  and no money figure without its source and date.
+- **The home connector says so.** What it tells an assistant when it says hello, its connect page and the Agents card
+  now say changes apply at once and the household can undo any of them. The "Just do it" box on its connect page now
+  only lets an assistant see the money picture. The household's computer needs the update before this takes effect there.
+- **Promises corrected.** The trust page, the terms, the guide connected assistants read (now version 4) and the message
+  for a key based assistant no longer say a private house, or a removal, waits for a yes.
+
+## v0.36.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **A sample house at the front door.** Someone arriving at HomeHub without an account can tap "Look around a sample
+  house first" on the sign in screen and walk through an example house straight away. Everything in it is example data,
+  nothing is kept on their phone, and "Make my own house" takes them back to sign up.
+- **Signed out is not an error.** Before someone signs in, HomeHub says they are signed out instead of waiting a minute
+  and blaming a weak signal. A signed in house that truly cannot be reached still says so.
+- **What the house never does, inside the app.** The trust page now sits beside the privacy policy and terms, linked from
+  the sign in screen, the Office and the sample house. It matches the app as it stands: what an assistant adds goes in
+  with its name and Undo, and in a private house it still waits for a person.
+- **Old promises corrected.** Tomo's setup, the end of the guided setup, the terms and the guide connected assistants read
+  no longer say that an assistant's changes wait for a yes. The guide assistants receive is now version 3.
+
+## v0.35.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **What your assistant adds goes straight into the house, with Undo.** Robin's call: nothing waits for a yes anymore.
+  Every change an assistant makes applies at once, with its name on it, and keeps a copy of what was there before.
+  Office, Needs your OK, lists the last 7 days of what it did; Undo puts any one change back the way it was. Suggestions
+  still waiting from before get one "Add them all" tap. The connect page no longer asks how it should work with you.
+- **Tomo opens with what your assistant did.** The first thing on the home screen after an assistant adds things is
+  "lil fella added 6 things to your house. Take a look?", even while setup is still going.
+- **Plain words.** Drop it in is now Add receipt; finds are wants; To review is To check; we need is the shopping list;
+  Lived in is Set up; the note by the front door is today's list; Bells and keys is Reminders and sign in; the money
+  keeper is the money helper; Request a mockup is Picture it in my room; the Spark shelf is the Ideas shelf. The household
+  cards no longer show "0 for · 0 found", and the last few spots that still said the CFO now name your own helper.
+
+## v0.34.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **Help improve HomeHub (off by default).** A switch in the Office, under The guide, lets a tester share contents free
+  notes about what they did and where something was confusing or broke: which views they opened, how long a setup step
+  took, dead ends and errors. Never what is inside the house: no items, money, notes, names, receipts or photos, and no
+  keystrokes. Turned on once, it does not ask again, and it can be turned off any time. The privacy policy now says this
+  plainly.
+- Reports are kept for 30 days and are readable only by the team, and only once a private key is set.
+
+## v0.33.0, Dec 5, 2026 (hosted, and live artifact)
+
+- **Your assistant sets up the house for you.** After you tap Allow, HomeHub hands you one message to paste into a new
+  chat with your assistant. It then asks a few easy questions at a time (your rooms, who lives there, the chores you
+  always forget, plants and pets, what you are saving for) and fills in the house while you talk. The questions live in
+  HomeHub's connector, so they get better without anyone pasting anything again. The same message is in Tomo's setup
+  path, as a new step once an assistant is connected, and in the Office.
+- **Every change points you home.** Whenever an assistant changes the house, HomeHub hands it links to the right room
+  or page, and asks it to end its reply with one, so you can see what it did.
+- **The house stays alive between visits.** A connected assistant offers, once, to schedule an evening note of what is
+  due tomorrow and a Sunday reset that asks for the week's receipts. It sets up only what you say yes to.
+- **Always a next step.** Once setup is done, the foyer opens with Next up: one thing worth doing now, with the reason,
+  in Tomo's words (suggestions waiting, receipt lines to check, chores due, a thirsty plant, the weekly letter). With
+  nothing due, it suggests the next way to fill the house. Two smaller ideas sit under it, and a copy button asks your
+  assistant to check the house for you.
+- **While you were out** now says when your assistant filled things in.
+- The key route says plainly that it only works for assistants that can make web requests on their own.
+
+## v0.32.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Connecting an assistant works when its app asks for a Client ID.** Gio's assistant reported that its connector card
+  would not go on without a Client ID, and HomeHub had none to give. HomeHub now has a public one: type `homehub` and
+  leave the secret empty. The connect page then asks what you call your assistant, so its own name shows in the house.
+  Apps that publish their own details at a link (the newer way to connect) now work with the address alone, alongside
+  the apps that register themselves.
+- **You can see where Allow sends you.** The connect page names the app or site you go back to, with a plain line to tap
+  Not now if it is not your assistant.
+- **No more dead end on the connect page.** Opened on its own, it now shows the steps, the address and Client ID to copy,
+  what to do if the phone app has no custom connector option (add it on the assistant's website or computer app), and the
+  key route for assistants with no connectors. The same help is in Tomo's setup step, the Office, the setup page and the
+  guide for assistants.
+
+## v0.31.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tomo walks a new person through setting up, one step at a time.** Gio found the house overwhelming: four different
+  first run pieces were stacked on the foyer at once. They are replaced by one path. It opens with what the house can do
+  for you, then shows a single step in Tomo's words, saying why it matters and what it unlocks, with the one thing to tap:
+  name the house, open up your rooms (one tap each), bring your people in, drop in your first receipt, add one thing to
+  keep up with, connect the assistant you already use, let Tomo reach you, and meet the Piggy Bank. Steps already true tick
+  themselves, so someone joining a set up house sees only their own. Skip anything; hide it all; Tomo's bubble always
+  offers Finish setting up, and the house remembers where each person is on every device. Tomo's lantern intro now points
+  at the path first.
+- **A note from Tomo on each main page.** The first time you open Rooms, a room, Cart, Piggy Bank, Today, Chores, the
+  Office, Add, the Garden, What you own, Helpers or Care, one short card says what the page is for and the first thing to
+  do there. Tap it away and it stays away.
+- **The foyer starts calm.** The money and price cards wait until there is something to show instead of reading Unknown
+  and Never, and the old "bring your house in" nudge is gone.
+- **Neutral until you connect.** The app no longer names an AI company, an agent or one person by default. Money comes
+  from "your money keeper" and reading from "the house reader" until a household connects an assistant or picks one for
+  that job, and then its own name shows. Item pages, screenshots and the setup page no longer mention anyone by name.
+- **Plain words about where your house lives.** The Office no longer explains the services behind the app or what is not
+  finished yet, and the workshop's internal tools are gone from the phone apps. The privacy policy still names who stores
+  data, as a privacy policy must.
+
+## v0.30.1, Dec 4, 2026 (hosted, and live artifact)
+
+- **The app opens again after the first visit.** Since v0.28.0, the part of the app that keeps a copy on the phone was
+  handing back a copy that the browser refuses, so every full reload went to a "site may be down or moved" page. Gio saw
+  it the moment she tapped Terms; after that, opening the app at all failed. The saved copy is now stored the way phones
+  accept it, the old saved copies are cleared, and Terms, Privacy and the setup pages come straight from the site, with a
+  calm "this page needs a connection" note and a way back if the phone is offline.
+
+## v0.30.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **The house has sound now, and it stays quiet.** Each place has one calm bed of sound, made on the device, with no sound
+  files and nothing sent anywhere. Outside is heard through the window and follows the same weather, season and time of day
+  the foyer paints: rain only when it really rains (with far thunder in a storm), wind on winter days, birds on mild days,
+  crickets on summer nights. The garden hears it open; deeper rooms hear it muffled. Each room adds at most one sound of its
+  own: a low simmer in the kitchen, the Forge's fan in the lab, a slow drip in the bathroom, the fire in the office, a wall
+  clock in the Piggy Bank, the warm hush of the living room. Walking between places crossfades over about two seconds.
+- **Five small moments, and nothing on ordinary taps.** A cloth swish through a door or curtain, a soft wooden tock when a
+  chore, house care, a plant or a meal is kept, plucked notes as a receipt fills the house (a bell too when Lived in goes up),
+  a bell when Tomo lights the house, and a low bell when the house is closed for the night. Tabs, typing and buttons stay silent.
+- **Easy to quiet.** A speaker button sits beside search at the top. The Office, chapter VI, has Sound, Room sounds, Small
+  moments and a volume slider, kept on this device. Nothing plays until the first tap. On iPhone it plays as ambient sound:
+  the silent switch mutes it and music from other apps keeps playing. It pauses when the app goes to the background.
+
+## v0.29.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tomo's lantern intro is for newcomers only.** It used to start whenever the browser had forgotten that you had seen it,
+  which happened on claude.ai and in the iPhone app. Now the house itself remembers, for each person, once they finish or
+  skip it. It plays by itself only in a house less than a day old, or for someone who has just joined through an invite.
+  Anyone can still replay it from Tomo.
+
+## v0.28.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Opens on a weak signal.** The phone apps now open straight from what is already saved on the phone, instead of waiting
+  on the network first. On a weak connection a request can hang rather than fail, and the app used to wait on it forever.
+  Pictures and fonts come from the phone too and refresh quietly in the background.
+- **Update no longer empties the app.** Tapping Update used to throw away everything the phone had saved and download it
+  all again, which on a weak signal left an empty page. Now it brings in the new version, keeps what is already there, and
+  reloads once the new version is ready.
+- **Try again.** If the house data still cannot be reached, there is a Try again button instead of a dead end.
+
+## v0.27.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Piggy Bank is back in the phone bar, with More beside it.** The phone bar is now Home, Rooms, Add, Piggy Bank and More,
+  with Add still exactly in the middle. More opens a small card just above the bar with Cart, Today, Office and Close the
+  house. Tap outside it to close it. When you are on one of those pages, More is the tab that glows. Computers keep the
+  full row of tabs.
+- On the smallest phones the bar tightens slightly so Piggy Bank's name fits.
+
+## v0.26.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Add sits in the middle on phones.** The phone bar now has four tabs, Home, Rooms, Cart and Office, with the red Add
+  button exactly centred between them. Piggy Bank is still one tap away on its own door in the foyer, and stays in the bar
+  on computers.
+- **The bar's pictures show on iPhone.** The little tab pictures went missing in the installed iPhone app; they now load
+  straight away and draw without the shadow effect that iPhone dropped.
+- **Add opens a quick sheet.** On phones, tapping Add opens a sheet right under your thumb: type a line, pick We need, To
+  do, To buy or House care (or let Claude sort it where that is available), and Send. Receipts and screenshots are one tap
+  away, and the full find form is still there for prices, rooms and links.
+
+## v0.25.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **A calmer tab bar on phones.** The bar is now a floating rounded capsule just above the home indicator, see through with a
+  soft blur, with the Add button inside it instead of poking out. The page fades gently to dark behind it, so there is no hard
+  line and no empty band above it. The page you are on gets a soft lamp glow. Labels fit on every phone, down to the
+  iPhone SE.
+- **Nothing hidden under the top bar.** In the installed iPhone app the top bar slid down over the first part of the page,
+  cutting off "Good morning" and the house switch. The page now starts below the status bar, and the foyer painting starts
+  right under the top bar. The status bar strip matches the top bar.
+
+## v0.24.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **New paintings from the Gemini studio.** The Office opens on a painted archaeologist's study, with the master book on the
+  desk. The foyer's drop box is a woven basket on a brass hook, and Lived in hangs in a little wooden frame. Tomo, in his
+  nightcap, closes the door on the Close the house page. The weekly letter is on aged paper. Gio's welcome page opens with
+  Tomo waving from a lit doorway, and the store banner is a painted foyer.
+- Every painting was made from words only, with no photo from any home, so they ship in the free app.
+
+## v0.23.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tabs at the bottom on phones.** Home, Rooms, Cart, Piggy Bank and Office sit under your thumb, with a round Add button
+  raised in the middle. Notes from Tomo appear just above the bar.
+- **Today's note opens in place.** Tap the date note in the foyer and a sheet slides up with what is due today. Tick things
+  off right there; it stays open until you close it, and "See all of today" goes to the full page.
+- **No sideways wiggle.** The page can no longer slide or bounce left and right on iPhone or Android. Rows meant to scroll
+  sideways, like the doors, still do.
+- **Edge to edge on the phone apps.** The installed iPhone and Android apps were showing a thin dark border around the whole
+  app. It is gone, so the art reaches the edges as it does on claude.ai.
+
+## v0.22.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Fewer words.** The 35 longest lines people read were rewritten to one short sentence each: the drop box, adding a want,
+  the cart, rooms, the Office chapters, private houses, agents and the letter. "Let Claude sort it" is now "Sort it for me".
+- **Undo.** Ticking a chore shows "Ticked off. Undo" for a few seconds; Undo puts it back, and removes the next repeat it
+  made. Android phones give a tiny tap on each tick.
+- A sample house line that named a real person is gone.
+
+## v0.21.0, Dec 4, 2026 (hosted, and live artifact)
+
+- **Tomo's lantern intro.** A new person's house starts dark; a warm glow grows around Tomo; he floats to each part of the
+  foyer (today's note, the doors, the basket, Add, the Office, himself), lighting only that part with one short line about
+  what it is and where to tap. Tap anywhere or Next to go on, Skip to stop. "Show me around" in Tomo's bubble replays it.
+- **Snappier, no more dark flashes.** Updates inside a screen now patch only what changed (morphdom), so pictures are never
+  recreated and do not flash dark, scrolling stays put, and typed text survives. Moving between rooms is quicker. Phones no
+  longer redraw a live blur behind the foyer's panels while scrolling, and the blurred painting behind the foyer is clipped
+  to the screen (it was making the page wiggle sideways on phones).
+- **While you were out.** Open HomeHub after three hours away and a short card says who did what, new finds, what was added
+  to the list, agents' suggestions and thanks for you, since you last looked.
+- **We need, on the fridge.** The house's shopping list, as a pinned note on Today: add in one line, see who added it, tap
+  to take it off. The same list Tell the house already fills.
+- **Gemini paintings go live by themselves.** Each spot in `docs/art-briefs.md` now shows its painting as soon as the file
+  is in `app/kit`, and the drawn version until then.
+- **The home connector on the Forge is walled off from Robin's files.** `setup/forge_connector.ps1` (run as administrator)
+  runs it as its own standard Windows account, from `C:\HomeHub`, with only the program and its guide files and the house key
+  locked to that account.
+
+## v0.20.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Privacy fix for private houses:** what you type into Tell the house is no longer sent to the cloud helper without asking.
+  Private houses now ask first for typed notes too, the same as for pictures.
+- **The year at home.** On Today, every kept day of the last 26 weeks as a square, greener on busier days, with today's
+  streak and the best one. Built only from the house's records.
+- **Speak to the house.** A microphone next to Tell the house fills it in by voice where the browser supports it (the
+  phone's own speech service hears it, as with any dictation).
+- The sample house now shows streaks and the year at home from its example chores.
+
+## v0.19.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Add to my calendar.** On Today and Chores, one tap saves a calendar file of the next 60 days: chores, house care, plant
+  care and the CFO's bills, each with a 9 AM reminder. Open it and the phone adds them to its own calendar. Made on the
+  device; nothing is sent anywhere.
+- **Seasons in the foyer.** December strings warm lights along the top of the scene; January and February frost the corners;
+  spring petals drift; summer evenings bring fireflies; autumn drops leaves. Real weather wins when the house chose its town.
+- **Tomo reads the room.** When nothing needs you, Tomo's line follows the weather and the hour: "Rain on the windows. A good
+  night to stay in."
+- **The home connector runs in the background.** `setup/forge_connector.ps1` (the Forge) and `setup/mac_connector.sh` (a
+  Mac) make it start at sign in with no window, and keep Tailscale Funnel on. New `status` and `unpair` commands.
+- **Fix: Save a copy of this house works on the hosted app** (it needed a way to save files, which the calendar uses too).
+  On phones it opens the share sheet.
+
+## v0.18.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **The home connector: agents for a private house.** `connector/homehub-home.mjs` runs on a computer you own (the Forge or
+  a MacBook), holds the private house's key there, and gives agents like Muse the same four tools and rules as HomeHub's
+  hosted connector. Reach it with Tailscale Funnel (free); the agent's person types a six digit pairing code to connect.
+  Supabase still only sees sealed data. Steps in `docs/home-connector.md`, and in the Office under Agents in a private house.
+- **Weather in the foyer.** Choose your town (the Office, The guide) and the foyer shows the real weather outside: rain
+  streaks when it rains, falling snow, mist in fog, a storm's flash, and a small "Rain · 41°F" note under the greeting. Free
+  from Open Meteo; only the town's rough location is sent. Off until you choose a town.
+- **Curtains as real cloth.** Doors without a room painting now look like hanging linen: woven texture, soft folds, a
+  stitched hem, a dyed medallion behind the icon, and a turned wooden rod with end caps.
+
+## v0.17.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Open a private house with Face ID** (a fingerprint on Android). In the Office under The vault, turn it on once; on a new
+  device, Face ID opens the house instead of typing the passphrase. It uses a passkey's built in secret (the WebAuthn PRF
+  extension, on iOS 18 and later and current Chrome) that never leaves the phone's secure chip; the server keeps only a
+  locked copy of the house key and the passkey's id. Phones without it keep using the passphrase.
+- **HomeHub knows who you are in each house.** Under Houses and people, pick which member is you (or add yourself), once.
+  Chores you tick and thanks you send then carry your name on every device you sign in to. Tomo asks once if you have not
+  chosen.
+
+## v0.16.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Private houses (household vault, phase 3).** Start one in the Office under Houses and people. Every record and picture
+  is encrypted on your device before it is sent, with a key only your household holds; the server stores only sealed data
+  and refuses anything readable for a private house. You open it with a passphrase that never leaves your device (600,000
+  rounds of PBKDF2), and you get a recovery code once. A device stays unlocked after the first time. Invites to a private
+  house carry the key after the # in the link, which no server ever sees. Notifications from a private house say only how
+  many things are due. Agents cannot connect to a private house until a connector that runs on your own computer exists.
+- **Read receipts on this device (phase 5, first part).** A free, private reader that runs in the browser: the picture never
+  leaves the device. Choose it for any house in the Office under The vault; private houses use it by default and ask before
+  sending a picture to the cloud reader.
+- **The privacy policy** now describes private houses and the on device reader.
+
+## v0.15.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Nothing floats in the foyer anymore.** Tomo stands on the floor with his own shadow and breathes instead of bobbing; the
+  Drop it in basket hangs on the wall from a nail, like a sign; Lived in hangs as a small framed plaque; the calendar note was
+  already pinned.
+- **Closing the house.** In the evening Tomo asks "Ready to close the house?" One page shows what got done today and by whom,
+  what is still open (Done, or move it to Tomorrow in one tap), and what tomorrow holds. Close the house, and Tomo sleeps
+  until morning. Phones with the bell on get one ring at 9 PM on nights before something is due.
+- **The household together.** Ticking a chore, doing house care or watering a plant records who did it (the person under
+  Using this tab). Anyone else can say thanks, and Tomo tells the person who did it. The weekly letter says who did what.
+- **Tomo points an empty hosted house to its Claude copy** ("Your house lives in Claude? Bring it here").
+- **Art briefs for Gemini** (`docs/art-briefs.md`): nine paintings to replace what the app draws in code.
+- **Store images use the real typefaces** on any machine (`tools/fonts/`).
+
+## v0.14.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **The foyer is the whole screen on a computer.** The painting runs edge to edge under a see through top bar, the calendar
+  note, basket and lantern sit in a centred stage over the art, the room doors run across the bottom, and everything below
+  floats on a blurred copy of the same painting. On a phone the scene runs edge to edge.
+- **Tomo's notices are short and quiet.** One line and one action each ("2 chores due. See"), a small cross to put one
+  away, and the badge counts only what is still out. A notice about a fact comes back only when the fact changes; a gentle
+  suggestion comes back after two weeks at most.
+- **A full copy of the house on every device (household vault, phase 2).** The hosted app keeps the house in the browser's
+  own storage: it opens at once, works with no connection, and sends offline changes, in order, when the connection is back.
+  The app can start offline from the last house it had. Signing out, leaving or deleting a house clears the copy.
+
+## v0.13.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **The Office is an archaeologist's study.** A drawn scene with bookshelves, an old map, a leather chair, a banker's lamp, a
+  brass globe and a desk; on the desk, the master book. Its chapters hold every master setting: Waiting for you, Houses and
+  people, Agents, Bells and keys, The vault, The guide, and The workshop. Ribbons are the tabs (a scrolling row on phones),
+  the pages are parchment, and links can open a chapter directly (for example `#office-vault`).
+- **Tomo's weekly letter.** Every week Tomo writes the household a short letter from the house's own records: kept days and
+  the streak, what got done, plants watered, new finds, what came home, and the week ahead. It waits in the Office, Tomo
+  mentions it on Sundays and Mondays, and phones with notifications on get a ring on Sunday at 6 PM.
+- **The vault, plainly.** A chapter that says where the house lives today, and the direction: a household vault on your own
+  devices with a key only your household holds. The plan is in `docs/local-vault-plan.md`.
+- **Store assets** for the Amazon Appstore, made from the sample house: six 1080 by 1920 screenshots, 512 and 114 icons, a
+  1024 by 500 promotional image, and a draft listing (`builds/store/`, `tools/store_assets.py`).
+
+## v0.12.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **Privacy policy and terms of use** at `/privacy.html` and `/terms.html`, written for what HomeHub really does: what it
+  keeps, who handles it (Supabase, Cloudflare and its AI reader, the fonts and sign in library), what agents can reach,
+  and what it never does (no selling, no ads, no tracking). Linked from the sign in screen, account creation and the Office.
+- **Your data** in the Office: save a copy of the house, leave a house, delete a house you started (type its name), or
+  delete your account (type DELETE). Deleting removes the pictures, then the records, then the sign in, and clears the
+  phone's notification list. The database functions check who is asking and are tested for every case, including refusing
+  to delete an account that owns a house other people live in.
+- **Release safety:** `tools/release.py --public` refuses to ship until `docs/legal-contact.txt` holds the contact email.
+
+## v0.11.0, Dec 3, 2026 (hosted, and live artifact)
+
+- **A first run that hooks: your first three wins.** On the foyer, a card with three small things to do in the first two
+  minutes: add a find, keep the house (tick a chore or water a plant), and let Tomo reach you. It works for someone
+  starting a house and for someone joining one, counts progress from where this device started, shows a progress bar,
+  and ends with Tomo celebrating. It hides itself after 14 days or when you tap Hide.
+- **The house kept, and a streak.** A day counts as kept when someone ticks a chore, does house care or waters a plant.
+  Tomo says so on the day ("The house is kept today. 3 days in a row") and nudges before a streak breaks. Worked out from
+  the house's own records, so it matches on every device.
+- **One morning ring, not many.** At 9 AM on a day something is due, the phone gets a single line holding the whole day:
+  chores, plants, and a bill two days before the CFO says it lands. Built only from due dates already in the house.
+- **The home screen icon shows how many things are due**, on phones that allow it.
+
+## v0.10.2, Dec 3, 2026 (hosted, and live artifact)
+
+- **One version everywhere.** The Office has a Which version is this? card showing the version and where you are running
+  it: the claude.ai copy, the Android app, the iPhone home screen app, or the web page.
+- **Updates reach the phones by themselves.** The Android app and the iPhone home screen app load the hosted site, so
+  shipping the site updates both. They check when opened, when brought back to the front, and every 10 minutes, and show
+  "A new HomeHub is ready" with one Update button. Nothing reloads on its own, so no edit is lost.
+- **One command ships the site:** `python3 tools/release.py` checks the version, builds, tests and pushes.
+- **Android:** the first APK (0.9.0, signed on the Forge) is built; the site now vouches for it so the app opens without a
+  browser bar.
+
+## v0.10.1, Dec 3, 2026 (hosted)
+
+- **A guided setup page for a new person** at `/start.html`: five big steps (get the app, join the house, turn on
+  fingerprint or Face ID, connect Muse, say "Start with my house"), tick boxes that remember where they are, Copy buttons
+  for the connector address and the first thing to say, and it knows Android from iPhone. Sharing an invite from the Office
+  now sends this page, with the invite inside it.
+- **The Allow screen is one sentence and one button.** Job and ask first choices sit behind Change.
+- **Android build script:** stops the stuck Gradle process, clears the old build folder and retries, which fixes the
+  "resource busy or locked" error on the Forge.
+
+## v0.10.0, Dec 3, 2026 (hosted, and live artifact version 1796331949-af01)
+
+- **HomeHub's connector: one address, plug and play.** Agent apps that take a custom connector, such as Meta's Muse
+  (Settings, then Connectors, then Add custom connector), paste `https://homehub-app-ddm.pages.dev/mcp`. HomeHub opens
+  to sign in, pick the house, the agent's job and whether it asks first; one tap on Allow and the agent is in.
+- **Jobs for agents:** Household keeper (chores, wants, receipts, what you own) and Money keeper (the house's CFO:
+  balances, budgets and bills from figures you give it, each dated, feeding the Piggy Bank and bill reminders). Each job
+  comes with a playbook the agent gets every time it starts: how to set up the house in its first session, what to file
+  and how, its rhythm after that. Only a house's owner can name a money keeper.
+- **Sign in without leaving the app:** Face ID (fingerprint on Android) through a passkey, or a password your phone fills
+  in. New people make an account right in the app; nothing is emailed. The Office has a Signing in card to save a
+  password, turn on Face ID and sign out.
+- **Tomo is Tomo again** in Robin's house.
+- **The installed app looks the part:** an Android icon that keeps Tomo whole inside the round crop, with the lantern
+  glow; shortcuts to Today, Add a find and the Piggy Bank; the Android build job on the Forge fixed for Windows.
+- The Piggy Bank names whichever agent wrote the money picture, instead of always "Grokbot CFO".
+
+## v0.9.0, Dec 3, 2026 (hosted, and live artifact version 1796329247-07f3)
+
+- **Connect an agent (hosted):** the Office makes a key for any agent a household uses, such as Gio's Muse. A Suggest
+  key's changes wait for a person; a Write directly key (owner only) applies them, stamped with the agent's name. The key
+  is shown once, with a message ready to paste to the agent; keys can be turned off at any time.
+- **Suggestions from agents (hosted):** each waiting change shows what it would do, with Accept and Decline. A reason
+  goes back to the agent on its next hello, and "Teach every agent" saves it as a house lesson every agent receives.
+  The guide in the foyer mentions waiting suggestions; connected agents appear on the Agents page with what they did.
+- **Agents learn the house:** every session starts with a hello that hands the agent the HomeHub guide (also at
+  agents.md on the hosted site), the house's lessons and feedback on its own past suggestions.
+- **The server holds the line:** deletes always wait for a person; a money figure needs a source and a date or it is
+  refused; health records are out of reach; the CFO's figures only for a Write directly key; every change needs a note.
+- **Fixed on the hosted app:** most edits (moving an item between stages, deletes, the guide's name) failed with
+  "Could not save", because the hosted adapter lacked writes by path. They work now.
+- Behind the scenes: `tools/hosted_sync.py` carries the claude.ai house into the hosted house through a Write directly
+  key, one way, never deleting and never overwriting a change made on the hosted side; `setup/forge_apk.ps1` builds
+  the Android app on the Forge.
+
+## v0.8.0, Dec 3, 2026 (hosted; live artifact version 1796326252-d10d)
+
+- **Several houses:** on the hosted app anyone can start a house, be invited into others, switch between them from the
+  Office (or the house chip on the foyer) and choose which one opens first. Invites are for the house that is open.
+- **Free receipt reading on the hosted app:** pictures are read by Cloudflare Workers AI (Llama 4 Scout, with Llama 3.2
+  Vision as a fallback) on the free plan, which cannot be charged; signed in people only. The free allowance is
+  10,000 neurons a day, roughly a few dozen pictures. The claude.ai version still reads with the person's own Claude.
+- **Phone notifications:** on the installed hosted app the guide rings the phone at 9 AM when a chore or plant is due
+  and two days before a bill the CFO reported. The phone works out the alerts from the house's records; the site's
+  sender delivers them every 15 minutes. The signing keys are made and kept by the site itself.
+
+## v0.7.3, Dec 3, 2026 (published, artifact version 1796324611-aea1, and hosted)
+
+- **Invite someone in (hosted):** the Office makes a one time link, good for 7 days; whoever signs in through it joins
+  your house instead of starting an empty one.
+- **Name your guide:** the lantern's name is a field in the Office. Robin's is Gio; a new house starts with Tomo.
+
+## v0.7.2, Dec 3, 2026 (hosted and live artifact)
+
+- The hosted app sizes itself to the phone (it was missing its viewport setting) and a brand new household opens on
+  the painted foyer with Tomo and the five setup steps, saved to that household as you go, instead of an empty message.
+- On phones the foyer now comes before the setup steps.
+
+## v0.7.1, Dec 3, 2026 (published, artifact version 1796321766-03b7)
+
+- **The hosted HomeHub is live** at https://homehub-app-ddm.pages.dev on free Supabase and Cloudflare Pages plans:
+  sign in by emailed link, installable to the home screen, private photo storage, updates on every push to the
+  `hosted` branch of the product repo.
+- **Move this house:** the Office in the claude.ai version saves the whole house (paintings and photos included) into
+  one file on your own device; the Office in the hosted version brings that file in.
+- Not in the hosted version yet: reading receipts, which needs a paid AI service there.
+
 ## v0.7.0, Dec 3, 2026 (published, artifact version 1796320186-73a2)
 
 - **Tomo, the house guide:** one HomeHub agent replaces the four plush pets in the foyer. Tomo is a small paper lantern
