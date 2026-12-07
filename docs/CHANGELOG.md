@@ -10,7 +10,7 @@ Versions follow what a person can do in the app. Each published version is tagge
 
 ## v0.44.0, Dec 7, 2026 (hosted; your agent, one tap away, and a clearer first day)
 
-After Gio's first look (Robin, Dec 7, 2026): her Piggy Bank was empty, she could not tell how to get her agent "lil fella"
+After a new household member's first look (Robin, Dec 7, 2026): their Piggy Bank was empty, they could not tell how to get their agent
 started, and tapping its picture and name did nothing.
 
 - **Your agent is a button.** Each person's own agent (the one they connected) shows on the foyer under Your agent, at the
