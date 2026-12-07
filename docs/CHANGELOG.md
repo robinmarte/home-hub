@@ -8,6 +8,81 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.45.0, Dec 7, 2026 (hosted; ask your agent from any empty page, and quieter buttons)
+
+Robin, Dec 7, 2026: anything that needs data from an agent and has not been filled in or updated yet should be one tap away,
+and every button should follow a minimal, calm style that does not get in the way.
+
+- **Ask your agent, right where something is missing.** A section an agent can fill shows one quiet button while it is
+  empty or out of date, such as Ask lil fella to add your rooms. It opens your own agent's app with a message written for
+  that section (the same open and copy as v0.44: Claude and ChatGPT open with it typed in, other apps get it copied).
+  Where: Rooms; a room with nothing in it; Household tasks; Home maintenance; Plants; Pets, and pets missing feeding or vet
+  care; What we own; the Cart when nothing is in it; Meals; an item to buy whose price was never checked or is over two
+  weeks old; Price refresh; and the Piggy Bank, for savings and bills once spending exists, or a money picture over two
+  weeks old. One button per section, never more.
+- **Only when your agent can do it.** Any connected agent can fill those sections except the money picture, which needs
+  the Money job or a key set to Just do it. Without it, one line says so and who can turn it on (the owner, in the Office,
+  under Agents). People who can only look at a house, people with no agent of their own, and the sample house see none.
+- **Quieter buttons, everywhere.** One calm family on the app's own colors: an outline by default, plain words for the
+  lighter kind, and one flat oxblood fill per screen. Any other filled button on the page is drawn as an outline. No lift,
+  shadow or glow on press. Every button keeps a 40px tap height.
+- Built on v0.44.0 (PR #26, not merged yet) in the public repository only; it is not in the studio repository. No database
+  change: the job check reads the agent key's roles and mode, which the app already loads.
+
+## v0.44.0, Dec 7, 2026 (hosted; your agent, one tap away, and a clearer first day)
+
+After a new household member's first look (Robin, Dec 7, 2026): their Piggy Bank was empty, they could not tell how to get their agent
+started, and tapping its picture and name did nothing.
+
+- **Your agent is a button.** Each person's own agent (the one they connected) shows on the foyer under Your agent, at the
+  top of Agents, on its roster card and on its row in the Office. Its picture, its name and the button all open its app
+  with a message HomeHub writes from the house as it is now: say hello, use the HomeHub connector and call homehub_start,
+  then up to three things still empty for that person (their rooms, their chores, a receipt, what they want to buy, plants
+  and pets, and the Piggy Bank when the agent has the Money job), and end with the HomeHub link. See the message is one
+  tap away before sending.
+- **Per app.** Claude opens a new chat with the message typed in (claude.ai/new?q=), and ChatGPT fills its box the same way
+  (chatgpt.com/?q=). Gemini and Meta AI have no such link, so the message is copied and the app opens to paste it. Muse and
+  any other app: the message is copied to paste. The message is always copied as well, in case an app drops it. The app is
+  guessed from the agent's name or the person's answer to Do you use an AI assistant, and asked once otherwise ("Which app
+  is lil fella in?"); Not in Claude? changes it. Kept in hub/agent_apps.
+- **Someone who joins a house gets their own first steps.** Before, a person joining a set up house found nearly every step
+  already ticked by the owner's work. Now their path starts with Pick your name, then their own assistant, then Give
+  (their agent) its first job, which stays open until their agent has filed something or they say they sent it. Their
+  answer to Do you use an AI assistant is kept as theirs (hub/assistant.people), not the house's.
+- **The Piggy Bank says how to fill it.** An empty Piggy Bank now opens with Set up your Piggy Bank: what you spend comes
+  from I spent money and receipts (your agent can file those), and savings and bills come from a money keeper, an assistant
+  with the Money job, with who can turn that on. The path's Piggy Bank step says the same and offers I spent money.
+- **Busy?** On the foyer, the copy a message link becomes Busy? Ask (your agent) to check for you, opening the app with it.
+- **Plainer words.** "Which one is you?" is now "Pick your name" in the Office and "Pick your name so the house knows it's
+  you." from Tomo; "That is me" is "Save"; "Someone new: add me" is "I'm not on the list: add me"; "Who is this?" on a
+  shared phone is "Who's using this phone?". Also: "Put it on the note" is "Add this chore", "The Fridge is empty on paper"
+  is "Nothing is in the Fridge yet", "No plants filed in the live space yet" is "No plants added yet", "No care profile
+  filed in the live data" is "No care profile yet", "Nothing owned is on record here yet" is "Nothing you own is listed
+  here yet", "Requested, pending a render" is "Asked for, not painted yet", "Core buys, verdicted" is "Main buys, with a
+  verdict", "Owned stack" is "Already owned", "Hanging it up" is "Saving your photo", "Find, if bought" is "Which find this
+  is, if you bought one".
+- Built on v0.43.0 (Tomo's wardrobe, PR #25), straight into hosted; not yet in the studio repo.
+- Data: hub/agent_apps and hub/assistant.people. No database change.
+
+## v0.43.0, Dec 7, 2026 (hosted; Tomo's wardrobe, earned and seasonal)
+
+- **Tomo gets a wardrobe.** In the Office, under The guide, Make Tomo yours now has his wardrobe: the hats and scarves the
+  house has found, each saying how it arrived, with Put on and Take off. What he wears is the house's, shared by everyone in
+  it, and every change shows in the activity with Undo ("Robin gave Tomo the winter scarf"). He wears it everywhere he
+  appears: the foyer, his glimpses, the tour, the rest note. Only found pieces show, with one line that more arrives with
+  the seasons and the keeping. Nothing can be bought, and nothing found is ever taken away.
+- **Earned by keeping the house.** A kept week is a finished Monday to Sunday week with three or more chores due, every one
+  ticked off by that Sunday. The first kept week brings a woven hat; four kept weeks, any four, bring a deep green keeper's
+  scarf. Missing a week takes nothing away, and it counts weeks already on record.
+- **Arriving with the seasons.** A red knit scarf in winter (December to February), a blossom scarf in spring, a straw hat in
+  summer and a persimmon scarf in autumn, by the month in the house's time zone. Each stays once it has come.
+- **He says so once.** A new piece shows in Tomo's bubble for two weeks, in each person's tone, with Put it on.
+- **Drawn for now.** The pieces are drawn in code over his paintings, on every pose but the night cap one; he holds the bell
+  and the letter where a scarf would sit, so those two poses show the hat only. His lantern colour is baked under the cloth,
+  so a moss lantern never turns a red scarf brown. Gemini's paintings can replace the drawings later.
+- Fixed: with a coloured lantern chosen, the lantern picker showed every choice in the current colour instead of its own.
+- Data: found pieces and what he wears live in hub/guide (wardrobe.found, wardrobe.wear). No database change.
+
 ## Database lockdown, Dec 7, 2026 (Supabase only; nothing changes in the app)
 
 - **House functions need a signed in person.** Starting a house, inviting, joining, listing, renaming and picking the
