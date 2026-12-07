@@ -1560,7 +1560,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.49.0";
+const APP_VERSION="0.50.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1963,8 +1963,38 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"bells",n:"IV",t:"Reminders and sign in",sub:"The house's habits, rings and signing in",html:rhythmCard()+pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
   {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+tomoMakeCard()+(SAMPLE?"":learnedCard())+weatherCard()+soundCard()+motionCard()+improveCard()+versionCard()},
-  {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()}
+  {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()},
+  {k:"help",n:"VIII",t:"Help",sub:"Common questions, and a note to the team",html:helpCard()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
+/* Help and feedback (v0.50.0, from the new user audit: a real product needs answers and a way to reach the team). The
+   common questions point to where each thing lives. Tell us saves a note in the feedback table (setup/feedback.sql):
+   signed in people only, each reads back only their own, nothing about the house goes with it but the page name and
+   version if they leave that box ticked. SUPPORT_EMAIL stays empty until the owner picks a contact address. */
+const SUPPORT_EMAIL="";
+const HELP_QA=[
+ ["How do I get started?","Tap Tomo in the foyer and pick up setup where you left off. Every page that is still empty has a button to fill it, by hand or with your assistant."],
+ ["How do I invite someone to my house?","Office, then Houses and people, then Make an invite link. Send them the link; they make their own account and land in your house."],
+ ["Can HomeHub spend or move my money?","No. HomeHub never pays, orders or moves money. The Piggy Bank only shows figures, each with where it came from and when."],
+ ["Who can see my house?","Only the people you invite, each signing in with their own account. For more, start a private house: it is locked with a key only your household holds."],
+ ["How do I connect my AI assistant?","Office, then Agents. Pick your app and follow the steps; it asks you first before it changes anything, and you can undo any change it makes."],
+ ["How do I put HomeHub on my phone's home screen?","iPhone: open it in Safari, tap Share, then Add to Home Screen. Android: in Chrome, tap the three dots, then Install app."],
+ ["I forgot my password.","Sign out, then on the sign in screen type your email and tap Forgot your password. Open the link on the same phone and choose a new one."],
+ ["How do I get my data out, or delete everything?","Office, then The vault. Save a copy of this house keeps everything in one file. Delete my account erases your sign in and every house only you live in."],
+];
+function feedbackForm(){
+  if(!HOSTED||!window.HOMEHUB_SB||window.HOMEHUB_SAMPLE===true) return `<div class="callout"><span class="small">Tell us works in your own HomeHub, once you are signed in. In this sample house, nothing is sent.</span></div>`;
+  return `<form class="panel" data-form="feedback" autocomplete="off"><b>Tell us</b><p class="small">Something broken, confusing, or an idea. The people who build HomeHub read every note.</p>
+   <div class="field"><label for="fbkind">What is it about?</label><select id="fbkind"><option value="broken">Something is broken</option><option value="confusing">Something is confusing</option><option value="idea">An idea</option><option value="other">Something else</option></select></div>
+   <div class="field"><label for="fbbody">What happened?</label><textarea id="fbbody" rows="5" maxlength="4000" placeholder="What you tapped, what you expected, and what happened instead"></textarea></div>
+   <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fbctx" checked> Include which page I came from and the app version. Nothing from inside your house is sent.</label>
+   <div class="btns"><button class="btn red" type="submit">Send it</button></div></form>`; }
+let helpFrom=""; addEventListener("hashchange",e=>{ if(/^#help/.test(location.hash)){ const o=String(e.oldURL||""); helpFrom=o.includes("#")?o.slice(o.indexOf("#")+1).split("?")[0]:"foyer"; } });
+V.help=()=>`<section class="sec"><span class="eyebrow">Help</span><h1>How can I help?</h1><p class="muted">Answers to what people ask most, and a way to tell the team what is wrong.</p></section>
+ <section class="sec"><div class="sec-head"><h2>Common questions</h2></div><div class="rows">${HELP_QA.map(([q,a])=>`<details class="panel"><summary><b>${esc(q)}</b></summary><p class="small" style="margin:8px 0 0">${esc(a)}</p></details>`).join("")}</div></section>
+ <section class="sec"><div class="sec-head"><h2>Still stuck?</h2></div>${feedbackForm()}
+ ${SUPPORT_EMAIL?`<p class="small">Or email <a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>.</p>`:""}
+ <p class="small muted"><a href="trust.html">What the house never does</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></section>`;
+function helpCard(){ return `<div class="panel"><b class="small">Help and feedback</b><p class="small">Common questions, and a note to the team when something is broken or confusing.</p><div class="btns"><a class="btn" href="#help">Open help</a></div></div>`; }
 function workshopGrid(){ return `<section class="office">${[["#paintings","Studio desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting to be painted.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","Checks the house against its own rules.","--accent:var(--green)"],["#actions","Actions","How a connected assistant works with the house.","--accent:var(--oxblood)"],["#inspo","Ideas shelf","Photos saved before they become items.","--accent:var(--rose)"]].filter(([h])=>!HOSTED||h==="#refresh"||h==="#inspo").map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
 function officeTab(a,CH){ const want=a||ls.get("hh-office-tab")||(CH[0]&&CH[0].badge?"waiting":""); return (CH.find(c=>c.k===want)||CH[0]).k; }
 V.office=(a)=>{ const CH=OFFICE_CH(), cur=officeTab(a,CH), hn=(window.HOMEHUB_HOUSEHOLD||{}).name||hub("household")?.name;
@@ -2774,10 +2804,10 @@ function weNeedCard(){ const N=S.next_run.filter(x=>x.status!=="done").sort((a,b
    what is due, plants to water, and the we need list, each done with one tap, without leaving the foyer. */
 let todayOpen=false, quickOpen=false, moreOpen=false;
 /* the phone bar's More (v0.27.0): a small card above the bar with the rest of the house */
-const MORE_VIEWS=["cart","office","today","close","letter"];
+const MORE_VIEWS=["cart","office","today","close","letter","help"];
 function moreMenuHTML(){ if(!moreOpen) return ""; const cur=route().v;
   const row=(h,ic,l,sub)=>`<a href="#${h}" data-act="moreclose"${cur===h?' aria-current="page"':""}>${kitImg(ic,30,"mmk").replace('loading="lazy"','loading="eager"')}<span><b>${l}</b><span class="micro">${sub}</span></span></a>`;
-  return `<div class="mm-veil" data-act="moreclose"></div><nav class="mm" aria-label="More">${row("cart","cart","Cart","What to buy")}${row("today","tasks","Today","Due and done")}${row("office","office","Office","Settings and the book")}${row("close","guide-sleep","Close the house","Wind down for the night")}</nav>`; }
+  return `<div class="mm-veil" data-act="moreclose"></div><nav class="mm" aria-label="More">${row("cart","cart","Cart","What to buy")}${row("today","tasks","Today","Due and done")}${row("office","office","Office","Settings and the book")}${row("close","guide-sleep","Close the house","Wind down for the night")}${row("help","guide-letter","Help","Questions and feedback")}</nav>`; }
 /* quick add (v0.26.0): on phones the centred + opens this sheet under the thumb. One line, a place for it, Send. The same
    filing as the foyer's drop box; the full find form is one tap further. */
 function quickSheetHTML(){ if(!quickOpen) return ""; const ai=!!(sampleFn||window.claude?.use);
@@ -4009,7 +4039,7 @@ V.agents=()=>{
   ${HOSTED?`<section class="panel"><h3>Connect your agent</h3><p class="small">Give an agent its own key in the Office. Its changes carry its name and a reason.</p><div class="btns"><a class="btn red" href="#office">Connect an agent</a></div></section>`:`<section class="panel"><h3>Teach your agent</h3><p class="small">Paste this to any agent you use so it knows how to keep the house up to date.</p><div class="field"><label for="teach">Note for your agent</label><textarea id="teach" readonly rows="7">${esc(TEACH_NOTE)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(TEACH_NOTE)}">Copy the note</button></div></section>`}`;
 };
 /* ---------- search and jump (t049), home from anywhere (t050) ---------- */
-const PAGES=[["foyer","The Foyer"],["today","Today"],["review","Weekly review"],["agents","Agents"],["owned","What we own"],["tasks","Household tasks"],["maintenance","Home maintenance"],["care","Care"],["rooms","Rooms"],["cart","Cart"],["cart-decisions","Decisions"],["bank","Piggy Bank"],["garden","Garden"],["pets","Pets"],["inspo","Ideas shelf"],["add","Add a want"],["refresh","Price refresh"],["paintings","Paintings"],["office","Office"],["parity","Parity check"]].filter(([k])=>!(HOSTED&&k==="parity"));
+const PAGES=[["foyer","The Foyer"],["today","Today"],["review","Weekly review"],["agents","Agents"],["owned","What we own"],["tasks","Household tasks"],["maintenance","Home maintenance"],["care","Care"],["rooms","Rooms"],["cart","Cart"],["cart-decisions","Decisions"],["bank","Piggy Bank"],["garden","Garden"],["pets","Pets"],["inspo","Ideas shelf"],["add","Add a want"],["refresh","Price refresh"],["paintings","Paintings"],["office","Office"],["help","Help and feedback"],["parity","Parity check"]].filter(([k])=>!(HOSTED&&k==="parity"));
 function findIndex(){const L=[]; const add=(name,kind,href)=>{name=cl(name||""); if(name) L.push({name,kind,href,k:name.toLowerCase()});};
   PAGES.forEach(([h,n])=>add(n,"Page","#"+h)); S.rooms.forEach(r=>add(r.name,"Room","#room-"+r.id));
   S.items.forEach(i=>add(i.name,(STAGE_NAME[i.status]||"Find")+(room(i.room_id)?" · "+cl(room(i.room_id).name):""),"#item-"+i.id));
@@ -5354,6 +5384,13 @@ document.addEventListener("submit",async e=>{
   if(kind==="erasehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}, nm=(document.getElementById("erasename")||{}).value||""; if(!nm.trim()){flash("Type the house name to confirm.");return;}
     flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){}
     try{localStorage.removeItem("hh-house");}catch(x){} flash("The house is erased."); location.hash="#foyer"; location.reload(); return; }
+  if(kind==="feedback"){ const body=((document.getElementById("fbbody")||{}).value||"").trim(), k=(document.getElementById("fbkind")||{}).value||"other", ctx=!!(document.getElementById("fbctx")||{}).checked;
+    if(!body){flash("Write a line about what happened first.");document.getElementById("fbbody")?.focus();return;}
+    const sb=window.HOMEHUB_SB; if(!sb){flash("Sign in to send a note.");return;}
+    const row={kind:k,body:body.slice(0,4000)}; if(ctx){ row.page=String(helpFrom||"").slice(0,200)||null; row.app_version=APP_VERSION; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; if(hid) row.household_id=hid; }
+    const {error}=await sb.from("feedback").insert(row);
+    if(error){ flash(/does not exist|schema cache|PGRST205|42P01/i.test(error.message+" "+(error.code||""))?"The feedback box is not set up yet. Your note is still here, so copy it if you want to keep it.":/row-level security/i.test(error.message)?"That is a lot of notes today. Try again tomorrow; your note is still here.":"It did not send: "+cl(error.message)+". Your note is still here."); return; }
+    f.reset(); flash("Sent. Thank you, the team reads every note."); return; }
   if(kind==="testwipe"){ if(((document.getElementById("twipe")||{}).value||"").trim()!=="WIPE"){flash("Type WIPE to confirm.");return;}
     const sb=window.HOMEHUB_SB; const {data:plan,error:e0}=await sb.rpc("my_test_account"); if(e0){flash(cl(e0.message));return;} if(!plan){flash("This account is not a test account.");return;}
     const stuck=(plan.leave||[]).find(h=>h.blocked); if(stuck){flash("You are the only owner of "+cl(stuck.name||"a house")+", and others live there. Delete that house first, or ask them to leave it.");return;}

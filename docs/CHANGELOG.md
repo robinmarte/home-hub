@@ -8,6 +8,20 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.50.0, Dec 7, 2026 (hosted; Help and Tell us)
+
+From the new user audit (docs/new-user-audit.md, missing M1).
+
+- **Help page.** Office, then VIII Help (and Help in the phone's More menu) opens eight plain answers: getting started,
+  inviting someone, money, who can see the house, connecting an assistant, the home screen, a forgotten password, and
+  getting your data out or deleting it.
+- **Tell us.** A short form sends a note (broken, confusing, an idea, something else) to the team. It saves to a new
+  feedback table: signed in people only, each person reads back only their own notes, 20 a day at most, and a deleted
+  account takes its notes with it. A ticked box adds the page you came from and the app version; nothing from inside the
+  house is sent. If the table is not there yet, the note stays in the box.
+- **Needs a live step:** run setup/feedback.sql in the Supabase SQL editor once this merges. Until then the form says
+  the feedback box is not set up yet. A contact email line appears on the page once an address is chosen.
+
 ## v0.49.0, Dec 7, 2026 (hosted; plain words, no back room pages)
 
 From the new user audit (docs/new-user-audit.md, confusing C3, C4, C6).
