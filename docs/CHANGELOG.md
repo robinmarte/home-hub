@@ -17,6 +17,11 @@ Accessibility pass, second part.
   as you type. Each now has a name.
 - **Escape closes everything.** Escape already closed Today, the quick add and the More menu; it now also closes
   Tomo's card, a room photo and the tour, so a keyboard never gets stuck in one.
+- **Faster access rules, ready to run (setup/speed-policies.sql).** Supabase's performance check found eight access
+  rules that work out who you are once per row instead of once per query, two rules both checked on every read of the
+  house, and nine links between tables with no index. The file fixes all three without changing who can see or change
+  anything (tested on a copy: the same reads, writes and refusals before and after, and safe to run twice). Not run on
+  the live database yet; it waits for Robin's yes.
 
 ## v0.55.0, Dec 7, 2026 (hosted; lighter on phones)
 
