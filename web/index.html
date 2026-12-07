@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.39.0",built:"2026-12-07T01:24:31Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.40.0",built:"2026-12-07T02:14:47Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script src="hosted/tester.js"></script>
@@ -452,6 +452,9 @@ a.row:hover{background:var(--panel2)}
 :root[data-taste="garden"] .scene-light{box-shadow:inset 0 0 140px 36px rgba(112,150,78,.30)}
 :root[data-taste="workshop"] .scene-light{box-shadow:inset 0 0 140px 36px rgba(196,118,48,.30)}
 :root[data-taste="garden"] .btn.red{background:#3f5a2f}:root[data-taste="workshop"] .btn.red{background:#7a4a22}
+/* the + in the bottom bar is the house's main button, so it takes the taste too (Robin, Dec 6, 2026) */
+:root[data-taste="garden"] .nav a.add{background:linear-gradient(180deg,#5b7f43,#3f5a2f);box-shadow:0 6px 14px rgba(63,90,47,.5),inset 0 1px 0 rgba(220,240,200,.18)}
+:root[data-taste="workshop"] .nav a.add{background:linear-gradient(180deg,#a06832,#7a4a22);box-shadow:0 6px 14px rgba(122,74,34,.5),inset 0 1px 0 rgba(255,225,190,.18)}
 /* stage three, the deep interface (t120): shapes and materials follow a taste the house has kept for a month or more.
    The garden softens: rounder cards, a faint dappled leaf grain, a moss edge. The workshop sharpens: tight corners, a
    faint pegboard grid, a brass edge. Small sounds follow in SND (deepLook). Same honesty page, same Remove and Reset. */
@@ -938,6 +941,66 @@ body.lantern-open .guide{opacity:0}
    and android"): the page can never scroll or bounce sideways; rows meant to scroll sideways (the doors) still do */
 html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
+
+/* ---------- v0.40.0: the Piggy Bank as a money app (Robinhood's one big number and line, Copilot's day by day review),
+   step by step flows, and the what changed sheet ---------- */
+.pb{display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px;border:1px solid var(--rule);border-radius:var(--r);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,var(--lamp) 8%),var(--panel));box-shadow:var(--shadow)}
+.pb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pb-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ground) 70%,transparent);border:1px solid var(--rule)}
+.pb-seg button{font:700 12.5px var(--f-body);color:var(--muted);background:none;border:0;padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.pb-seg button[aria-selected="true"]{background:var(--burgundy);color:#fbefdc}
+.pb-big{font-family:var(--f-display);font-size:clamp(40px,11vw,56px);line-height:1;letter-spacing:-.5px;color:var(--fg)}
+.pb-cmp{margin:0;font-size:14px;font-weight:600;color:var(--muted)}.pb-cmp.down{color:var(--sage)}.pb-cmp.up{color:var(--lamp)}
+.pb-chart{width:100%;height:120px;display:block;overflow:visible}
+.pb-now{stroke:var(--lamp);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pb-was{stroke:var(--faint);stroke-width:1.5;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.pb-dot{fill:var(--lamp);stroke:var(--panel);stroke-width:2}
+.pb-others{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pb-mini{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--rule);background:color-mix(in srgb,var(--ground) 55%,transparent);color:var(--fg);cursor:pointer;text-align:left;min-height:44px}
+.pb-mini b{font-size:17px}
+.pb-where summary{cursor:pointer;padding:6px 0}.pb-break{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.pb-src{margin:0}.pb-add{margin-top:2px}
+.tx-day{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.tx-dh{display:flex;justify-content:space-between;align-items:baseline;padding:6px 4px;font:700 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tx{display:grid;grid-template-columns:38px 1fr auto auto;align-items:center;gap:10px;width:100%;padding:10px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--fg);text-align:left;cursor:pointer;font:inherit;min-height:56px}
+.tx.ok{background:transparent;border-color:transparent;border-bottom:1px solid var(--rule);border-radius:0}
+.tx.open{border-color:var(--lamp)}
+.tx-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--lamp) 14%,var(--panel2))}
+.tx-main{display:flex;flex-direction:column;gap:4px;min-width:0}.tx-main b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-chips{display:flex;flex-wrap:wrap;gap:4px}
+.pchip{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--muted);white-space:nowrap}
+.pchip.unset{background:transparent;border:1px dashed var(--faint)}
+.tx-amt{font-weight:700;font-size:15px}
+.who{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f-body);color:#fff;background:hsl(var(--h) 38% 40%)}
+.tx-edit{display:flex;flex-direction:column;gap:10px;padding:12px 10px 14px;margin:-2px 0 8px;border:1px solid var(--lamp);border-top:0;border-radius:0 0 12px 12px;background:color-mix(in srgb,var(--panel) 85%,var(--lamp) 4%)}
+.tx-pick{display:flex;flex-direction:column;gap:6px}
+:is(.tx-edit,.stepflow) button.qs-chip{background:none;border:0;padding:0;cursor:pointer;font:inherit}
+:is(.tx-edit,.stepflow) .qs-chip span{color:var(--fg);border-color:var(--rule);background:color-mix(in srgb,var(--ground) 45%,transparent);min-height:40px;display:inline-flex;align-items:center}
+:is(.tx-edit,.stepflow) .qs-chip.on span,:is(.tx-edit,.stepflow) .qs-chip input:checked+span{background:var(--burgundy);border-color:var(--burgundy);color:#fbefdc}
+.qs-chips.big .qs-chip span{font-size:15px;padding:10px 15px}
+:root:not([data-theme="light"]) :is(.pb-seg button[aria-selected="true"],.tx-edit .qs-chip.on span,.stepflow .qs-chip.on span,.stepflow .qs-chip input:checked+span){color:#1b1410}
+.stepflow{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto;width:100%}
+.steps-dots{display:flex;gap:6px}.steps-dots i{flex:1;height:4px;border-radius:4px;background:var(--rule);transition:background .3s}.steps-dots i.on{background:var(--lamp)}
+.step{gap:14px;padding:20px}
+.step-q{margin:0;font-family:var(--f-display);font-size:26px;line-height:1.15;color:var(--fg)}.step-q.sm{font-size:18px}
+.step-in{width:100%;font-size:17px;padding:12px 14px;border-radius:12px}
+.amt-in{display:flex;align-items:center;gap:6px;font-family:var(--f-display);font-size:40px;color:var(--fg)}
+.amt-in input{flex:1;min-width:0;font:inherit;font-size:40px;background:transparent;border:0;border-bottom:2px solid var(--rule);color:inherit;padding:4px 0;border-radius:0}
+.amt-in input:focus{outline:none;border-bottom-color:var(--lamp)}.amt-in.sm,.amt-in.sm input{font-size:22px}
+.step-nav{justify-content:space-between;margin-top:6px}.step-nav .btn{min-height:44px;padding:10px 18px}
+.step-sum{text-align:center}
+.addflow .astep{display:none;flex-direction:column;gap:12px}
+.addflow[data-at="0"] .astep[data-step="0"],.addflow[data-at="1"] .astep[data-step="1"],.addflow[data-at="2"] .astep[data-step="2"],.addflow[data-at="3"] .astep[data-step="3"],.addflow[data-at="4"] .astep[data-step="4"]{display:flex}
+.addflow .astep[data-step]{animation:stepin .28s ease}
+@keyframes stepin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.linkish{background:none;border:0;padding:4px 0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
+.add-alt summary{cursor:pointer}
+.ch-list{list-style:none;margin:4px 0 14px;padding:0;display:flex;flex-direction:column;gap:12px}
+.ch-list li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;animation:chin .35s ease both;animation-delay:calc(var(--i)*90ms)}
+.ch-list li>span:last-child{display:flex;flex-direction:column;gap:2px}
+.ch-n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f-body);background:#8e2c3a;color:#fbefdc}
+@keyframes chin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.addflow .astep[data-step],.ch-list li{animation:none}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -964,7 +1027,7 @@ html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 (function(){
 "use strict";
 /* ---------- state ---------- */
-const COLS=["kitchen_loop","cfo","pets","medicines","maintenance","meals","meallog","agents","agent_updates","owned","item_notes","next_run","reviews","tasks","members","rooms","zones","items","verdicts","mockups","inspo","pools","budgets","plants","receipts","workouts","gymweeks","checkins","hub","activity","room_photos"];
+const COLS=["spend","kitchen_loop","cfo","pets","medicines","maintenance","meals","meallog","agents","agent_updates","owned","item_notes","next_run","reviews","tasks","members","rooms","zones","items","verdicts","mockups","inspo","pools","budgets","plants","receipts","workouts","gymweeks","checkins","hub","activity","room_photos"];
 const S={}; COLS.forEach(c=>S[c]=[]);
 const seen={}; let db=null, assets=null, canWrite=null, dbState="connecting", flashT=null;
 
@@ -1422,7 +1485,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.39.0";
+const APP_VERSION="0.40.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -2465,7 +2528,8 @@ function quickSheetHTML(){ if(!quickOpen) return ""; const ai=!!(sampleFn||windo
     <div class="qs-line"><input type="text" id="qsn" name="qn" maxlength="200" placeholder="Paper towels, fix the drip, a lamp" autocomplete="off" enterkeyhint="send" required><button class="btn red" type="submit">Send</button></div>
     <div class="qs-chips" role="radiogroup" aria-label="Where it goes">${ai?chip("auto","Sort it for me",true):""}${chip("next","Shopping list",!ai)}${chip("task","To do")}${chip("find","To buy")}${chip("maint","House care")}</div></form>
    <div class="qs-more"><label class="qs-tile" for="qsfile"><b>Receipt or screenshots</b><span class="micro">Snap or pick them</span></label><input type="file" id="qsfile" class="sr" accept="image/*" multiple data-act="dpfile">
-    <a class="qs-tile" href="#add" data-act="quickclose"><b>A find, in full</b><span class="micro">Price, room, link</span></a></div></section>`; }
+    <a class="qs-tile" href="#spend" data-act="quickclose"><b>I spent money</b><span class="micro">Amount, card, who</span></a>
+    <a class="qs-tile" href="#add" data-act="quickclose"><b>Something to buy</b><span class="micro">One question at a time</span></a></div></section>`; }
 function todaySheetHTML(){ if(!todayOpen) return ""; const t=today(), T=openTasks().filter(x=>x.due&&x.due<=t), M=openMaint().filter(x=>x.due&&x.due<=t), P=S.plants.filter(p=>p.next_due&&p.next_due<=t), N=S.next_run.filter(x=>x.status!=="done").slice(0,6);
   const row=(title,sub,btn)=>`<div class="ts-row"><span><b>${esc(cl(title))}</b>${sub?`<span class="micro">${esc(sub)}</span>`:""}</span>${btn}</div>`;
   const items=[...T.map(x=>row(x.title,x.due<t?"was due "+fd(x.due):doerName(x.assignee_member_id)?"for "+doerName(x.assignee_member_id):"",`<button class="btn red" type="button" data-act="taskdone" data-tid="${esc(x._id)}">Done</button>`)),
@@ -2804,15 +2868,14 @@ function moneyTop(){
   const bars=Object.entries(W.cat).map(([k,c])=>`<div class="sbar"><span class="small">${esc(k)}</span><span class="track"><i style="width:${c?Math.max(3,Math.round(c/max*100)):0}%"></i></span><b class="num small">${c?esc(money(c)):"none"}</b></div>`).join("");
   const wk=W.cat.Groceries?Math.round(W.cat.Groceries/(30/7)):0;
   const invest=(A||[]).filter(a=>a.kind==="investment");
-  return `<section class="ledger"><div class="ledger-head"><span class="eyebrow">The house ledger</span><h1>Piggy Bank</h1><p class="muted">What ${esc(moneyWho())} reports and what your receipts show, side by side. HomeHub shows money; it never moves it.</p></div>
+  return `<section class="ledger">
    <div class="lgrid">
-    <div class="lcard"><span class="eyebrow">Spent, last 30 days</span><span class="lbig num">${W.total?esc(money(W.total)):"Nothing yet"}</span><span class="micro">From your receipts and drop ins, ${esc(fd(W.start.toISOString()))} to today</span><div class="sbars">${bars}</div>${wk?`<p class="micro">Groceries come to about ${esc(money(wk))} a week over these 30 days.</p>`:""}</div>
     <div class="lcard"><span class="eyebrow">${esc(new Date(mk+"-15").toLocaleDateString("en-US",{month:"long"}))} budget</span>${tb?`<span class="lbig num">${esc(money(tb.spent??0))}<small> of ${esc(money(tb.cents))}</small></span><div class="fbar"><i style="width:${Math.min(100,Math.round((tb.spent??0)/tb.cents*100))}%"></i></div><span class="micro">As of ${esc(fd(tb.as_of))} · ${esc(tb.source)}</span>`:`<span class="lbig"><span class="unk">Unknown</span></span><span class="micro">${esc(st.ok?MoneyWho()+" has not sent a budget for this month.":st.why)}</span>`}</div>
    </div>
    <div class="sec-head"><h2>Accounts</h2><span class="micro">Tap one to open its own site</span></div>
    ${uniq.length?(()=>{const G=[["Cash",["checking","savings"]],["Investing",["investment"]],["Cards and bills",["card","bill","loan"]]];const used=new Set();const out=G.map(([t,ks])=>{const L=uniq.filter(a=>ks.includes(a.kind));L.forEach(a=>used.add(a));return L.length?`<div class="accgroup"><span class="acc-k">${t} · ${L.length}</span><div class="accs">${L.map(accCard).join("")}</div></div>`:""}).join("");const rest=uniq.filter(a=>!used.has(a));return out+(rest.length?`<div class="accgroup"><span class="acc-k">Other · ${rest.length}</span><div class="accs">${rest.map(accCard).join("")}</div></div>`:"")+(uniq.some(a=>(GR[a.label]||[]).length>1)?"":`<p class="micro">Each account draws a growth line once a second snapshot arrives.</p>`);})():`<div class="empty"><b>No accounts yet.</b><span>When ${esc(moneyWho())} sends accounts, each shows here with its balance and date.</span></div>`}
    ${invest.length?"":`<p class="micro">Investments: none sent yet.${SAMPLE?"":` <a href="https://robinhood.com" target="_blank" rel="noopener noreferrer">Open Robinhood</a>`}</p>`}
-   ${W.lines.length?`<div class="sec-head"><h2>Biggest lines, last 30 days</h2></div><div class="rows">${W.lines.slice(0,5).map(l=>`<div class="row"><span class="r-main"><span class="small">${esc(l.name)}</span><span class="micro">${esc(fd(l.date))}${l.store?" · "+esc(l.store):""}</span></span><b class="num small">${esc(money(l.c))}</b></div>`).join("")}</div>`:""}
+   
   </section>`;}
 const bankDetail=()=>{
   const st=CFO.status(); const vault=CFO.vault(); const t=total(S.items); const bal=vault?vault.cents:null;
@@ -2875,11 +2938,201 @@ function aheadHTML(){
      :`<div class="empty"><b>No bills due in the next two weeks.</b><span>${all.length?`The next one ${esc(who)} sent is ${esc(all.filter(b=>b.date>end)[0]?.bill||"")}${all.filter(b=>b.date>end)[0]?" on "+esc(fd(all.filter(b=>b.date>end)[0].date)):""}.`:`${esc(who)} has not sent any bills.`}</span></div>`}
    ${missing.length?`<p class="micro">Missing: ${esc(missing.join("; "))}.</p>`:""}
   </section>`; }
-V.bank=()=>moneyTop()+aheadHTML()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
+/* ---------- the Piggy Bank, rebuilt (v0.40.0, Robin, Dec 6, 2026: "take more inspiration from Robinhood banking and
+   investing, and from Copilot Money"). One big number up top for the period people check most (this week, then this
+   month, then this year), a line of this period against the last one, and the latest spending by day to review, each
+   with the card or account it came out of and who spent it. Every figure is a sum of the household's own dated records:
+   receipts, drop ins with a price, things marked bought, and purchases a person adds (the spend collection). The CFO
+   contract keeps transactions out of the money keeper's snapshot, so nothing here comes from it except the account
+   names offered as cards. A record without a card or a person says so and can be set in one tap. ---------- */
+const SPEND_CATS=["Groceries","Eating out","Home","Care and body","Getting around","Fun","Bills","Other"];
+const SPEND_ICON={Groceries:"🥕","Eating out":"🍜",Home:"🪴","Care and body":"🧴","Getting around":"🚇",Fun:"🎈",Bills:"🧾",Other:"🪙"};
+let pbPeriod=(()=>{ try{ return localStorage.getItem("hh-pb-period")||"w"; }catch(e){ return "w"; } })(), txOpen=null, pbAll=false;
+const liveOf=A=>SAMPLE?(A||[]):realOf(A);
+function spendFeed(){ const out=[], day=v=>v?String(v).slice(0,10):null;
+  const add=(o)=>{ if(Number.isInteger(o.cents)&&o.cents>0&&o.at) out.push(o); };
+  liveOf(S.spend).forEach(x=>add({key:"spend/"+x._id,path:"spend/"+x._id,at:day(x.at),cents:x.amount_cents,merchant:cl(x.merchant||"A purchase"),paid_with:x.paid_with||null,by:x.spent_by??null,cat:x.cat||"Other",src:x.source||"Added by hand",ok:!!x.reviewed_at,kind:"spend"}));
+  liveOf(S.receipts).forEach(r=>{ const L=(r.lines||[]).filter(l=>Number.isInteger(l.price_cents)), c=Number.isInteger(r.total_cents)?r.total_cents:L.reduce((n,l)=>n+l.price_cents,0);
+    add({key:"receipts/"+r._id,path:"receipts/"+r._id,at:day(r.date||r.created_at),cents:c,merchant:cl(r.store||"A receipt"),paid_with:r.paid_with||null,by:r.spent_by??null,cat:r.spend_cat||"Groceries",src:`Receipt, ${L.length} line${L.length===1?"":"s"}`,ok:!!r.spend_ok,kind:"receipt"}); });
+  liveOf(S.reviews).forEach(x=>{ const k=x.place?.kind==="cabinet"?"Care and body":x.place?.kind==="owned"?"Home":null; if(!k||!Number.isInteger(x.price_cents)) return;
+    add({key:"reviews/"+x._id,path:"reviews/"+x._id,at:day(x.date||x.day),cents:x.price_cents,merchant:cl(x.store||x.name||"A drop in"),paid_with:x.paid_with||null,by:x.spent_by??null,cat:x.spend_cat||k,src:"Drop in: "+cl(x.name||""),ok:!!x.spend_ok,kind:"review"}); });
+  liveOf(S.items).filter(i=>i.status==="bought"&&Number.isInteger(i.price_paid_cents)).forEach(i=>add({key:"items/"+i._id,path:"items/"+i._id,at:day(i.bought_at),cents:i.price_paid_cents,merchant:cl(i.shop_name||i.name),paid_with:i.paid_with||null,by:i.spent_by??null,cat:i.spend_cat||"Home",src:"Bought from your cart: "+cl(i.name),ok:!!i.spend_ok,kind:"item"}));
+  return out.sort((a,b)=>b.at.localeCompare(a.at)||b.cents-a.cents); }
+/* the period and the same stretch of the one before it, in the house's own time zone: a week runs Monday to Sunday */
+function pbSpan(p,back){ const t=d(today()), y=t.getFullYear(), m=t.getMonth();
+  if(p==="w"){ const dow=(t.getDay()+6)%7, s=new Date(t); s.setDate(t.getDate()-dow-(back?7:0)); const e=new Date(s); e.setDate(s.getDate()+6); const upto=new Date(s); upto.setDate(s.getDate()+dow); return {from:localISO(s),to:localISO(e),upto:localISO(upto),days:7}; }
+  if(p==="m"){ const s=new Date(y,m-(back?1:0),1), e=new Date(y,m-(back?1:0)+1,0), upto=new Date(s.getFullYear(),s.getMonth(),Math.min(t.getDate(),e.getDate())); return {from:localISO(s),to:localISO(e),upto:localISO(upto),days:e.getDate()}; }
+  const s=new Date(y-(back?1:0),0,1), e=new Date(y-(back?1:0),11,31), upto=new Date(y-(back?1:0),m,t.getDate()); return {from:localISO(s),to:localISO(e),upto:localISO(upto),days:Math.round((e-s)/864e5)+1}; }
+const inSp=(x,s,lim)=>x.at>=s.from&&x.at<=(lim||s.to);
+const PB_NAME={w:"This week",m:"This month",y:"This year"}, PB_LAST={w:"last week",m:"last month",y:"last year"};
+function pbSum(F,p){ const now=pbSpan(p,false), was=pbSpan(p,true); const N=F.filter(x=>inSp(x,now,today())), P=F.filter(x=>inSp(x,was)), Pto=F.filter(x=>inSp(x,was,was.upto));
+  return {now,was,N,P,total:N.reduce((n,x)=>n+x.cents,0),lastSame:Pto.reduce((n,x)=>n+x.cents,0),lastAll:P.reduce((n,x)=>n+x.cents,0)}; }
+/* the Robinhood style line: money spent so far, day by day, this period (solid) against the last one (dotted) */
+function pbChart(F,p,M){ const w=340,h=120, n=M.now.days, cum=(sp,lim)=>{ const by={}; F.filter(x=>inSp(x,sp,lim)).forEach(x=>{ by[x.at]=(by[x.at]||0)+x.cents; }); const out=[]; let run=0; const s=d(sp.from);
+    for(let i=0;i<n;i++){ const k=localISO(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i)); if(lim&&k>lim) break; run+=by[k]||0; out.push(run); } return out; };
+  const A=cum(M.now,today()), B=cum(M.was,M.was.to), hi=Math.max(1,...A,...B); if(!A.length||Math.max(0,...A,...B)===0) return "";
+  const pt=(arr)=>arr.map((v,i)=>`${(i/(Math.max(1,n-1))*w).toFixed(1)},${(h-6-(v/hi)*(h-14)).toFixed(1)}`).join(" ");
+  const last=A[A.length-1], lx=((A.length-1)/Math.max(1,n-1))*w, ly=h-6-(last/hi)*(h-14);
+  return `<svg class="pb-chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(PB_NAME[p])}: ${esc(money(M.total))} so far. Dotted line: ${esc(PB_LAST[p])}, ${esc(money(M.lastAll))} in all.">
+    ${B.some(v=>v>0)?`<polyline class="pb-was" points="${pt(B)}" fill="none"/>`:""}<polyline class="pb-now" points="${pt(A)}" fill="none"/><circle class="pb-dot" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4"/></svg>`; }
+function memberHue(id){ const i=S.members.findIndex(m=>String(m.id)===String(id)); return [24,140,280,48,330,190][(i<0?5:i)%6]; }
+function whoBadge(id){ const n=doerName(id); if(!n) return ""; return `<span class="who" style="--h:${memberHue(id)}" title="${esc(n)}">${esc(n.slice(0,1).toUpperCase())}</span>`; }
+function payOptions(){ const A=(CFO.status().ok&&CFO.accounts())||[], L=A.filter(a=>a.kind==="card"||a.kind==="checking"||a.kind==="savings").map(a=>cl(a.label)).filter(Boolean);
+  const used=liveOf(S.spend).map(x=>x.paid_with).concat(liveOf(S.receipts).map(x=>x.paid_with)).filter(Boolean).map(cl);
+  return [...new Set([...L,...used,"Cash"])].slice(0,10); }
+function txRow(x){ const open=txOpen===x.key, src=x.src;
+  const chips=`${x.paid_with?`<span class="pchip">${esc(x.paid_with)}</span>`:`<span class="pchip unset">Card not noted</span>`}${x.by!=null&&doerName(x.by)?"":`<span class="pchip unset">Who: not noted</span>`}<span class="pchip">${esc(x.cat)}</span>`;
+  const row=`<button class="tx${x.ok?" ok":""}${open?" open":""}" type="button" data-act="txopen" data-k="${esc(x.key)}" aria-expanded="${open}"><span class="tx-ic" aria-hidden="true">${SPEND_ICON[x.cat]||"🪙"}</span><span class="tx-main"><b>${esc(x.merchant)}</b><span class="tx-chips">${chips}</span></span><span class="tx-amt num">${esc(money(x.cents))}</span>${whoBadge(x.by)}</button>`;
+  if(!open||canWrite===false) return row;
+  const pick=(name,vals,cur,lab)=>`<div class="tx-pick" role="radiogroup" aria-label="${esc(lab)}"><span class="micro">${esc(lab)}</span><div class="qs-chips">${vals.map(([v,l])=>`<button type="button" class="qs-chip${String(cur)===String(v)?" on":""}" data-act="txset" data-k="${esc(x.key)}" data-f="${name}" data-v="${esc(v)}" aria-pressed="${String(cur)===String(v)}"><span>${esc(l)}</span></button>`).join("")}</div></div>`;
+  return row+`<div class="tx-edit">${pick("paid_with",payOptions().map(v=>[v,v]),x.paid_with,"Paid with")}
+    ${S.members.length?pick("by",S.members.map(m=>[m.id,cl(m.name)==="You"?"Me":cl(m.name)]),x.by,"Who spent it"):""}
+    ${pick("cat",SPEND_CATS.map(c=>[c,c]),x.cat,"What it was")}
+    <p class="micro">From: ${esc(src)} · ${esc(fd(x.at))}</p>
+    <div class="btns">${x.ok?`<button class="btn ghost" type="button" data-act="txunok" data-k="${esc(x.key)}">Mark to review again</button>`:`<button class="btn red" type="button" data-act="txok" data-k="${esc(x.key)}">Looks right</button>`}${x.kind==="spend"?`<button class="btn ghost" type="button" data-act="txdel" data-k="${esc(x.key)}">Remove</button>`:""}</div></div>`; }
+function dayLabel(iso){ const t=today(), y=localISO(new Date(d(t).getTime()-864e5)); return iso===t?"Today":iso===y?"Yesterday":d(iso).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:TZ}); }
+function txDays(L){ const by={}; L.forEach(x=>(by[x.at]=by[x.at]||[]).push(x));
+  return Object.keys(by).sort().reverse().map(k=>`<div class="tx-day"><div class="tx-dh"><span>${esc(dayLabel(k))}</span><span class="num micro">${esc(money(by[k].reduce((n,x)=>n+x.cents,0)))}</span></div>${by[k].map(txRow).join("")}</div>`).join(""); }
+function pbBreak(L,f,name){ const by={}; L.forEach(x=>{ const k=f(x); by[k]=(by[k]||0)+x.cents; }); const E=Object.entries(by).sort((a,b)=>b[1]-a[1]); if(!E.length) return "";
+  const max=E[0][1]; return `<div class="pb-break"><span class="eyebrow">${esc(name)}</span>${E.slice(0,6).map(([k,c])=>`<div class="sbar"><span class="small">${esc(k)}</span><span class="track"><i style="width:${Math.max(3,Math.round(c/max*100))}%"></i></span><b class="num small">${esc(money(c))}</b></div>`).join("")}</div>`; }
+function piggyTop(){ const F=spendFeed(), M=pbSum(F,pbPeriod), others=["w","m","y"].filter(p=>p!==pbPeriod).map(p=>[p,pbSum(F,p).total]);
+  const diff=M.total-M.lastSame, had=M.P.length>0;
+  const cmp=!M.N.length&&!had?"":!had?`Nothing on record for ${PB_LAST[pbPeriod]} to compare with.`:diff===0?`The same as ${PB_LAST[pbPeriod]} by this point.`:`${money(Math.abs(diff))} ${diff<0?"less":"more"} than ${PB_LAST[pbPeriod]} by this point.`;
+  const review=F.filter(x=>!x.ok&&x.at>=localISO(new Date(d(today()).getTime()-30*864e5)));
+  const recent=F.filter(x=>x.at>=localISO(new Date(d(today()).getTime()-(pbAll?60:14)*864e5)));
+  const span=pbPeriod==="w"?`since Monday, ${fd(M.now.from).replace(/, \d{4}$/,"")}`:pbPeriod==="m"?d(M.now.from).toLocaleDateString("en-US",{month:"long",timeZone:TZ}):d(M.now.from).getFullYear();
+  return `<section class="pb" id="spending" aria-label="Spending">
+   <h1 class="sr">Piggy Bank</h1><div class="pb-head"><span class="eyebrow">Piggy Bank · spent ${esc(String(span))}</span>
+    <div class="pb-seg" role="tablist" aria-label="Period">${["w","m","y"].map(p=>`<button type="button" role="tab" aria-selected="${p===pbPeriod}" data-act="pbper" data-p="${p}">${{w:"Week",m:"Month",y:"Year"}[p]}</button>`).join("")}</div></div>
+   <div class="pb-big num">${M.N.length?esc(money(M.total)):"$0.00"}</div>
+   <p class="pb-cmp ${had&&M.N.length?(diff<=0?"down":"up"):""}">${esc(cmp||"Nothing spent on record yet.")}</p>
+   ${pbChart(F,pbPeriod,M)}
+   <div class="pb-others">${others.map(([p,c])=>`<button type="button" class="pb-mini" data-act="pbper" data-p="${p}"><span class="micro">${PB_NAME[p]}</span><b class="num">${esc(money(c))}</b></button>`).join("")}</div>
+   ${M.N.length?`<details class="pb-where"><summary class="micro">Where it went ${esc(PB_NAME[pbPeriod].toLowerCase())}</summary>${pbBreak(M.N,x=>x.cat,"By kind")}${pbBreak(M.N,x=>x.paid_with||"Card not noted","By card or account")}${S.members.length>1?pbBreak(M.N,x=>doerName(x.by)||"Not noted","By person"):""}</details>`:""}
+   <p class="micro pb-src">Counted from ${M.N.length} record${M.N.length===1?"":"s"} in the house: receipts, drop ins, things bought and purchases you add. HomeHub shows money; it never moves it.</p>
+   ${canWrite===false?"":`<div class="btns pb-add"><a class="btn red" href="#spend">I spent money</a><label class="btn ghost" for="pbshot">Add a receipt</label><input type="file" id="pbshot" class="sr" accept="image/*" multiple data-act="dpfile"></div>`}
+  </section>
+  <section class="sec" id="toreview"><div class="sec-head"><h2>To review</h2><span class="micro">${review.length?review.length+" from the last 30 days":"All caught up"}</span></div>
+   ${review.length?`<p class="micro">Tap one to set the card, who spent it and what it was, then Looks right.</p>${txDays(review.slice(0,30))}${review.length>1&&canWrite!==false?`<button class="btn ghost" type="button" data-act="txallok">All ${review.length} look right</button>`:""}`
+     :`<div class="empty"><b>Nothing waiting.</b><span>New receipts and purchases land here for a quick look.</span></div>`}</section>
+  <section class="sec" id="latest"><div class="sec-head"><h2>Latest</h2><span class="micro">Last ${pbAll?60:14} days</span></div>
+   ${recent.length?txDays(recent.filter(x=>x.ok).slice(0,pbAll?120:40))||`<p class="micro">Everything recent is still in To review.</p>`:`<div class="empty"><b>Nothing in the last ${pbAll?60:14} days.</b><span>Add a receipt or tap I spent money.</span></div>`}
+   ${pbAll?"":`<button class="btn ghost" type="button" data-act="pball">Show the last 60 days</button>`}</section>`; }
+/* writing a review back onto the record it came from; each move can be undone from the note that follows */
+async function txWrite(key,patch,msg){ const x=spendFeed().find(y=>y.key===key); if(!x) return; const doc=db.doc(x.path), [col,rid]=x.path.split("/"), src=plainOf((S[col]||[]).find(r=>String(r._id)===rid)||{});
+  const map=x.kind==="spend"?{paid_with:"paid_with",by:"spent_by",cat:"cat",ok:"reviewed_at"}:{paid_with:"paid_with",by:"spent_by",cat:"spend_cat",ok:"spend_ok"}, up={}, before={};
+  Object.entries(patch).forEach(([k,v])=>{ up[map[k]]=v; before[map[k]]=src?(src[map[k]]??null):null; });
+  const ok=await W(()=>doc.update(up)); if(ok&&msg) flashAct(msg,"Undo",async()=>{ await W(()=>doc.update(before)); render(); }); return ok; }
+V.bank=()=>piggyTop()+moneyTop()+aheadHTML()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
+
+/* ---------- I spent money (v0.40.0): one question per screen, big targets, nothing to figure out. Amount, where, the
+   card, who, what it was, then a look at what changed. Written to spend/<id> as reviewed, since a person typed it. ---------- */
+let spendFlow={step:0,v:{}};
+function spendStepHTML(){ const s=spendFlow.step, v=spendFlow.v, me=meId();
+  if(v.by===undefined&&me) v.by=me;
+  const total=5, dots=`<div class="steps-dots" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i class="${i<=s?"on":""}"></i>`).join("")}</div>`;
+  const nav=(ok,skip)=>`<div class="btns step-nav">${s>0?`<button class="btn ghost" type="button" data-act="spback">Back</button>`:`<a class="btn ghost" href="#bank">Cancel</a>`}${skip?`<button class="btn ghost" type="button" data-act="spnext" data-skip="1">Skip</button>`:""}<button class="btn red" type="submit"${ok?"":" disabled"}>${s===total-1?"Add it":"Next"}</button></div>`;
+  const chips=(f,vals,cur)=>`<div class="qs-chips big">${vals.map(([val,l])=>`<button type="button" class="qs-chip${String(cur)===String(val)?" on":""}" data-act="spchip" data-f="${f}" data-v="${esc(val)}" aria-pressed="${String(cur)===String(val)}"><span>${esc(l)}</span></button>`).join("")}</div>`;
+  const Q=[
+    ()=>`<label class="step-q" for="spamt">How much?</label><div class="amt-in"><span aria-hidden="true">$</span><input id="spamt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${v.amt!=null?esc((v.amt/100).toFixed(2)):""}" autofocus></div>${nav(true)}`,
+    ()=>`<label class="step-q" for="spm">Where?</label><input id="spm" class="step-in" type="text" maxlength="60" placeholder="Trader Joe's, the bodega, Uber" value="${esc(v.merchant||"")}" autocomplete="off">
+      <label class="step-q sm" for="spd">When?</label><input id="spd" class="step-in" type="date" value="${esc(v.at||today())}" max="${today()}">${nav(true)}`,
+    ()=>`<p class="step-q">Paid with?</p>${chips("paid_with",payOptions().map(x=>[x,x]),v.paid_with)}<label class="micro" for="spcard">Or type a card name (no card numbers)</label><input id="spcard" class="step-in" type="text" maxlength="40" placeholder="Venture card" value="${esc(v.paid_with&&!payOptions().includes(v.paid_with)?v.paid_with:"")}">${nav(true,true)}`,
+    ()=>`<p class="step-q">Who spent it?</p>${S.members.length?chips("by",S.members.map(m=>[m.id,cl(m.name)==="You"?"Me":cl(m.name)]),v.by):`<p class="small muted">No one is listed in this house yet, so this step can be skipped.</p>`}${nav(true,true)}`,
+    ()=>`<p class="step-q">What was it?</p>${chips("cat",SPEND_CATS.map(c=>[c,(SPEND_ICON[c]||"")+" "+c]),v.cat)}${nav(!!v.cat)}`];
+  return `<section class="stepflow" aria-label="I spent money"><span class="eyebrow">I spent money · ${s+1} of ${total}</span>${dots}<form data-form="spendstep" class="panel step">${Q[s]()}</form>
+   ${v.amt!=null&&s>0?`<p class="micro step-sum">${esc(money(v.amt))}${v.merchant?" at "+esc(v.merchant):""}${v.paid_with?" · "+esc(v.paid_with):""}${doerName(v.by)?" · "+esc(doerName(v.by)):""}</p>`:""}</section>`; }
+V.spend=()=>spendStepHTML();
+function spendStepRead(){ const s=spendFlow.step, v=spendFlow.v, g=id=>document.getElementById(id);
+  if(s===0){ const c=cents(g("spamt")?.value??""); if(c==null||c<=0){ flash("Type how much, like 12.40."); return false; } v.amt=c; }
+  if(s===1){ v.merchant=String(g("spm")?.value||"").trim(); v.at=g("spd")?.value||today(); if(!v.merchant){ flash("Say where, even roughly."); return false; } }
+  if(s===2){ const typed=String(g("spcard")?.value||"").trim(); if(typed){ if(/\d{4}/.test(typed)){ flash("Card names only, no numbers."); return false; } v.paid_with=typed; } }
+  return true; }
+async function spendFinish(){ const v=spendFlow.v, before=pbSum(spendFeed(),"w").total, nid=nextId("spend");
+  const rec={id:nid,amount_cents:v.amt,merchant:v.merchant,at:v.at||today(),paid_with:v.paid_with||null,spent_by:v.by!=null?Number(v.by)||v.by:null,cat:v.cat||"Other",source:`Added by ${meName()||"hand"}, ${fd(new Date().toISOString())}`,reviewed_at:new Date().toISOString(),created_at:new Date().toISOString()};
+  const ok=await W(async()=>{ await db.doc("spend/"+nid).set(rec); await log("spend",`Spent ${money(v.amt)} at ${cl(v.merchant)}`); });
+  if(!ok) return; spendFlow={step:0,v:{}}; location.hash="#bank";
+  setTimeout(()=>{ const after=pbSum(spendFeed(),"w").total, inWeek=rec.at>=pbSpan("w",false).from;
+    showChanges("Added to the Piggy Bank",[{t:`${money(rec.amount_cents)} at ${cl(rec.merchant)}, ${dayLabel(rec.at).toLowerCase()}`,sub:[rec.paid_with,doerName(rec.spent_by),rec.cat].filter(Boolean).join(" · ")},
+      inWeek?{t:`This week is now ${money(after)}`,sub:`It was ${money(before)} before this.`}:{t:"It counts toward the week it happened in",sub:fd(rec.at)},
+      {t:"Anything to fix?",sub:"Tap it under Latest to change the card, who or what it was."}],{undo:async()=>{ await W(()=>db.doc("spend/"+nid).delete()); render(); }}); },350); }
+
+
+async function pbClick(act,b,e){ const k=b.dataset.k, val=v=>{ const n=Number(v); return v===""?null:Number.isFinite(n)&&String(n)===String(v)?n:v; };
+  switch(act){
+  case "pbper": pbPeriod=b.dataset.p; try{ localStorage.setItem("hh-pb-period",pbPeriod); }catch(x){} render(); return true;
+  case "pball": pbAll=true; render(); return true;
+  case "txopen": txOpen=txOpen===k?null:k; render(); return true;
+  case "txset": { const f=b.dataset.f; await txWrite(k,{[f]:val(b.dataset.v)}); render(); return true; }
+  case "txok": await txWrite(k,{ok:new Date().toISOString()},"Marked as looked at."); txOpen=null; render(); return true;
+  case "txunok": await txWrite(k,{ok:null},"Back in To review."); render(); return true;
+  case "txallok": { const cut=localISO(new Date(d(today()).getTime()-30*864e5)), L=spendFeed().filter(x=>!x.ok&&x.at>=cut), at=new Date().toISOString();
+    const ok=await W(async()=>{ for(const x of L) await db.doc(x.path).update(x.kind==="spend"?{reviewed_at:at}:{spend_ok:at}); });
+    if(ok) flashAct(`${L.length} marked as looked at.`,"Undo",async()=>{ await W(async()=>{ for(const x of L) await db.doc(x.path).update(x.kind==="spend"?{reviewed_at:null}:{spend_ok:null}); }); render(); });
+    render(); return true; }
+  case "txdel": { const [c,id]=k.split("/"), rec=plainOf(S.spend.find(x=>String(x._id)===id)||{}); if(c!=="spend") return true;
+    const ok=await W(()=>db.doc(k).delete()); if(ok) flashAct("Removed.","Undo",async()=>{ await W(()=>db.doc(k).set(rec)); render(); }); txOpen=null; render(); return true; }
+  case "spback": spendFlow.step=Math.max(0,spendFlow.step-1); render(); return true;
+  case "spnext": if(spendStepRead()){ spendFlow.step=Math.min(4,spendFlow.step+1); render(); } return true;
+  case "spchip": { const f=b.dataset.f; if(f==="paid_with"){ const t=document.getElementById("spcard"); if(t) t.value=""; } spendFlow.v[f]=f==="by"?val(b.dataset.v):b.dataset.v; render(); return true; }
+  case "chclose": changes=null; render(); return true;
+  case "chundo": { const u=changes&&changes.undo; changes=null; render(); if(u) await u(); return true; }
+  case "addroom": case "addfor": { const g=b.closest(".qs-chips"); g.querySelectorAll(".qs-chip").forEach(x=>{ x.classList.toggle("on",x===b); x.setAttribute("aria-pressed",String(x===b)); });
+    const sel=document.getElementById(act==="addroom"?"aroom":"afor"); if(sel) sel.value=b.dataset.v;
+    if(act==="addroom"){ const z=document.getElementById("azone"); if(z&&z.options) [...z.options].forEach(o=>{ if(o.value) o.hidden=String(o.dataset.room)!==String(b.dataset.v); }); if(z) z.value=""; }
+    return true; }
+  case "addfund": { const h=document.getElementById("afund"); if(h) h.value=b.value; return false; }
+  case "addnext": { const f=b.closest("form"); if(f) addGo(f,1); return true; }
+  case "addback": { const f=b.closest("form"); if(!f) return true; if(Number(f.dataset.at||0)===0){ location.hash="#foyer"; return true; } addGo(f,-1); return true; }
+  case "addfull": addFull=b.dataset.v==="1"; render(); return true;
+  } return false; }
+/* ---------- what changed (v0.40.0, Robin: "when you do something the app should walk you through what changed and what's
+   new"). A small sheet after a bigger move: each change in one line, where to see it, and Undo where it can be undone. ---------- */
+let changes=null;
+function showChanges(title,lines,opt){ changes={title,lines:lines.filter(Boolean),undo:opt&&opt.undo}; render(); try{ SND.fx("tock"); }catch(e){} }
+function changesSheetHTML(){ if(!changes) return ""; const c=changes;
+  return `<div class="ts-veil" data-act="chclose"></div><section class="ts ch" role="dialog" aria-label="${esc(c.title)}"><div class="ts-grab" aria-hidden="true"></div>
+   <header class="ts-head"><div><span class="eyebrow">What changed</span><h2>${esc(c.title)}</h2></div><button class="gx" type="button" data-act="chclose" aria-label="Close">×</button></header>
+   <ol class="ch-list">${c.lines.map((l,i)=>`<li style="--i:${i}"><span class="ch-n" aria-hidden="true">${i+1}</span><span><b>${esc(l.t)}</b>${l.sub?`<span class="micro">${esc(l.sub)}</span>`:""}${l.href?` <a class="micro" href="${esc(l.href)}" data-act="chclose">See it</a>`:""}</span></li>`).join("")}</ol>
+   <div class="btns">${c.undo?`<button class="btn ghost" type="button" data-act="chundo">Undo</button>`:""}<button class="btn red" type="button" data-act="chclose">Got it</button></div></section>`; }
+
+/* ---------- a find, step by step (v0.40.0): the old eleven field form, one question at a time. The same fields, so the same
+   record is filed; the full form stays one tap away for people who like it. ---------- */
+let addStep=0, addFull=false;
+const ADD_STEPS=["What is it?","Which room?","About how much?","Where did you find it?","Who is it for?"];
+function addFlowHTML(){ const me=meId();
+  const roomChips=`<div class="qs-chips big" role="radiogroup" aria-label="Room"><button type="button" class="qs-chip on" data-act="addroom" data-v="" aria-pressed="true"><span>Not sure yet</span></button>${S.rooms.map(r=>`<button type="button" class="qs-chip" data-act="addroom" data-v="${r.id}" aria-pressed="false"><span>${T(r.name)}</span></button>`).join("")}</div>`;
+  const forChips=`<div class="qs-chips big" role="radiogroup" aria-label="For"><button type="button" class="qs-chip on" data-act="addfor" data-v="" aria-pressed="true"><span>The whole house</span></button>${S.members.map(m=>`<button type="button" class="qs-chip" data-act="addfor" data-v="${m.id}" aria-pressed="false"><span>${cl(m.name)==="You"?"Me":T(m.name)}</span></button>`).join("")}</div>`;
+  const zoneOpts=`<option value="">Whole room</option>`+S.zones.map(z=>`<option value="${z.id}" data-room="${z.room_id}">${T(z.name)}</option>`).join("");
+  const memOpts=S.members.map(m=>`<option value="${m.id}"${String(m.id)===String(me)?" selected":""}>${T(m.name)}</option>`).join("");
+  const step=(n,body)=>`<div class="astep" data-step="${n}"><p class="step-q">${ADD_STEPS[n]}</p>${body}</div>`;
+  return `<section class="stepflow" aria-label="Add a want"><span class="eyebrow">Something you might buy · <span class="add-count">1</span> of ${ADD_STEPS.length}</span><div class="steps-dots" aria-hidden="true">${ADD_STEPS.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div>
+  <form class="panel step addflow" data-form="add" data-at="0">
+   ${step(0,`<label class="sr" for="aname">What is it</label><input class="step-in" type="text" id="aname" maxlength="120" placeholder="A floor lamp, a rug, a rice cooker" autocomplete="off" required>
+     <label class="qs-tile" for="aimg"><b>Add a photo of it</b><span class="micro">Optional. The product only, never people.</span></label><input type="file" id="aimg" class="sr" accept="image/*">`)}
+   ${step(1,`${roomChips}<select id="aroom" class="sr" tabindex="-1" aria-hidden="true"><option value=""></option>${S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("")}</select>
+     ${S.zones.length?`<label class="micro" for="azone">A part of the room (optional)</label><select id="azone" class="step-in">${zoneOpts}</select>`:`<select id="azone" class="sr" tabindex="-1" aria-hidden="true"><option value=""></option></select>`}`)}
+   ${step(2,`<div class="amt-in"><span aria-hidden="true">$</span><input id="alo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Leave blank if you do not know"></div>
+     <details class="micro"><summary>It comes in a range</summary><div class="amt-in sm"><span aria-hidden="true">up to $</span><input id="ahi" type="number" inputmode="decimal" step="0.01" min="0"></div></details>
+     <div class="qs-chips" role="radiogroup" aria-label="Paid from"><label class="qs-chip"><input type="radio" name="afundr" value="household" checked data-act="addfund"><span>Household money</span></label><label class="qs-chip"><input type="radio" name="afundr" value="gift_card" data-act="addfund"><span>A gift card</span></label></div>
+     <input type="hidden" id="afund" value="household"><input type="hidden" id="apn" value="">`)}
+   ${step(3,`<label class="micro" for="aurl">A shop link (optional)</label><input id="aurl" class="step-in" type="url" placeholder="https://">
+     <label class="micro" for="asrc">Or where you saw it (optional)</label><input id="asrc" class="step-in" type="text" placeholder="A TikTok, a friend's place, Target">`)}
+   ${step(4,`${forChips}<select id="afor" class="sr" tabindex="-1" aria-hidden="true"><option value=""></option>${S.members.map(m=>`<option value="${m.id}">${T(m.name)}</option>`).join("")}</select>
+     ${S.members.length?`<label class="micro" for="afrom">Added by</label><select id="afrom" class="step-in">${memOpts}</select>`:`<select id="afrom" class="sr"></select>`}`)}
+   <div class="btns step-nav"><button class="btn ghost" type="button" data-act="addback">Back</button><button class="btn ghost add-skip" type="button" data-act="addnext" data-skip="1">Skip</button><button class="btn red add-next" type="submit">Next</button></div>
+  </form></section>`; }
+function addGo(f,dir){ const n=Number(f.dataset.at||0), max=ADD_STEPS.length-1;
+  if(dir>0&&n===0&&!String(document.getElementById("aname")?.value||"").trim()){ flash("Say what it is first."); return; }
+  const m=Math.max(0,Math.min(max,n+dir)); f.dataset.at=String(m); addStep=m;
+  const sec=f.closest(".stepflow"); sec.querySelectorAll(".steps-dots i").forEach((i,k)=>i.classList.toggle("on",k<=m)); const c=sec.querySelector(".add-count"); if(c) c.textContent=String(m+1);
+  const nx=f.querySelector(".add-next"); if(nx) nx.textContent=m===max?"File it":"Next"; const sk=f.querySelector(".add-skip"); if(sk) sk.hidden=m===0||m===max;
+  const first=f.querySelector(`.astep[data-step="${m}"] input:not([type=hidden]):not(.sr),.astep[data-step="${m}"] select:not(.sr)`); if(first&&m!==1&&m!==4) try{ first.focus({preventScroll:true}); }catch(e){} }
+
 
 
 /* add */
-V.add=()=>{
+function addFullHTML(){
   const roomOpts=`<option value="">No room yet</option>`+S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("");
   const zoneOpts=`<option value="">Whole room</option>`+S.zones.map(z=>`<option value="${z.id}">${T(z.name)} (${T(room(z.room_id)?.name||"")})</option>`).join("");
   const memOpts=S.members.map(m=>`<option value="${m.id}">${T(m.name)}</option>`).join("");
@@ -2901,7 +3154,9 @@ V.add=()=>{
    <div class="field wide"><label for="aimg">Product photo</label><input type="file" id="aimg" accept="image/*"><span class="micro">A photo of the product only. Never photos of people.</span></div>
   </div><div class="btns"><button class="btn red" type="submit">File it</button></div>
   <p class="micro">Leave the price blank if you do not know it.</p></form>`;
-};
+}
+V.add=()=>addFull?addFullHTML()+`<p class="micro"><button class="linkish" type="button" data-act="addfull" data-v="0">Go back to one question at a time</button></p>`
+  :addFlowHTML()+`<details class="sec add-alt"><summary class="micro">Or file it from a screenshot</summary>${intakeBlock()}</details><p class="micro"><button class="linkish" type="button" data-act="addfull" data-v="1">Use the full form instead</button></p>`;
 
 /* ---------- screenshot intake (t002): a screenshot becomes a draft with a product crop ----------
    The full screenshot never leaves this tab: it is shrunk in memory, read once by Claude, and only
@@ -3703,7 +3958,8 @@ let tourStep=0; try{ if(EMPTY_HOUSE&&localStorage.getItem("hh-tour-done")==="1")
 const TOUR=[["foyer","Welcome home","This is your foyer. Five setup steps sit at the top: name the house, add your people, add rooms, choose your agents, then add a first find. The board by the door holds the day's calendar and tasks."],
   ["rooms","Your rooms","Every room is a door off the foyer. A new house starts with none: add your own rooms here, and your finds, plants and photos fill them in."],
   ["tasks","Household tasks","Pin a chore, hand it to someone, tick it off. Open tasks show on the board by the door."],
-  ["add","Add a want","Anything you are thinking about buying lands here first, then in its room. Prices and money only ever come from a dated source."]];
+  ["add","Add a want","Anything you are thinking about buying lands here first, then in its room. Prices and money only ever come from a dated source."],
+  ["spend","I spent money","Five quick questions and it lands in the Piggy Bank, counted in this week and this month."]];
 function tourCard(r){
   if(!EMPTY_HOUSE||tourStep<0||tourStep>=TOUR.length) return "";
   const at=TOUR.findIndex(x=>x[0]===r.v); if(at>=0) tourStep=at; /* the card follows the page the person is on */
@@ -3746,6 +4002,9 @@ const LIVE_COLS_DEC2=["cfo","pets","medicines","maintenance","meals","meallog","
 /* confirmed by hand after Dec 3: kitchen_loop (b015, Dec 6, 2026), by reading the live hosted policies on docs: members may
    read and write any collection of their own house, so no per collection rule is needed. The claude.ai artifact is paused. */
 LIVE_COLS_DEC2.push("kitchen_loop");
+/* spend (v0.40.0, Dec 6, 2026): confirmed the same way, by reading pg_policies on docs in the live project: "members read
+   docs" and "members write docs" key on the household only, so the new collection needs no rule of its own. */
+LIVE_COLS_DEC2.push("spend");
 function preflightHTML(){
   const NEW=COLS.filter(c=>!LIVE_COLS_DEC2.includes(c));
   return `<section class="sec" id="preflight"><div class="sec-head"><h2>Publish preflight</h2><span class="micro">Collection names only</span></div>
@@ -3874,7 +4133,7 @@ function render(){
       if(from.dataset&&from.dataset.vbg&&(to.getAttribute("style")||"").includes(from.dataset.vbg)){ to.setAttribute("style",from.getAttribute("style")); to.dataset.vbg=from.dataset.vbg; }
       return true; }}); }
   else view.innerHTML=html;
-  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML()+quickSheetHTML()+moreMenuHTML(); document.body.classList.toggle("sheet-open",todayOpen||quickOpen); placeTour();
+  let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML()+quickSheetHTML()+moreMenuHTML()+changesSheetHTML(); document.body.classList.toggle("sheet-open",todayOpen||quickOpen||!!changes); placeTour();
   view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
   else { window.scrollTo(0,0); if(!viewTx){ view.classList.remove("walk"); void view.offsetWidth; view.classList.add("walk"); } }
@@ -4122,6 +4381,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickO
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
+  if(await pbClick(act,b,e)) return;
   if(act==="walk"){ const href=b.getAttribute("href"); let rm=false; try{rm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(x){}
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
@@ -4241,8 +4501,12 @@ document.addEventListener("click",async e=>{
     const lines=rdraft.lines.filter(l=>l.keep).map(l=>({name:l.name,qty:l.qty,unit:l.unit,price_cents:l.price_cents,shelf:l.shelf,used:false}));
     if(!lines.length){flash("Tick at least one grocery line, or discard.");return;}
     const nid=nextId("receipts"), skipped=rdraft.lines.length-lines.length;
-    const ok=await W(async()=>{await db.doc("receipts/"+nid).set({id:nid,store,date,lines,source:"Receipt photo, read in the page and checked by hand",created_at:new Date().toISOString()});await log("kitchen",`Receipt filed from a photo: ${cl(store)}, ${lines.length} grocery lines${skipped?`, ${skipped} not stocked`:""}`); await listOffAfter(lines,store,date);},"The Fridge is stocked.");
-    if(ok){rdraft=null; render();} return;}
+    const ok=await W(async()=>{await db.doc("receipts/"+nid).set({id:nid,store,date,lines,source:"Receipt photo, read in the page and checked by hand",created_at:new Date().toISOString()});await log("kitchen",`Receipt filed from a photo: ${cl(store)}, ${lines.length} grocery lines${skipped?`, ${skipped} not stocked`:""}`); await listOffAfter(lines,store,date);},null);
+    if(ok){rdraft=null; const tot=lines.filter(l=>Number.isInteger(l.price_cents)).reduce((n,l)=>n+l.price_cents,0);
+      showChanges("Receipt filed: "+cl(store),[{t:`${lines.length} grocery line${lines.length===1?"":"s"} stocked in the Fridge`,sub:skipped?`${skipped} line${skipped===1?"":"s"} left out, as you chose.`:"",href:(k=>k?"#room-"+k.id:"#rooms")(S.rooms.find(r=>r.kind==="kitchen"))},
+        tot?{t:`${money(tot)} added to the Piggy Bank`,sub:`This week is now ${money(pbSum(spendFeed(),"w").total)}.`,href:"#bank"}:null,
+        {t:"Waiting in To review, in the Piggy Bank",sub:"Set the card and who paid in one tap.",href:"#bank"},
+        {t:"Anything on the shopping list it brought home is ticked off"}]); } return;}
   if(act==="medgone"){const x=S.medicines.find(z=>z._id===b.dataset.tid); if(!x) return; await W(async()=>{await db.doc("medicines/"+x._id).delete();},"Taken out of the cabinet."); return;}
   if(act==="nrdone"){const x=S.next_run.find(z=>z._id===b.dataset.tid); if(!x) return; await W(async()=>{await db.doc("next_run/"+x._id).update({status:"done",done_at:new Date().toISOString()});},"Off the list."); return;}
   if(act==="forget"){const R=Object.assign({},learned()); delete R[b.dataset.k]; await W(async()=>{await db.doc("hub/learned").set({rules:R,updated_at:new Date().toISOString()});},"Forgotten."); return;}
@@ -4395,7 +4659,9 @@ document.addEventListener("submit",async e=>{
       await log("add",`Filed from a screenshot: ${cl(name)}`,{item_id:nid});
     },"Filed.");
     if(ok){dropDraft(k); render();} return;}
+  if(kind==="spendstep"){ if(!spendStepRead()) return; if(spendFlow.step>=4) await spendFinish(); else { spendFlow.step++; render(); } return; }
   if(kind==="add"){
+    if(f.classList.contains("addflow")&&Number(f.dataset.at||0)<ADD_STEPS.length-1){ addGo(f,1); return; }
     const name=val("aname"); if(!name) return; const lo=cents(val("alo")), hi=cents(val("ahi"))??lo;
     const rid=val("aroom")?Number(val("aroom")):null; let zid=val("azone")?Number(val("azone")):null; if(zid&&String(zone(zid)?.room_id)!==String(rid)) zid=null;
     const url=val("aurl"); const nid=nextId("items"); let image_url=null;
@@ -4403,12 +4669,15 @@ document.addEventListener("submit",async e=>{
     const ok=await W(async()=>{
       if(file){ if(!assets) throw {code:"assets"}; const up=await assets.upload(file); image_url=up.url; }
       await db.doc("items/"+nid).set({id:nid,name,room_id:rid,zone_id:zid,pet_id:null,for_member_id:val("afor")?Number(val("afor")):null,from_member_id:val("afrom")?Number(val("afrom")):null,
-        status:"considering",fund_source:val("afund")||"household",price_low_cents:lo,price_high_cents:hi,price_note:val("apn"),price_paid_cents:null,shop_url:/^https:\/\//.test(url)?url:null,
+        status:"considering",fund_source:val("afund")||"household",price_low_cents:lo,price_high_cents:hi,price_note:val("apn")||(lo!=null?`Typed in by ${meName()||"hand"}, ${fd(now)}.`:"No price yet."),price_paid_cents:null,shop_url:/^https:\/\//.test(url)?url:null,
         image_url,builtin_image:null,fit_note:"",risk_note:"",source_note:val("asrc"),decision_group:"",wants_it:false,finance_checked:false,mockup_requested:false,acquisition:null,expected_arrival:null,arrival_state:"none",arrival_photo_url:null,arrival_photo_at:null,
         checked_low_cents:null,checked_high_cents:null,checked_source:null,checked_url:null,checked_at:null,checked_note:null,created_at:now});
       await log("add",`Filed: ${cl(name)}`,{item_id:nid});
-    },"Filed at Thinking about it.");
-    if(ok) location.hash="#item-"+nid;
+    },null);
+    if(ok){ addStep=0; location.hash="#item-"+nid; const rn=rid!=null?cl(room(rid)?.name||""):"";
+      setTimeout(()=>showChanges("Filed: "+cl(name),[{t:rn?`It lives in ${rn} now`:"It is in the house, with no room yet",sub:"Under Thinking about it, until you decide.",href:rid!=null?"#room-"+rid:"#rooms"},
+        lo!=null?{t:`Price: ${hi!=null&&hi!==lo?money(lo)+" to "+money(hi):money(lo)}`,sub:"Counted in the room's total and the Cart."}:{t:"No price yet",sub:"Add one any time on its page."},
+        {t:"You can find it in the Cart",href:"#cart"}],{undo:async()=>{ await W(()=>db.doc("items/"+nid).delete()); location.hash="#add"; }}),350); }
   }
   if(kind==="receipt"){
     const lines=[0,1,2,3].map(n=>({name:val("rl"+n+"n"),qty:Number(val("rl"+n+"q"))||0,unit:val("rl"+n+"u")||"unit",price_cents:cents(val("rl"+n+"p")),shelf:val("rl"+n+"s")||"Fridge",used:false})).filter(l=>l.name&&l.price_cents!=null);
@@ -4485,7 +4754,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,spendFeed,pbSum,pbSpan,txWrite,showChanges,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
