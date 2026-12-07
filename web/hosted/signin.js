@@ -65,7 +65,7 @@
     return new Promise((resolve) => {
       root.innerHTML = `<form autocomplete="on"><img src="${kit("guide-hop")}" alt=""><h1>Choose a new password</h1>
         <p>You are signed in from the link. Pick a new password; your phone can make a strong one and remember it.</p>
-        <input type="password" id="hhnew" required minlength="8" placeholder="New password" autocomplete="new-password">
+        <input aria-label="New password" type="password" id="hhnew" required minlength="8" placeholder="New password" autocomplete="new-password">
         <button type="button" class="link show" data-x="show" aria-controls="hhnew">Show password</button>
         <button type="submit">Save my new password</button><p class="msg" role="status"></p></form>`;
       const f = root.querySelector("form"), say = (t) => (root.querySelector(".msg").textContent = plain(t));
@@ -96,8 +96,8 @@
         <p>${esc(opts.lead || "Sign in to your house.")}</p>
         ${opts.demo ? `<a class="demo" href="${esc(opts.demo)}">Look around a sample house first</a>` : ""}
         ${pk ? `<button type="button" class="soft" data-x="pk">Sign in with ${esc(faceWord())}</button><div class="or">or</div>` : ""}
-        <input type="email" name="email" id="hhemail" required placeholder="you@example.com" autocomplete="username webauthn" value="${esc(email)}">
-        <input type="password" name="password" id="hhpass" required placeholder="Password" autocomplete="current-password">
+        <input aria-label="Email" type="email" name="email" id="hhemail" required placeholder="you@example.com" autocomplete="username webauthn" value="${esc(email)}">
+        <input aria-label="Password" type="password" name="password" id="hhpass" required placeholder="Password" autocomplete="current-password">
         <button type="button" class="link show" data-x="show" aria-controls="hhpass">Show password</button>
         <button type="submit">Sign in</button><p class="msg" role="status"></p>
         <button type="button" class="link" data-x="new">New here? Make your account</button>
@@ -122,8 +122,8 @@
     function create() {
       root.innerHTML = `<form autocomplete="on"><img src="${kit("guide-hop")}" alt=""><h1>Make your account</h1>
         <p>Your email and a password. Your phone can make a strong one and remember it for you.</p>
-        <input type="email" name="email" id="hhemail" required placeholder="you@example.com" autocomplete="username" value="${esc(email)}">
-        <input type="password" id="hhnew" required minlength="8" placeholder="New password" autocomplete="new-password">
+        <input aria-label="Email" type="email" name="email" id="hhemail" required placeholder="you@example.com" autocomplete="username" value="${esc(email)}">
+        <input aria-label="New password" type="password" id="hhnew" required minlength="8" placeholder="New password" autocomplete="new-password">
         <button type="button" class="link show" data-x="show" aria-controls="hhnew">Show password</button>
         <button type="submit">Make my account</button><p class="msg" role="status"></p>
         <p class="legal">By making an account you agree to the <a href="terms.html" target="_blank" rel="noopener">terms</a> and the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
@@ -142,7 +142,7 @@
       root.innerHTML = `<form autocomplete="on"><img src="${kit("guide-hop")}" alt=""><h1>You are in</h1>
         <p>Save a password so you never need an emailed link again.</p>
         <input type="email" name="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        <input type="password" id="hhnew" autocomplete="new-password" minlength="8" placeholder="New password">
+        <input aria-label="New password" type="password" id="hhnew" autocomplete="new-password" minlength="8" placeholder="New password">
         <button type="submit">Save it</button><p class="msg" role="status"></p><button type="button" class="link" data-x="skip">Not now</button></form>`;
       const f = root.querySelector("form");
       f.onsubmit = async (e) => { e.preventDefault(); const pw = f.hhnew.value; if (pw.length < 8) { say("Use at least 8 characters."); return; }

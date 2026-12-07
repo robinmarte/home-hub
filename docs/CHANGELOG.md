@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.56.0, Dec 7, 2026 (hosted; sign in screen and keyboard)
+
+Accessibility pass, second part.
+
+- **The sign in screen names its boxes.** The email, password and new password boxes, and the private house recovery
+  code and passphrase boxes, had only grey example text, which screen readers do not reliably read and which disappears
+  as you type. Each now has a name.
+- **Escape closes everything.** Escape already closed Today, the quick add and the More menu; it now also closes
+  Tomo's card, a room photo and the tour, so a keyboard never gets stuck in one.
+
 ## v0.55.0, Dec 7, 2026 (hosted; lighter on phones)
 
 Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my phone."

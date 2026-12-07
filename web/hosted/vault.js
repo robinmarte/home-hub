@@ -130,7 +130,7 @@
       const ask = (mode, msg) => {
         const el = screen(`<form autocomplete="on"><img src="kit/guide-sleep.webp" alt=""><h1>${esc(name || "Your house")} is private</h1>
           <p>${mode === "code" ? "Type the recovery code you saved when the house was made." : hasPass ? "Type your passphrase to open it on this device. It stays open here after that." : "This device does not hold the house key yet. Open the invite link again, or use the recovery code."}</p>
-          ${mode === "code" ? `<input id="vcode" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-..." style="font-family:ui-monospace,monospace">` : hasPass ? `<input type="password" id="vpass" autocomplete="current-password" placeholder="Passphrase">` : ""}
+          ${mode === "code" ? `<input aria-label="Recovery code" id="vcode" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-..." style="font-family:ui-monospace,monospace">` : hasPass ? `<input aria-label="Passphrase" type="password" id="vpass" autocomplete="current-password" placeholder="Passphrase">` : ""}
           ${mode === "code" || hasPass ? `<button type="submit">Open the house</button>` : ""}${pkN && mode !== "code" ? `<button type="button" class="soft" data-x="pk">Open with ${face}</button>` : ""}<p class="msg" role="status">${esc(msg || "")}</p>
           <button type="button" class="link" data-x="swap">${mode === "code" ? "Use my passphrase instead" : "Use the recovery code"}</button>
           <button type="button" class="link" data-x="other">Open a different house</button></form>`);
@@ -146,7 +146,7 @@
     });
     if (!hasPass) await new Promise((done) => {
       const el = screen(`<form><img src="kit/guide-wave.webp" alt=""><h1>Make your passphrase</h1><p>It opens this house on your other devices. Only you know it; HomeHub never sees it and cannot reset it.</p>
-        <input type="password" id="vp1" autocomplete="new-password" minlength="10" placeholder="At least 10 characters"><input type="password" id="vp2" autocomplete="new-password" placeholder="Again">
+        <input aria-label="New passphrase" type="password" id="vp1" autocomplete="new-password" minlength="10" placeholder="At least 10 characters"><input aria-label="New passphrase again" type="password" id="vp2" autocomplete="new-password" placeholder="Again">
         <button type="submit">Save it</button><p class="msg" role="status"></p><button type="button" class="link" data-x="later">Later</button></form>`);
       const f = el.querySelector("form"), say = (t) => (el.querySelector(".msg").textContent = t);
       f.onsubmit = async (e) => { e.preventDefault(); if (f.vp1.value.length < 10) return say("Use at least 10 characters. A short sentence works well."); if (f.vp1.value !== f.vp2.value) return say("The two do not match.");

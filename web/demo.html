@@ -1667,7 +1667,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.55.0";
+const APP_VERSION="0.56.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -5167,7 +5167,10 @@ document.addEventListener("change",e=>{ const el=e.target, a=el&&el.dataset&&el.
 
 /* ---------- events ---------- */
 document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[role=button][data-act]')){e.preventDefault();t.click();}});
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickOpen||moreOpen)){ todayOpen=false; quickOpen=false; moreOpen=false; render(); } });
+/* v0.56.0: Escape also closes Tomo's card, a room photo and the tour, so a keyboard never gets stuck in one. */
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return;
+  if(todayOpen||quickOpen||moreOpen||guideOpen||photoSheet){ todayOpen=false; quickOpen=false; moreOpen=false; guideOpen=false; photoSheet=null; render(); return; }
+  if(gTour>=0&&!document.querySelector(".lantern")){ gTour=-1; try{markIntroSeen();}catch(x){} render(); } });
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
