@@ -1053,6 +1053,26 @@ img[data-tint="cream"]{filter:none}
 .agentgo .say-box{white-space:pre-wrap}
 .pbstart{margin-bottom:14px}
 .pbstart .pbsteps{margin:6px 0 4px 18px;display:flex;flex-direction:column;gap:6px}
+/* v0.45.0 quiet buttons (Robin, Dec 7, 2026: "make sure all buttons throughout the app follow a minimalistic zen style that
+   does not get in the way of anything"). One calm family on the app's own tokens: an outline by default, plain words for the
+   ghost kind, and one flat oxblood fill per screen; any other filled button on the page is drawn as an outline (quiet). No
+   lift, no drop shadow, no glow. Every button keeps a 40px tap height. */
+.btn{font:600 13.5px/1.2 var(--f-body);letter-spacing:.01em;padding:9px 16px;min-height:40px;border:1px solid var(--rule);background:transparent;color:var(--fg);box-shadow:none;transform:none;transition:background .25s,border-color .25s,color .25s}
+.btn:hover{transform:none;box-shadow:none;border-color:color-mix(in srgb,var(--fg) 32%,var(--rule));background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.btn:active{transform:none;box-shadow:none;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.btn:focus-visible{outline:2px solid color-mix(in srgb,var(--fg) 60%,transparent);outline-offset:2px}
+.btn.red{background:#6e1f2b;border-color:transparent;color:#f6ead3;box-shadow:none}
+.btn.red:hover{background:#7c2633;border-color:transparent}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--fg);border-color:var(--rule);background:transparent}
+.btn.red.quiet{background:transparent;border-color:color-mix(in srgb,#9a3a48 60%,var(--rule));color:var(--fg)}
+.btn.red.quiet:hover{background:color-mix(in srgb,#6e1f2b 18%,transparent)}
+:root[data-taste] .btn.red.quiet{background:transparent}
+.bigbtn{padding:12px 22px;font-size:15px}
+.findbtn,.sndbtn{border-width:1px;border-color:var(--rule);background:transparent}
+.askagent{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:10px 0 2px}
+.askagent .micro{flex:1 1 180px}
+.askagent-no{margin:8px 0 2px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1497,7 +1517,7 @@ V.paintings=()=>{
   h+=`<section class="sec"><div class="sec-head"><h2>Mockups asked for</h2><span class="micro">${M.length}</span></div>${M.length?M.map(i=>{const c=cover(i.room_id,undefined); const ph=photosOf(i.room_id).find(x=>x.kind!=="painting")||c; return deskCard({key:"i"+i.id,kind:"mockup",ref:String(i.id),kicker:`item ${pad(i.id)}`,title:cl(i.name),prompt:mockPrompt(i),photo:ph,fname:`homehub-room${i.room_id}-for-item${i.id}.jpg`});}).join(""):`<div class="empty"><b>No mockups waiting.</b><span>Tick Picture it in my room on any item to send it here.</span></div>`}</section>`;
   return h;
 };
-V.rooms=()=>`<section class="sec"><span class="eyebrow">Every door in the house</span><h1>Rooms</h1></section>${SAMPLE&&!S.rooms.length?`<div class="empty"><b>No rooms yet.</b><span>Add your first room. Each one becomes a door off the foyer.</span></div>`:""}<section class="doors">${roomDoors()}${door("#room-none",null,"Hallway","Wants with no room yet",7)}</section>${SAMPLE?addRoomForm():""}`;
+V.rooms=()=>`<section class="sec"><span class="eyebrow">Every door in the house</span><h1>Rooms</h1>${S.rooms.length?"":askAgent("rooms")}</section>${SAMPLE&&!S.rooms.length?`<div class="empty"><b>No rooms yet.</b><span>Add your first room. Each one becomes a door off the foyer.</span></div>`:""}<section class="doors">${roomDoors()}${door("#room-none",null,"Hallway","Wants with no room yet",7)}</section>${SAMPLE?addRoomForm():""}`;
 /* phone notifications (hosted, Dec 3, 2026): once the app is on the home screen and the person says yes, the guide
    rings their phone at 9 AM on the day a chore or plant is due and two days before a bill from the CFO. The phone works
    out these alerts from the house's own records and hands them to the site's sender; nothing is invented. */
@@ -1537,7 +1557,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.44.0";
+const APP_VERSION="0.45.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1955,7 +1975,7 @@ const roomView=(id)=>{
   const cv=cover(r.id);
   const rt=SAMPLE?null:roomTaste(r.id);
   let html=`<section class="hero ${cv&&cv.kind!=="painting"?"lit":""}${rt?" room-"+rt:""}" style="min-height:320px">${cv?coverImg(cv).replace("<img ",`<img style="view-transition-name:room-art-${r.id}" `):calmPlate(roomIcon(r),"No picture yet","hero-plate")}${cv?"":`<button class="btn red" type="button" data-act="photoask" data-rid="${r.id}" style="align-self:flex-start;margin:10px 12px 0">Take a photo of this room</button>`}<h1 class="mark">${esc(cl(r.name).replace(/ \/ .*/,""))}</h1><div class="hero-in"><span class="micro">Room ${r.id}${r.kind!=="room"&&r.kind!=="lab"?" · "+esc(r.kind):""}</span></div></section>
-  <section class="sec"><p class="muted">${T(r.notes)}</p></section>`;
+  <section class="sec"><p class="muted">${T(r.notes)}</p>${!L.length&&!ownedIn(r.id).length?askAgent("room",{name:cl(r.name),id:r.id}):""}</section>`;
   if(r.kind==="kitchen") html+=kitchenBlock(r);
   if(isBath(r)) html+=cabinetBlock(r);
   html+=`<section class="sec"><div class="sec-head"><h2>What we own here</h2><a class="micro" href="#owned">Everything we own</a></div>${ownedRows(ownedIn(r.id))}<details><summary class="micro">Add something you own to this room</summary>${ownedForm(r.id)}</details></section>`;
@@ -2092,7 +2112,7 @@ function ownedForm(rid){const roomOpts=S.rooms.map(r=>`<option value="${r.id}" $
 V.owned=()=>{const A=ownedIn(); const rooms=[...S.rooms,{id:null,name:"No room yet"}];
   return `<section class="sec"><span class="eyebrow">Already in the house</span><h1>What we own</h1><p class="muted">Everything you own, room by room. Handy for insurance, moving and returns.</p></section>
   ${rooms.map(r=>{const L=A.filter(x=>String(x.room_id??"")===String(r.id??""));return L.length||r.id!=null?`<section class="sec"><div class="sec-head"><h2>${T(r.name)}</h2><span class="micro">${L.length}</span></div>${ownedRows(L)}</section>`:""}).join("")}
-  ${ownedForm()}`;};
+  ${A.length?"":askAgent("owned")}${ownedForm()}`;};
 function cabinetBlock(r){
   /* Robin, Dec 3, 2026: the cabinet holds health and body things on hand, medicines and care products like toothpaste, shampoo
      and skincare. It fills from medicines/<id> records (by hand, from receipts, from typed notes) and from finds bought for this room.
@@ -2322,7 +2342,7 @@ function mealsBlock(){
   const L=S.meallog.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,5);
   return `<section class="sec"><div class="sec-head"><h2>Meals from the fridge</h2><span class="micro">${M.length?M.length+" filed":"None filed"}</span></div>
    <p class="micro">A meal is makeable when every ingredient matches a food in stock on the receipts. Cooked asks how much you used and takes only that off the stock; what runs out goes on the list.</p>
-   ${M.length?`<div class="rows">${rows}</div>`:`<div class="empty"><b>No meals are filed yet.</b><span>File a meal below, with its ingredients in your own words. Nothing is made up for you.</span></div>`}
+   ${M.length?`<div class="rows">${rows}</div>`:`<div class="empty"><b>No meals are filed yet.</b><span>File a meal below, with its ingredients in your own words. Nothing is made up for you.</span></div>${askAgent("meals")}`}
    <form class="panel" data-form="meal"><h3>Add a meal</h3><div class="form"><div class="field"><label for="mlname">Meal name</label><input type="text" id="mlname" maxlength="80" required></div>
    <div class="field wide"><label for="mling">Ingredients, one per line, with an amount if you like</label><textarea id="mling" placeholder="2 eggs"></textarea></div></div><div class="btns"><button class="btn red" type="submit">File meal</button></div></form>
    ${L.length?`<div class="sec-head"><h3>Cooked lately</h3></div><div class="rows">${L.map(x=>`<div class="row"><span class="r-main"><span class="small">${T(x.name)}</span><span class="micro">Cooked ${esc(fd(x.at))}</span></span></div>`).join("")}</div>`:""}</section>`;
@@ -2468,7 +2488,7 @@ V.garden=()=>{
   const opts=S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("");
   return `<section class="hero"><img src="${SURFACE.garden}" alt=""><div class="hero-in"><span class="micro">Plant first</span><h1>Garden</h1></div></section>
   <section class="sec"><p class="micro"><a href="#care">Open Care</a>: plants, pets and the gym plan together.</p><p class="muted">Each plant keeps its watering rhythm, light notes and care log.</p></section>
-  <section class="sec"><div class="sec-head"><h2>Plants</h2><span class="micro">${S.plants.length}</span></div>${S.plants.length?plantRows(S.plants):`<div class="empty"><b>No plants added yet.</b><span>Add the first one below.</span></div>`}</section>
+  <section class="sec"><div class="sec-head"><h2>Plants</h2><span class="micro">${S.plants.length}</span></div>${S.plants.length?plantRows(S.plants):`<div class="empty"><b>No plants added yet.</b><span>Add the first one below.</span></div>${askAgent("plants")}`}</section>
   <section class="sec"><form class="panel" data-form="plant"><h3>Add a plant</h3><div class="form"><div class="field"><label for="pname">Name</label><input type="text" id="pname" required></div><div class="field"><label for="proom">Room</label><select id="proom"><option value="">No room</option>${opts}</select></div><div class="field"><label for="pcad">Water every (days)</label><input type="number" id="pcad" min="1" value="7"></div><div class="field"><label for="plight">Light</label><input type="text" id="plight" placeholder="Bright indirect"></div><div class="field wide"><label for="pdesc">Description</label><textarea id="pdesc"></textarea></div></div><div class="btns"><button class="btn red" type="submit">Add plant</button></div></form></section>`;
 };
 /* Pets (t003): records and care profiles from the pets collection only. Never a made up pet, date or dose. */
@@ -2484,7 +2504,7 @@ V.pets=()=>{
   return `<section class="hero"><img src="${SURFACE.pets}" alt=""><div class="hero-in"><span class="micro">${P.length?esc(P.length+" pet"+(P.length===1?"":"s")):"Pets"}</span><h1>Pets</h1></div></section>
   <p class="micro"><a href="#care">Open Care</a>: plants, pets and the gym plan together.</p>
   <section class="sec"><div class="sec-head"><h2>Records and care</h2><span class="micro">Feeding, vet, medicine, notes</span></div>
-  ${P.length?`<div class="grid2">${P.map(petCard).join("")}</div>`:`<div class="empty"><b>No pet records yet.</b><span>Add a pet and its care: feeding, vet, medicine and notes.</span></div>`}
+  ${P.length?`<div class="grid2">${P.map(petCard).join("")}</div>`:`<div class="empty"><b>No pet records yet.</b><span>Add a pet and its care: feeding, vet, medicine and notes.</span></div>${askAgent("pets")}`}${(L=>L.length?askAgent("petcare",{names:L.map(p=>cl(p.name||"our pet")).join(" and ")}):"")(realOf(P).filter(p=>{const c=p.care||{}; return !c.feeding||!c.vet;}))}
   <p class="micro">Pet items file under the pet, not a member.</p></section>
   ${cosmo.length?`<section class="sec"><div class="sec-head"><h2>Growing up in the living room</h2><span class="micro">${cosmo.length} renders</span></div><div class="series mock">${cosmo.map(mockFig).join("")}</div></section>`:""}
   ${petItems.length?`<section class="sec"><h2>Pet items</h2>${tiles(petItems)}</section>`:""}`;
@@ -2528,7 +2548,7 @@ V.cart=(tab)=>{
   const L=all.filter(i=>i.status===t[2]||(t[2]==="keep"&&i.status==="ready"));
   if(t[2]!=="bought"&&t[2]!=="cut") h+=`<section class="stubs">${totalStub(L,{bar:t[1],bar2:"Tab total"})}</section>`;
   if(t[2]==="cut") h+=`<section class="sec"><p class="muted">Cut it with a reason, and it leaves every total.</p></section>`;
-  h+=`<section class="sec">${tiles(L)||'<div class="empty">Nothing in this tab.</div>'}</section>`;
+  h+=`<section class="sec">${tiles(L)||'<div class="empty">Nothing in this tab.</div>'}${realOf(all).length?"":askAgent("wants")}</section>`;
   return h;
 };
 
@@ -2547,6 +2567,7 @@ V.item=(id)=>{
   <h1 style="font-size:clamp(26px,3.6vw,40px)">${T(i.name)}</h1>
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span class="poster num">${esc(i.status==="bought"&&i.price_paid_cents===0?"Owned":p?moneyR(p.lo,p.hi):"Unpriced")}</span>${stageStamp(i)}${i.status==="bought"&&i.price_paid_cents===0&&ownedStamp(i)?`<span class="stamp ${ownedStamp(i)==="KEEP"?"green":""}">${esc(ownedStamp(i))}</span>`:""}</div>
   <span class="micro">${T(priceLine)}</span>
+  ${TO_BUY.has(i.status)&&!i.example&&(!i.checked_at||ageDays(i.checked_at)>14)?askAgent("price",{name:cl(i.name),id:i.id,at:i.checked_at?fd(i.checked_at):"",host:(u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}})(safeUrl(i.shop_url)||safeUrl(i.checked_url)||"")}):""}
   <div class="facts"><div class="fact"><span class="micro">Stage</span><b>${esc(STAGE_NAME[i.status]||i.status)}</b></div><div class="fact"><span class="micro">For</span><b>${esc(cl(memberName(i.for_member_id)))}</b></div><div class="fact"><span class="micro">Added by</span><b>${esc(i.from_member_id==null?"Not recorded":cl(memberName(i.from_member_id)))}</b></div><div class="fact"><span class="micro">Room</span><b>${r?`<a href="#room-${r.id}">${T(r.name)}</a>`:"None yet"}</b></div><div class="fact"><span class="micro">Fund</span><b>${i.fund_source==="gift_card"?"Gift card":"Household"}</b></div>
   ${pool?`<div class="fact"><span class="micro">Pool claim</span><b>${esc(money(i.earmark_cents??i.price_low_cents))} of ${esc(money(pool.total_cents))} ${T(pool.source_label)}</b></div>`:""}
   <div class="fact"><span class="micro">Wants it</span><b class="${i.wants_it?"check-ok":""}">${i.wants_it?"Yes":"Not yet"}</b></div><div class="fact"><span class="micro">Finance check</span><b class="${i.finance_checked?"check-ok":""}">${fc?esc((fc.answer||"").replace("_"," "))+" · "+esc(fd(fc.checked_at)):i.finance_checked?"Yes":"Not checked"}</b></div>
@@ -3426,7 +3447,7 @@ async function txWrite(key,patch,msg){ const x=spendFeed().find(y=>y.key===key);
   const map=x.kind==="spend"?{paid_with:"paid_with",by:"spent_by",cat:"cat",ok:"reviewed_at"}:{paid_with:"paid_with",by:"spent_by",cat:"spend_cat",ok:"spend_ok"}, up={}, before={};
   Object.entries(patch).forEach(([k,v])=>{ up[map[k]]=v; before[map[k]]=src?(src[map[k]]??null):null; });
   const ok=await W(()=>doc.update(up)); if(ok&&msg) flashAct(msg,"Undo",async()=>{ await W(()=>doc.update(before)); render(); }); return ok; }
-V.bank=()=>pbStartCard()+piggyTop()+moneyTop()+aheadHTML()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
+V.bank=()=>pbStartCard()+bankAsk()+piggyTop()+moneyTop()+aheadHTML()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
 
 /* ---------- I spent money (v0.40.0): one question per screen, big targets, nothing to figure out. Amount, where, the
    card, who, what it was, then a look at what changed. Written to spend/<id> as reviewed, since a person typed it. ---------- */
@@ -3657,7 +3678,7 @@ V.tasks=()=>{
   const O=openTasks(), D=S.tasks.filter(x=>x.status==="done").sort((a,b)=>String(b.done_at||"").localeCompare(String(a.done_at||""))).slice(0,20);
   const memOpts=`<option value="">The household</option>`+S.members.map(m=>`<option value="${m.id}">${T(m.name)}</option>`).join("");
   return `<section class="sec"><span class="eyebrow">Shared list</span><h1>Household tasks</h1><p class="muted">Chores anyone in the house can add, hand to someone, and tick off. Money stays in the Piggy Bank.</p><div class="btns">${calBtn()}</div></section>
-  <section class="sec"><div class="sec-head"><h2>Open</h2><span class="micro">${O.length}</span></div>${O.length?`<div class="rows">${O.map(x=>taskRow(x,true)).join("")}</div>`:`<div class="empty"><b>No household tasks are filed yet.</b><span>Add the first one below. Nothing is filled in for you.</span></div>`}</section>
+  <section class="sec"><div class="sec-head"><h2>Open</h2><span class="micro">${O.length}</span></div>${O.length?`<div class="rows">${O.map(x=>taskRow(x,true)).join("")}</div>`:`<div class="empty"><b>No household tasks are filed yet.</b><span>Add the first one below. Nothing is filled in for you.</span></div>${realOf(S.tasks).length?"":askAgent("tasks")}`}</section>
   <form class="panel" data-form="task"><h3>Add a task</h3><div class="form">
    <div class="field wide"><label for="tt">Task</label><input type="text" id="tt" maxlength="140" required placeholder="What needs doing"></div>
    <div class="field"><label for="tw">For</label><select id="tw">${memOpts}</select></div>
@@ -4032,7 +4053,7 @@ V.maintenance=()=>{
   const O=openMaint(), D=S.maintenance.filter(x=>x.status==="done").sort((a,b)=>String(b.done_at||"").localeCompare(String(a.done_at||""))).slice(0,6);
   const roomOpts=`<option value="">The whole house</option>`+S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("");
   return `<section class="sec"><span class="eyebrow">Looking after the house</span><h1>Home maintenance</h1><p class="muted">Things the house needs now and then, by room.</p></section>
-  <section class="sec"><div class="sec-head"><h2>Open</h2><span class="micro">${O.length}</span></div>${O.length?`<div class="rows">${O.map(maintRow).join("")}</div>`:`<div class="empty"><b>No maintenance reminders are filed yet.</b><span>Add the first one below. Nothing is filled in for you.</span></div>`}</section>
+  <section class="sec"><div class="sec-head"><h2>Open</h2><span class="micro">${O.length}</span></div>${O.length?`<div class="rows">${O.map(maintRow).join("")}</div>`:`<div class="empty"><b>No maintenance reminders are filed yet.</b><span>Add the first one below. Nothing is filled in for you.</span></div>${realOf(S.maintenance).length?"":askAgent("maintenance")}`}</section>
   <form class="panel" data-form="maint"><h3>Add a reminder</h3><div class="form">
    <div class="field wide"><label for="mt">What needs looking after</label><input type="text" id="mt" maxlength="140" required placeholder="The thing and what to do"></div>
    <div class="field"><label for="mr">Where</label><select id="mr">${roomOpts}</select></div>
@@ -4283,7 +4304,7 @@ const AI_TO_APP={Claude:"claude",ChatGPT:"chatgpt",Gemini:"gemini",Muse:"muse"};
 function aiRec(){ const h=plainOf(hub("assistant")||{}); delete h._id; return joinedHouse()?Object.assign({},(h.people||{})[pathKey()]):h; }
 function agentList(){ const L=[], seen=new Set(), add=x=>{ const k=String(x.name||"").toLowerCase(); if(!k||seen.has(k)) return; seen.add(k); L.push(x); };
   if(HOSTED&&agentKeys===null&&!agentKeysLoading&&!SAMPLE) loadAgentKeys();
-  if(Array.isArray(agentKeys)) agentKeys.filter(k=>!k.revoked_at).forEach(k=>add({name:cl(k.name||""),mine:!!k.mine,roles:k.roles&&k.roles.length?k.roles:["keeper"],keyed:true}));
+  if(Array.isArray(agentKeys)) agentKeys.filter(k=>!k.revoked_at).forEach(k=>add({name:cl(k.name||""),mine:!!k.mine,roles:k.roles&&k.roles.length?k.roles:["keeper"],money:(k.roles||[]).includes("money")||k.mode==="trusted",keyed:true}));
   realOf(S.agents).forEach(a=>add({name:cl(a.name||""),mine:false,roles:["keeper"],keyed:false}));
   return L; }
 function myAgent(){ return agentList().find(a=>a.mine)||null; }
@@ -4338,6 +4359,44 @@ function pbStartCard(){ if(SAMPLE&&!EMPTY_HOUSE) return ""; if(CFO.status().ok||
    <ol class="small pbsteps"><li><b>What you spend.</b> Tap I spent money, or add a receipt and I read it for you.${a?` ${esc(a.name)} can file receipts for you too.`:""} Your budget makes itself after a full month of spending.</li>
    <li><b>Savings and bills.</b> ${money?`${esc(a.name)} keeps these as your money keeper.`:`These come from a money keeper: an assistant connected with the Money job.${owner?" Connect one in the Office, under Agents, and pick Money helper.":" The person who owns this house can turn that on."}`}</li></ol>
    <div class="btns"><a class="btn red" href="#spend">I spent money</a>${a?agentGo(a,{cls:"btn",label:money?`Ask ${a.name} to set it up`:`Ask ${a.name} to file a receipt`,q:agentPrompt(a,ask)}):""}</div></section>`; }
+/* ---------- one tap asks (v0.45.0, Robin, Dec 7, 2026: "anything that needs data from an agent and has not been updated
+   or filled in yet is one tap away"). Each section an agent can fill shows one quiet button while it is empty or out of date.
+   It opens your own agent's app with a message written for that section (the v0.44 open and copy logic), and appears only
+   when your agent can do that job: an agent can fill everything but the money picture, which needs the Money job (or a key
+   set to Just do it). Without it, one line says who can turn that job on. No agent of your own: nothing is shown here, the
+   first day path and the Office already lead to connecting one. One button per section, never more. ---------- */
+const ASKS={
+  rooms:{l:"add your rooms",p:()=>"Ask me which rooms we have, and add each one with a short note on what it's for."},
+  room:{l:o=>`fill in the ${o.name}`,p:o=>`Help me fill in the ${o.name} (room ${o.id}). Ask me what's already in it and what I want to buy or change there. Add what we own to owned and what I want to items, both in this room. Every price needs where it came from and the date you saw it, and never guess one.`},
+  tasks:{l:"add your chores",p:()=>"Ask me which chores and reminders we always forget, who each one is for and how often it comes back, then add them to tasks with repeat_days."},
+  maintenance:{l:"add home reminders",p:()=>"Ask me about the things our home needs now and then, like filters, smoke alarm batteries or the gutters, and when each was last done. Add each one to maintenance with how often it comes back and its room."},
+  plants:{l:"add your plants",p:()=>"Ask me which plants we have, which room each one is in and how often I water it, and add them to plants. If I don't know something, leave it blank."},
+  pets:{l:"add your pets",p:()=>"Ask me if we have pets, and add each one to pets with its feeding, vet and care notes. Leave out anything I don't know."},
+  petcare:{l:"fill in pet care",p:o=>`Fill in what's missing for ${o.names}: feeding, vet and care notes. Ask me, update each pet, and leave anything I don't know blank.`},
+  owned:{l:"list what you own",p:()=>"Help me list what we already own, room by room, starting with the bigger things. Add each one to owned with its room, and when we got it if I know."},
+  wants:{l:"add what you want to buy",p:()=>"Ask me what I'm thinking of buying for the house, and add each one to items with its room. Every price needs where it came from and the date you saw it, and never guess one."},
+  meals:{l:"add your meals",p:()=>"Ask me which meals we cook most, and add each one to meals with its ingredients in plain words."},
+  price:{l:"check this price",p:o=>`Check today's price for "${o.name}" (item ${o.id})${o.at?`, last checked ${o.at}`:""}${o.host?`. Start at ${o.host}`:""}. Update that item with checked_low_cents, checked_high_cents, checked_source, checked_url and checked_at. If you can't find a real price, tell me and change nothing.`},
+  prices:{l:"check every price",p:o=>`Check today's price for every item we still want to buy (status considering, keep or ready, ${o.n} in all), never checked or oldest first. Update each one with checked_low_cents, checked_high_cents, checked_source, checked_url and checked_at. Skip any you can't find a real price for, and tell me which.`},
+  money:{l:"set up savings and bills",money:1,p:()=>"Set up the Piggy Bank's money picture: ask me for our savings, this month's budgets and the bills coming up, with where each number comes from, and save them with homehub_money."},
+  moneyold:{l:"update the money picture",money:1,p:o=>`The Piggy Bank's money picture is from ${o.at}. Ask me for today's savings, this month's budgets and the bills coming up, with where each number comes from, and save them with homehub_money.`}};
+function askAgent(k,o){ o=o||{}; if(SAMPLE&&!EMPTY_HOUSE) return ""; if(HOSTED&&(window.HOMEHUB_HOUSEHOLD||{}).role==="viewer") return "";
+  const J=ASKS[k], a=myAgent(); if(!J||!a) return "";
+  const what=typeof J.l==="function"?J.l(o):J.l;
+  if(J.money&&!a.money){ const owner=!HOSTED||(window.HOMEHUB_HOUSEHOLD||{}).role==="owner";
+    return `<p class="micro askagent-no">${esc(a.name)} can't ${esc(what)} yet. That takes the Money job${owner?": connect a Money helper in the Office, under Agents.":", which the person who owns this house can turn on."}</p>`; }
+  const app=AGENT_APPS.find(x=>x.k===agentAppOf(a));
+  const sub=!app?"Pick its app once, then this opens it.":app.fills?`Opens ${app.n} with the message typed in.`:app.url?`Copies the message and opens ${app.n} to paste it.`:"Copies the message to paste.";
+  return `<div class="askagent" data-ask="${esc(k)}">${agentGo(a,{cls:"btn",label:`Ask ${a.name} to ${what}`,q:agentPrompt(a,J.p(o)+"\nWhen you're done, give me the HomeHub link so I can see it.")})}<span class="micro">${esc(sub)}</span></div>`; }
+/* the Piggy Bank: savings and bills missing once spending exists (the start card covers a bank with nothing at all), or a
+   money picture more than two weeks old */
+function bankAsk(){ const st=CFO.status();
+  if(!st.ok) return spendFeed().length?askAgent("money"):"";
+  const at=st.written_at||st.imported_at, age=at?ageDays(at):null;
+  return age!=null&&age>14?askAgent("moneyold",{at:fd(at)}):""; }
+/* one filled button per screen: the first visible one keeps its fill, the rest are drawn as outlines */
+function quietPrimaries(root){ let first=true; root.querySelectorAll(".btn.red").forEach(b=>{ b.classList.remove("quiet");
+  if(b.closest("details:not([open]),[hidden]")||!first){ b.classList.add("quiet"); return; } first=false; }); }
 /* ---------- the daily answer (t114, b015, Dec 6, 2026). The foyer stops being a board of things and answers one question
    each day: what needs you, and why. Every line is drawn from a record that exists (chores due, bills near their date from
    the CFO snapshot only, care gone quiet, receipt lines waiting in To check, an assistant's changes still inside their
@@ -4501,7 +4560,7 @@ V.refresh=()=>{
   const req="Refresh HomeHub prices: re check every item still to be bought against live listings, write each checked price block with source and date, and log the refresh summary.";
   return `<section class="sec"><span class="eyebrow">Live prices</span><h1>Price refresh</h1><p class="muted">Prices refresh from chat, each with its source and date. Totals update on their own.</p></section>
   <section class="panel"><span class="micro">Last refresh</span><b>${lr?esc(fdt(lr.ran_at)):"None on file"}</b><p class="small">${T(runSummary(lr))}</p>
-  <div class="field"><label for="reqtxt">Ask in chat</label><textarea id="reqtxt" readonly>${esc(req)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(req)}">Copy request</button></div></section>
+  <div class="field"><label for="reqtxt">Ask in chat</label><textarea id="reqtxt" readonly>${esc(req)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(req)}">Copy request</button></div>${realOf(L).length?askAgent("prices",{n:realOf(L).length}):""}</section>
   ${freshList(L)}
 `;
 };
@@ -4638,7 +4697,7 @@ function render(){
   if(SAMPLE) html=(EMPTY_HOUSE?`<div class="samplebar" role="note"><b>New household</b> Your house starts empty. What you add stays in this tab only for now.${window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoex">See an example house</button>`:""}${window.HOMEHUB_DEMO_HOSTED?` <a class="btn red" href="./">Make my own house</a>`:""}</div>`:`<div class="samplebar" role="note"><b>Sample household</b> Every name, item and figure here is example data, not a real household. What you change stays in this tab only.${window.HOMEHUB_DEMO_HOSTED?` <a class="btn red" href="./">Make my own house</a> <a class="btn ghost" href="trust">What the house never does</a>`:window.HOMEHUB_DEMO?` <button class="btn ghost" data-act="demoempty">Start my own house</button>`:""}</div>`)+html.replace(/\bRobin's\b/g,"the owner's").replace(/\bRobin\b/g,"the owner");
   /* snappy (v0.21.0, Robin, Dec 4: "slight lag and pictures turning dark and cutting in and out"): an update inside the same
      view patches only what changed, so pictures are never recreated (no dark flash), scroll stays put and typed text stays */
-  if(window.morphdom&&r.v===lastView.v&&r.a===lastView.a&&view.childElementCount){ const nv=document.createElement("div"); nv.innerHTML=html;
+  if(window.morphdom&&r.v===lastView.v&&r.a===lastView.a&&view.childElementCount){ const nv=document.createElement("div"); nv.innerHTML=html; quietPrimaries(nv);
     morphdom(view,nv,{childrenOnly:true,onBeforeElUpdated:(from,to)=>{
       if(from.isEqualNode(to)) return false;
       if(from===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(from.tagName)) return false;
@@ -4647,7 +4706,7 @@ function render(){
       if(from.dataset&&from.dataset.vsrc&&from.dataset.vsrc===to.getAttribute("src")){ to.setAttribute("src",from.getAttribute("src")); to.dataset.vsrc=from.dataset.vsrc; }
       if(from.dataset&&from.dataset.vbg&&(to.getAttribute("style")||"").includes(from.dataset.vbg)){ to.setAttribute("style",from.getAttribute("style")); to.dataset.vbg=from.dataset.vbg; }
       return true; }}); }
-  else view.innerHTML=html;
+  else { view.innerHTML=html; quietPrimaries(view); }
   let ov=document.getElementById("overlay"); if(!ov){ov=document.createElement("div");ov.id="overlay";document.body.appendChild(ov);} ov.innerHTML=tourHTML()+photoSheetHTML()+todaySheetHTML()+quickSheetHTML()+moreMenuHTML()+changesSheetHTML(); document.body.classList.toggle("sheet-open",todayOpen||quickOpen||!!changes); placeTour();
   view.querySelectorAll("img.door-art[data-pos]").forEach(im=>{im.style.objectPosition=im.dataset.pos;});
   if(r.v===lastView.v&&r.a===lastView.a) Object.entries(keep).forEach(([id,s])=>{const el=document.getElementById(id);if(!el||el.dataset.act)return;if("c" in s)el.checked=s.c;else el.value=s.v;});
@@ -5278,7 +5337,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();

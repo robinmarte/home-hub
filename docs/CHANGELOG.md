@@ -8,6 +8,27 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.45.0, Dec 7, 2026 (hosted; ask your agent from any empty page, and quieter buttons)
+
+Robin, Dec 7, 2026: anything that needs data from an agent and has not been filled in or updated yet should be one tap away,
+and every button should follow a minimal, calm style that does not get in the way.
+
+- **Ask your agent, right where something is missing.** A section an agent can fill shows one quiet button while it is
+  empty or out of date, such as Ask lil fella to add your rooms. It opens your own agent's app with a message written for
+  that section (the same open and copy as v0.44: Claude and ChatGPT open with it typed in, other apps get it copied).
+  Where: Rooms; a room with nothing in it; Household tasks; Home maintenance; Plants; Pets, and pets missing feeding or vet
+  care; What we own; the Cart when nothing is in it; Meals; an item to buy whose price was never checked or is over two
+  weeks old; Price refresh; and the Piggy Bank, for savings and bills once spending exists, or a money picture over two
+  weeks old. One button per section, never more.
+- **Only when your agent can do it.** Any connected agent can fill those sections except the money picture, which needs
+  the Money job or a key set to Just do it. Without it, one line says so and who can turn it on (the owner, in the Office,
+  under Agents). People who can only look at a house, people with no agent of their own, and the sample house see none.
+- **Quieter buttons, everywhere.** One calm family on the app's own colors: an outline by default, plain words for the
+  lighter kind, and one flat oxblood fill per screen. Any other filled button on the page is drawn as an outline. No lift,
+  shadow or glow on press. Every button keeps a 40px tap height.
+- Built on v0.44.0 (PR #26, not merged yet) in the public repository only; it is not in the studio repository. No database
+  change: the job check reads the agent key's roles and mode, which the app already loads.
+
 ## v0.44.0, Dec 7, 2026 (hosted; your agent, one tap away, and a clearer first day)
 
 After a new household member's first look (Robin, Dec 7, 2026): their Piggy Bank was empty, they could not tell how to get their agent
