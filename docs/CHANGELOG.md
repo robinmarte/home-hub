@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.39.0, Dec 6, 2026 (hosted; t120 stage three)
+
+- **The deep interface.** A taste the house has kept for a month or more, with a room of its own, now reaches the shapes,
+  the materials and the small sounds. A garden house softens: rounder cards, a faint dappled leaf grain, a moss edge, a
+  leafy rustle through doors, a hollow bamboo knock when something is kept, softer plucks and wind chimes. A workshop house
+  sharpens: tight corners, a faint pegboard grid, a brass edge, a door that ends on a latch, a small metal click, kalimba
+  tines and a brass bell. Never louder or longer than the plain house. Tomo says why the first time it shows. It sits
+  behind the same Office page, What the house has learned, which now names the bar (16 or more records across four weeks)
+  and still offers Remove, Pause and Reset to the plain house. Nothing new is read or stored beyond hub/identity. (t120)
+
 ## v0.38.0, Dec 6, 2026 (hosted; batch b015, A house that keeps itself)
 
 - **The foyer answers what needs you today, and why.** Next up became the daily answer: chores on or past their day, lines

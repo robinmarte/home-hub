@@ -436,6 +436,18 @@ a.row:hover{background:var(--panel2)}
 :root[data-taste="garden"] .scene-light{box-shadow:inset 0 0 140px 36px rgba(112,150,78,.30)}
 :root[data-taste="workshop"] .scene-light{box-shadow:inset 0 0 140px 36px rgba(196,118,48,.30)}
 :root[data-taste="garden"] .btn.red{background:#3f5a2f}:root[data-taste="workshop"] .btn.red{background:#7a4a22}
+/* stage three, the deep interface (t120): shapes and materials follow a taste the house has kept for a month or more.
+   The garden softens: rounder cards, a faint dappled leaf grain, a moss edge. The workshop sharpens: tight corners, a
+   faint pegboard grid, a brass edge. Small sounds follow in SND (deepLook). Same honesty page, same Remove and Reset. */
+html:root[data-deep="garden"]{--r:24px}
+:root[data-deep="garden"] :is(.panel,.rows,.tile,.gcard,.facts,.member,.nextup,.hint,.lcard,.study,.hero,.dropzone){border-radius:26px;border-color:color-mix(in srgb,var(--burgundy) 38%,var(--ink));background-image:radial-gradient(ellipse 60px 34px at 18% 22%,rgba(140,180,100,.06),transparent 70%),radial-gradient(ellipse 80px 40px at 82% 74%,rgba(140,180,100,.05),transparent 70%)}
+:root[data-deep="garden"] .empty{border-radius:26px;border-style:dotted}
+:root[data-deep="garden"] :is(input,select,textarea,.callout,.ribbon){border-radius:16px}
+html:root[data-deep="workshop"]{--r:6px}
+:root[data-deep="workshop"] :is(.panel,.rows,.tile,.gcard,.facts,.member,.nextup,.hint,.lcard,.study,.hero,.dropzone){border-radius:6px;border-color:color-mix(in srgb,var(--burgundy) 42%,var(--ink));background-image:radial-gradient(circle,rgba(240,184,102,.055) 1px,transparent 1.6px);background-size:14px 14px}
+:root[data-deep="workshop"] .btn{border-radius:5px}
+:root[data-deep="workshop"] .empty{border-radius:6px}
+:root[data-deep="workshop"] :is(input,select,textarea,.callout,.ribbon,.book){border-radius:4px}
 .hero.room-garden{box-shadow:inset 0 -6px 0 #6f8f55,var(--shadow)}.hero.room-workshop{box-shadow:inset 0 -6px 0 #b37a3e,var(--shadow)}
 .da-row{display:flex;gap:10px;align-items:center;justify-content:space-between}.da-t{display:flex;flex-direction:column;gap:2px;min-width:0}.da-row .btn{flex:none}
 @media (max-width:520px){.da-row{flex-direction:column;align-items:flex-start}}
@@ -1394,7 +1406,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.38.0";
+const APP_VERSION="0.39.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1955,14 +1967,17 @@ function motionCard(){ const on=motionOn(), g=guideName();
    reset point, the one name offer). A taste is earned over weeks (enough records spread across at least two weeks in the
    last sixty days, well ahead of any other taste) and fades on its own when the keeping stops, because older records
    drop out of the window. Stage one dresses the accents; stage two dresses a room that fills with its kind of thing;
-   the deep interface stage waits for a later build behind the same page. Office, The guide: What the house has learned,
+   stage three, the deep interface, follows once a taste has a room of its own and has been kept for four weeks or more
+   (IDENT_DEEP records): card shapes, materials and the small sounds. Office, The guide: What the house has learned,
    with the records behind each taste, Remove, Pause, and Reset to the plain house. ---------- */
 const TASTES={
   garden:{name:"the garden",look:"garden",tomo:"Moss",say:"You keep bringing the garden home, so the house is dressing for it.",
+    deep:"The garden has settled in for good, so the shapes and the small sounds of the house are softening to match.",
     words:/\b(plants?|pots?|planters?|soil|seeds?|garden(ing)?|ferns?|succulents?|cact(us|i)|monsteras?|orchids?|herbs?|terrariums?|moss|flowers?|vases?|watering|trellis|bonsai|botanical|leaf|leaves|greenhouse|compost)\b/i},
   workshop:{name:"the workshop",look:"workshop",tomo:"Bolt",say:"You keep bringing devices home, so the house is turning into a workshop.",
+    deep:"The workshop has settled in for good, so the edges and the small sounds of the house are turning to tools.",
     words:/\b(cables?|chargers?|monitors?|keyboards?|mouse|laptops?|pc|gpu|cpu|ssd|routers?|raspberry pi|arduino|solder(ing)?|multimeter|consoles?|controllers?|headphones?|speakers?|cameras?|drones?|3d printer|printers?|usb|hdmi|server|nas|tablets?|soldering|screwdrivers?|drill|workbench|led strips?|webcam|mic(rophone)?)\b/i}};
-const IDENT_DAYS=60, IDENT_MIN=8, IDENT_ROOM=5;
+const IDENT_DAYS=60, IDENT_MIN=8, IDENT_ROOM=5, IDENT_DEEP=16, IDENT_DEEP_SPAN=28;
 function identRec(){ const h=hub("identity")||{}; return {paused:h.paused_at||null,frozen:h.frozen||null,removed:h.removed||{},reset:h.reset_at||null,offered:h.name_offered_at||null,explained:h.explained||{}}; }
 function tasteSignals(){ const I=identRec(), since=new Date(Date.now()-IDENT_DAYS*864e5).toISOString(), from=I.reset&&I.reset>since?I.reset:since, out={};
   Object.keys(TASTES).forEach(k=>out[k]=[]);
@@ -1982,18 +1997,21 @@ function tastes(){ const I=identRec();
     .sort((a,b)=>b.n-a.n);
   const live=L.filter(t=>!t.removed), top=live[0], next=live[1];
   const earned=top&&top.n>=IDENT_MIN&&top.span>=14&&(!next||top.n>=next.n*1.5)?top.k:null;
-  return {list:L,lead:earned,stage:earned?(L.find(t=>t.k===earned).rooms.length?2:1):0}; }
+  const lt=earned&&L.find(t=>t.k===earned);
+  return {list:L,lead:earned,stage:!lt?0:!lt.rooms.length?1:lt.n>=IDENT_DEEP&&lt.span>=IDENT_DEEP_SPAN?3:2}; }
 function applyIdentity(){ let T={lead:null}; try{ T=tastes(); }catch(e){} const el=document.documentElement;
-  if(T.lead) el.dataset.taste=TASTES[T.lead].look; else delete el.dataset.taste; return T; }
+  if(T.lead) el.dataset.taste=TASTES[T.lead].look; else delete el.dataset.taste;
+  if(T.lead&&T.stage>=3) el.dataset.deep=TASTES[T.lead].look; else delete el.dataset.deep; return T; }
 function roomTaste(rid){ const T=tastes(); if(!T.lead||T.stage<2) return null; const t=T.list.find(x=>x.k===T.lead); return t&&t.rooms.includes(String(rid))?TASTES[T.lead].look:null; }
 function identityNotes(){ const T=tastes(), I=identRec(), L=[]; if(!T.lead||I.paused) return L; const t=TASTES[T.lead];
   if(!I.explained[T.lead]) L.push({k:"taste:"+T.lead,rank:7,pose:"point",info:1,text:t.say,why:`Counted from ${T.list.find(x=>x.k===T.lead).n} things in the house over the last weeks. You can see them, or put the house back, in the Office.`,href:"#office-guide",go:"See what I learned",taste:T.lead});
+  else if(T.stage>=3&&!I.explained["deep:"+T.lead]) L.push({k:"taste:deep:"+T.lead,rank:7,pose:"point",info:1,text:t.deep,why:`Kept for ${T.list.find(x=>x.k===T.lead).span} days now. The shapes and sounds can be put back in the Office, any time.`,href:"#office-guide",go:"See what I learned",taste:T.lead});
   else if(T.stage>=2&&!I.offered&&guideName()==="Tomo") L.push({k:"name:"+T.lead,rank:7,pose:"point",offer:1,text:`I have come to know this house. Would you like to call me ${t.tomo}?`,why:"Just once. Tomo is a fine name too, and nothing changes unless you say so.",act:"nameyes",go:`Call me ${t.tomo}`,alt:"nameno"});
   return L; }
 function learnedCard(){ const T=tastes(), I=identRec(), ro=canWrite===false;
   const rows=T.list.filter(t=>t.n>0).map(t=>{ const look=TASTES[t.k], lead=T.lead===t.k;
-    return `<div class="panel"><b class="small">${esc(cap(look.name))}${lead?` · ${T.stage>=2?"dressing the house and "+t.rooms.length+" room"+(t.rooms.length===1?"":"s"):"dressing the house"}`:t.removed?" · removed":" · not earned yet"}</b>
-      <span class="micro">${t.n} thing${t.n===1?"":"s"} over ${t.span} day${t.span===1?"":"s"} in the last ${IDENT_DAYS} days${lead?"":`. It needs ${IDENT_MIN} or more across at least two weeks, well ahead of any other taste.`}</span>
+    return `<div class="panel"><b class="small">${esc(cap(look.name))}${lead?` · ${T.stage>=2?"dressing the house"+(T.stage>=3?", its shapes and sounds,":"")+" and "+t.rooms.length+" room"+(t.rooms.length===1?"":"s"):"dressing the house"}`:t.removed?" · removed":" · not earned yet"}</b>
+      <span class="micro">${t.n} thing${t.n===1?"":"s"} over ${t.span} day${t.span===1?"":"s"} in the last ${IDENT_DAYS} days${lead?(T.stage<3?`. Shapes and small sounds follow at ${IDENT_DEEP} or more across four weeks, once a room has filled with its kind.`:""):`. It needs ${IDENT_MIN} or more across at least two weeks, well ahead of any other taste.`}</span>
       <details><summary class="micro">The records it was counted from</summary><ul class="small">${t.ev.slice(0,12).map(e=>`<li>${esc(e.what)} <span class="micro">${esc(fd(e.at))}</span></li>`).join("")}${t.ev.length>12?`<li class="micro">and ${t.ev.length-12} more</li>`:""}</ul></details>
       ${ro?"":`<div class="btns">${t.removed?`<button class="btn ghost" type="button" data-act="tastekeep" data-k="${t.k}">Let it count again</button>`:`<button class="btn ghost" type="button" data-act="tasteremove" data-k="${t.k}">Remove this taste</button>`}</div>`}</div>`; }).join("");
   return `<section class="sec" id="learned"><div class="sec-head"><h2>What the house has learned</h2><span class="micro">${I.paused?"Paused":"From what is inside it only"}</span></div>
@@ -4024,15 +4042,44 @@ const SND=(()=>{
       if(rose) bell(fxBus,1174.66,2.4,.07,[1,2.32,4.25,6.63],fxVerb,t+k*.14+.18); },
     lantern(){ bell(fxBus,587.33,5,.13,null,fxVerb); },
     close(){ bell(fxBus,392,6.5,.13,null,fxVerb); },
+    /* stage three (t120): the same five moments, in the voice of a taste the house has kept for a month or more.
+       The garden: a leafy rustle, a hollow bamboo knock, softer plucks, wind chimes. The workshop: a swish that ends on a
+       latch, a small metal click, kalimba tines, a brass bell. Never louder or longer than the plain house. */
+    door_garden(){ const t=ctx.currentTime, s=ctx.createBufferSource(), bp=filt("bandpass",900,.9), g=gain(0); s.buffer=pinkBuf();
+      bp.frequency.setValueAtTime(900,t); bp.frequency.exponentialRampToValueAtTime(3200,t+.22); bp.frequency.exponentialRampToValueAtTime(1400,t+.6);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.32,t+.14); g.gain.exponentialRampToValueAtTime(.0001,t+.62); chain(s,bp,g,fxBus); s.start(t,rnd(0,6)); s.stop(t+.66); },
+    door_workshop(){ FX.door(); FX.tock_workshop(.42); },
+    tock_garden(){ const t=ctx.currentTime, out=gain(1); out.connect(fxBus); const sv=gain(.16); out.connect(sv); sv.connect(fxVerb);
+      [[430,350,.2,.22],[1180,1120,.05,.07]].forEach(([f0,f1,a,dur])=>{ const o=ctx.createOscillator(), g=gain(0); o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+.05);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+dur); chain(o,g,out); o.start(t); o.stop(t+dur+.02); }); },
+    tock_workshop(delay){ const t=ctx.currentTime+(delay||0), out=gain(1); out.connect(fxBus); const sv=gain(.08); out.connect(sv); sv.connect(fxVerb);
+      const s=ctx.createBufferSource(), hp=filt("highpass",2500,.7), gn=gain(0); s.buffer=pinkBuf(); gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(.22,t+.001); gn.gain.exponentialRampToValueAtTime(.0001,t+.014); chain(s,hp,gn,out); s.start(t,rnd(0,6)); s.stop(t+.03);
+      [[2350,.06,.09],[3520,.025,.05]].forEach(([f,a,dur])=>{ const o=ctx.createOscillator(), g=gain(0); o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+.001); g.gain.exponentialRampToValueAtTime(.0001,t+dur); chain(o,g,out); o.start(t); o.stop(t+dur+.02); }); },
+    tine(f,at,amp){ const out=gain(1), sv=gain(.25); out.connect(fxBus); out.connect(sv); sv.connect(fxVerb);
+      [[1,1,1.1],[5.95,.12,.18]].forEach(([r,a,dur])=>{ const o=ctx.createOscillator(), g=gain(0); o.frequency.value=f*r; g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(amp*a,at+.003); g.gain.exponentialRampToValueAtTime(.0001,at+dur); chain(o,g,out); o.start(at); o.stop(at+dur+.05); }); },
+    chimes(notes,at,amp){ notes.forEach((f,i)=>bell(fxBus,f,2.6,amp,[1,2.76,5.4,8.9],fxVerb,at+i*rnd(.14,.24))); },
+    fill_garden(n,rose){ const N=[587.33,659.25,739.99,880,987.77], k=Math.max(2,Math.min(5,n||2)), t=ctx.currentTime+.12;
+      for(let i=0;i<k;i++) FX.pluck(N[i],t+i*.16,.12);
+      if(rose) FX.chimes([1174.66,1318.51,1567.98],t+k*.16+.18,.04); },
+    fill_workshop(n,rose){ const N=[587.33,659.25,739.99,880,987.77], k=Math.max(2,Math.min(5,n||2)), t=ctx.currentTime+.12;
+      for(let i=0;i<k;i++) FX.tine(N[i],t+i*.14,.09);
+      if(rose) bell(fxBus,1174.66,1.8,.06,[1,2,3.01,4.17],fxVerb,t+k*.14+.18); },
+    lantern_garden(){ FX.chimes([1174.66,1318.51,1567.98],ctx.currentTime,.06); },
+    lantern_workshop(){ bell(fxBus,587.33,3.4,.12,[1,2,3.01,4.17],fxVerb); },
+    close_garden(){ FX.chimes([523.25,392],ctx.currentTime,.08); },
+    close_workshop(){ bell(fxBus,392,4.6,.12,[1,2,3.01,4.17],fxVerb); },
   };
+  // the deep interface voice: only once the page carries data-deep (stage three), and only for a moment that has one
+  const deepLook=()=>document.documentElement.dataset.deep||"";
   function fx(name,...a){ if(!P.on||!P.fx||off) return; unlock(); if(!ctx||!FX[name]) return;
-    const go=()=>{ try{ FX[name](...a); }catch(e){} }, t0=Date.now(); if(ctx.state==="running") go(); else ctx.resume().then(()=>{ if(Date.now()-t0<400) go(); }).catch(()=>{}); }
+    const v=deepLook(), nm=v&&FX[name+"_"+v]?name+"_"+v:name;
+    const go=()=>{ try{ FX[nm](...a); }catch(e){} }, t0=Date.now(); if(ctx.state==="running") go(); else ctx.resume().then(()=>{ if(Date.now()-t0<400) go(); }).catch(()=>{}); }
 
   function set(k,v){ P[k]=v; save();
     if(k==="on"){ if(v){ unlock(); if(ctx) ctx.resume().then(()=>{ level(); if(want) scene(want); }).catch(()=>{}); } else if(ctx){ level(); setTimeout(()=>{ if(!P.on) ctx.suspend().catch(()=>{}); },900); } }
     if(!ctx) return; if(k==="vol") level(); if(k==="fx") fxBus.gain.setTargetAtTime(v?1:0,ctx.currentTime,.1);
     if(k==="amb"){ ambBus.gain.setTargetAtTime(v?1:0,ctx.currentTime,.5); if(want) scene(want); } }
-  return { prefs:()=>Object.assign({},P), set, fx, place:r=>{ const k=placeOf(r); if(k===curKey&&running()&&Object.keys(live).length) return; curKey=k; scene(k); }, refresh:()=>{ if(want) scene(want); } };
+  return { prefs:()=>Object.assign({},P), set, fx, _play:(n,...a)=>{ if(!window.HOMEHUB_TEST||!boot()||!FX[n]) return false; FX[n](...a); return true; }, place:r=>{ const k=placeOf(r); if(k===curKey&&running()&&Object.keys(live).length) return; curKey=k; scene(k); }, refresh:()=>{ if(want) scene(want); } };
 })();
 function soundBtn(){ const b=document.querySelector(".sndbtn"); if(!b) return; const on=SND.prefs().on; b.setAttribute("aria-pressed",String(on)); b.setAttribute("aria-label",on?"Sound is on. Tap to mute":"Sound is off. Tap to turn it on"); b.classList.toggle("off",!on); }
 function soundCard(){ const p=SND.prefs(), g=guideName();
@@ -4422,7 +4469,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,roomTaste,glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
