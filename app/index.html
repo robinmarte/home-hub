@@ -1069,6 +1069,11 @@ img[data-tint="cream"]{filter:none}
 .askagent{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:10px 0 2px}
 .askagent .micro{flex:1 1 180px}
 .askagent-no{margin:8px 0 2px}
+.setupstep{display:flex;flex-direction:column;gap:10px}
+.setupstep .num{font:600 12px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.setupstep input[readonly]{width:100%}
+.noagent{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.noagent .r-main{flex:1 1 220px;display:flex;flex-direction:column;gap:2px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1462,7 +1467,7 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${glimpseHTML()}${nextUp()}${pathHTML()}${myAgentBar()}${awayCard()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${glimpseHTML()}${nextUp()}${pathHTML()}${myAgentBar()||noAgentBar()}${awayCard()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   if(realOf(S.items).length||CFO.vault()||lr) html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
@@ -1553,7 +1558,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.45.0";
+const APP_VERSION="0.46.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -3973,7 +3978,7 @@ V.agents=()=>{
   const lr=hub("meta")?.last_refresh; if(lr?.ran_at) ev.push({at:lr.ran_at,who:"The price checker",text:"Ran a price refresh",src:"Last refresh record"});
   ev.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   return `<section class="sec"><span class="eyebrow">The house's helpers</span><h1>Agents</h1><p class="muted">Your agents keep the house up to date. HomeHub shows what they did and never buys anything.</p></section>
-  ${me?`<section class="sec agentbar" id="myagent"><div class="sec-head"><h2>Your agent</h2><span class="micro">${esc(agentNextLine(me))}</span></div><div class="panel">${agentGo(me,{cls:"agentbar-pet",inner:`${agentPet({key:"mine",status:"idle",n:0},64)}<b>${esc(me.name)}</b>`})}${agentPanel(me)}</div></section>`:""}
+  ${me?"":noAgentBar()}${me?`<section class="sec agentbar" id="myagent"><div class="sec-head"><h2>Your agent</h2><span class="micro">${esc(agentNextLine(me))}</span></div><div class="panel">${agentGo(me,{cls:"agentbar-pet",inner:`${agentPet({key:"mine",status:"idle",n:0},64)}<b>${esc(me.name)}</b>`})}${agentPanel(me)}</div></section>`:""}
   <section class="sec"><div class="sec-head"><h2>Who does what</h2><span class="micro">Your choice, any agent</span></div>${jobsTable()}<details><summary class="micro">Change who does what</summary>${jobsForm()}</details></section>
   <section class="sec"><div class="sec-head"><h2>Roster</h2><span class="micro">${A.length}</span></div>${A.length?`<div class="grid2">${A.map(a=>`<div class="panel agentcard">${(x=>x?agentGo(x,{cls:"agentbar-pet",inner:agentPet(a,72)}):agentPet(a,72))(yours(a))}<div class="r-main">${(x=>x?agentGo(x,{cls:"agentbar-pet",inner:`<b>${esc(a.name)}</b>`}):`<b>${esc(a.name)}</b>`)(yours(a))}<span class="micro">${esc(a.role)}</span>${yours(a)?`<span class="micro">Tap to open ${esc(a.name)} with what to do next.</span>`:""}<span class="small">${esc(AGENT_WORD[a.status])}${a.doing?": "+esc(a.doing):""}</span><span class="micro">${a.at?"Last heard "+esc(fd(a.at))+" · ":""}${esc(a.source)}${a.example?" · example":""}</span>${a.derived?`<a class="micro" href="${a.href}">Open its place in the house</a>`:""}</div></div>`).join("")}</div>`:`<div class="empty"><b>No agents yet.</b><span>An agent shows up here once it has sent an update, or once one of the house's own helpers has run.</span></div>`}</section>
   <section class="sec"><div class="sec-head"><h2>What they did lately</h2><span class="micro">${ev.length}</span></div>${ev.length?`<div class="rows">${ev.slice(0,30).map(e=>`<div class="row"><span class="r-main"><span class="small"><b>${esc(e.who)}</b>: ${esc(e.text)}</span><span class="micro">${esc(fd(e.at))}${e.src?" · "+esc(e.src):""}${e.example?" · example":""}</span></span></div>`).join("")}</div>`:`<div class="empty"><b>Nothing on record yet.</b></div>`}</section>
@@ -4354,7 +4359,7 @@ function pbStartCard(){ if(SAMPLE&&!EMPTY_HOUSE) return ""; if(CFO.status().ok||
   return `<section class="panel pbstart" id="pbstart"><span class="eyebrow">Set up your Piggy Bank</span><h2>It fills in two ways</h2>
    <ol class="small pbsteps"><li><b>What you spend.</b> Tap I spent money, or add a receipt and I read it for you.${a?` ${esc(a.name)} can file receipts for you too.`:""} Your budget makes itself after a full month of spending.</li>
    <li><b>Savings and bills.</b> ${money?`${esc(a.name)} keeps these as your money keeper.`:`These come from a money keeper: an assistant connected with the Money job.${owner?" Connect one in the Office, under Agents, and pick Money helper.":" The person who owns this house can turn that on."}`}</li></ol>
-   <div class="btns"><a class="btn red" href="#spend">I spent money</a>${a?agentGo(a,{cls:"btn",label:money?`Ask ${a.name} to set it up`:`Ask ${a.name} to file a receipt`,q:agentPrompt(a,ask)}):""}</div></section>`; }
+   <div class="btns"><a class="btn red" href="#spend">I spent money</a>${a?agentGo(a,{cls:"btn",label:money?`Ask ${a.name} to set it up`:`Ask ${a.name} to file a receipt`,q:agentPrompt(a,ask)}):HOSTED?`<a class="btn" href="#agentsetup-money">Set up an agent</a>`:""}${a&&!money&&owner?`<a class="btn ghost" href="#agentsetup-money">Give an agent the Money job</a>`:""}</div></section>`; }
 /* ---------- one tap asks (v0.45.0, Robin, Dec 7, 2026: "anything that needs data from an agent and has not been updated
    or filled in yet is one tap away"). Each section an agent can fill shows one quiet button while it is empty or out of date.
    It opens your own agent's app with a message written for that section (the v0.44 open and copy logic), and appears only
@@ -4377,10 +4382,14 @@ const ASKS={
   money:{l:"set up savings and bills",money:1,p:()=>"Set up the Piggy Bank's money picture: ask me for our savings, this month's budgets and the bills coming up, with where each number comes from, and save them with homehub_money."},
   moneyold:{l:"update the money picture",money:1,p:o=>`The Piggy Bank's money picture is from ${o.at}. Ask me for today's savings, this month's budgets and the bills coming up, with where each number comes from, and save them with homehub_money.`}};
 function askAgent(k,o){ o=o||{}; if(SAMPLE&&!EMPTY_HOUSE) return ""; if(HOSTED&&(window.HOMEHUB_HOUSEHOLD||{}).role==="viewer") return "";
-  const J=ASKS[k], a=myAgent(); if(!J||!a) return "";
-  const what=typeof J.l==="function"?J.l(o):J.l;
-  if(J.money&&!a.money){ const owner=!HOSTED||(window.HOMEHUB_HOUSEHOLD||{}).role==="owner";
-    return `<p class="micro askagent-no">${esc(a.name)} can't ${esc(what)} yet. That takes the Money job${owner?": connect a Money helper in the Office, under Agents.":", which the person who owns this house can turn on."}</p>`; }
+  const J=ASKS[k], a=myAgent(); if(!J) return "";
+  const what=typeof J.l==="function"?J.l(o):J.l, owner=!HOSTED||(window.HOMEHUB_HOUSEHOLD||{}).role==="owner";
+  /* v0.46.0 (Robin, Dec 7: no buttons showed for someone with no agent): without an agent of your own, the same spot offers
+     to set one up, and says it can be filled in by hand */
+  if(!a){ if(!HOSTED) return ""; return `<div class="askagent" data-ask="${esc(k)}"><a class="btn" href="#agentsetup-${esc(k)}">Set up an agent to ${esc(what)}</a><span class="micro">Or fill it in yourself here.</span></div>`; }
+  if(J.money&&!a.money){
+    return owner?`<div class="askagent askagent-no" data-ask="${esc(k)}"><a class="btn" href="#agentsetup-money">Give an agent the Money job</a><span class="micro">${esc(a.name)} can't ${esc(what)} without it.</span></div>`
+      :`<p class="micro askagent-no">${esc(a.name)} can't ${esc(what)} yet. That takes the Money job, which the person who owns this house can turn on.</p>`; }
   const app=AGENT_APPS.find(x=>x.k===agentAppOf(a));
   const sub=!app?"Pick its app once, then this opens it.":app.fills?`Opens ${app.n} with the message typed in.`:app.url?`Copies the message and opens ${app.n} to paste it.`:"Copies the message to paste.";
   return `<div class="askagent" data-ask="${esc(k)}">${agentGo(a,{cls:"btn",label:`Ask ${a.name} to ${what}`,q:agentPrompt(a,J.p(o)+"\nWhen you're done, give me the HomeHub link so I can see it.")})}<span class="micro">${esc(sub)}</span></div>`; }
@@ -4393,6 +4402,36 @@ function bankAsk(){ const st=CFO.status();
 /* one filled button per screen: the first visible one keeps its fill, the rest are drawn as outlines */
 function quietPrimaries(root){ let first=true; root.querySelectorAll(".btn.red").forEach(b=>{ b.classList.remove("quiet");
   if(b.closest("details:not([open]),[hidden]")||!first){ b.classList.add("quiet"); return; } first=false; }); }
+/* ---------- set up an agent (v0.46.0, Robin, Dec 7, 2026: "I still don't see a way to begin testing myself on my test
+   account using just homehub as if I was someone who had no agent"). One page, reached from the foyer, from Agents and from
+   every Ask button, for a person with no agent of their own: pick the app, connect it (a connector address, or for apps
+   without connectors, the copy and paste starter message), then open it with a first message. The person's app choice is
+   the same answer the first day path keeps (hub/assistant, per person when they joined a house). Filling in by hand stays one
+   tap away the whole time. ---------- */
+const SETUP_BACK={rooms:"#rooms",room:"#rooms",tasks:"#tasks",maintenance:"#maintenance",plants:"#garden",pets:"#pets",petcare:"#pets",owned:"#owned",wants:"#cart",meals:"#rooms",price:"#refresh",prices:"#refresh",money:"#bank",moneyold:"#bank"};
+const SETUP_APP={Claude:"claude",ChatGPT:"chatgpt",Gemini:"gemini",Muse:"muse","Another one":"other"};
+function noAgentBar(){ if(!HOSTED||myAgent()) return ""; const h=window.HOMEHUB_HOUSEHOLD||{}; if(h.role==="viewer") return "";
+  const L=pathShown()?pathLeft():[]; if(L.length&&L[0].k==="agent") return "";
+  return `<section class="sec agentbar" id="myagent" aria-label="Your agent"><div class="panel noagent"><span class="r-main"><span class="eyebrow">Your agent</span><b class="small">No agent yet</b><span class="micro">An AI assistant you already use can fill in the house while you chat. The house works without one too.</span></span><a class="btn" href="#agentsetup">Set up an agent</a></div></section>`; }
+function setupPrompt(sec){ const J=ASKS[sec], plain=["rooms","tasks","maintenance","plants","pets","owned","wants","meals","money"];
+  return agentPrompt({name:"there",roles:["keeper"]},J&&plain.includes(sec)?J.p({})+"\nWhen you're done, give me the HomeHub link so I can see it.":undefined); }
+V.agentsetup=(sec)=>{ const back=SETUP_BACK[sec]||"#foyer", a=myAgent(), viewer=(window.HOMEHUB_HOUSEHOLD||{}).role==="viewer", owner=!HOSTED||(window.HOMEHUB_HOUSEHOLD||{}).role==="owner";
+  if(HOSTED&&agentKeys===null) loadAgentKeys();
+  let h=`<section class="sec"><span class="eyebrow">Set up your agent</span><h1>Let an assistant fill in the house</h1><p class="muted">Use an AI assistant you already chat with. Once it's connected, it asks you a few easy questions and fills in HomeHub as you talk, with its name on every change and Undo in the Office.</p><p class="micro"><a href="${back}">Rather do it yourself? Fill it in by hand</a></p></section>`;
+  if(viewer) return h+`<div class="empty"><b>People who can only look at this house can't connect an agent.</b></div>`;
+  if(a&&!(sec==="money"&&!a.money)) return h+`<section class="sec"><div class="panel setupstep"><b>${esc(a.name)} is connected.</b>${agentPanel(a,sec&&ASKS[sec]&&!["room","petcare","price","prices","moneyold"].includes(sec)?{q:agentPrompt(a,ASKS[sec].p({})+"\nWhen you're done, give me the HomeHub link so I can see it.")}:{})}</div></section>`;
+  const AI=aiRec(), app=AI.mode==="agent"&&AI.app&&AI_APPS[AI.app]?AI.app:"", conf=AI_APPS[app]||{}, ak=SETUP_APP[app], A2=AGENT_APPS.find(x=>x.k===ak);
+  if(a) h+=`<section class="sec"><div class="callout"><b>${esc(a.name)} doesn't have the Money job.</b><span>${owner?"Connect your assistant again with the steps below and tick Money helper when HomeHub asks for its jobs. Savings, budgets and bills then fill the Piggy Bank, each with where it came from.":"Only the person who owns this house can turn the Money job on."}</span></div></section>`;
+  h+=`<section class="sec"><div class="panel setupstep"><span class="num">Step 1</span><b>Which app do you use?</b><div class="qs-chips" role="radiogroup" aria-label="Which assistant">${Object.keys(SETUP_APP).map(n=>`<button type="button" class="ai-chip${app===n?" on":""}" data-act="aiapp" data-v="${n}" aria-pressed="${app===n}">${n}</button>`).join("")}</div><span class="micro">You only pick once. No assistant yet? Claude and ChatGPT both have free plans.</span></div></section>`;
+  if(!app) return h;
+  const q=setupPrompt(sec), open=A2&&A2.url?`<a class="btn red" href="${esc(A2.url(q))}" target="_blank" rel="noopener" data-act="agentgo" data-app="${A2.k}" data-n="${esc(A2.n)}" data-t="${esc(q)}">Open ${esc(A2.n)} with your first message</a>`:`<button class="btn red" type="button" data-act="agentgo" data-app="${ak}" data-n="${esc(app==="Another one"?"your assistant":app)}" data-t="${esc(q)}">Copy your first message</button>`;
+  if(conf.connect===false){ const bm=bridgeMsg(), bopen=A2&&A2.url?`<a class="btn red" href="${esc(A2.url(bm))}" target="_blank" rel="noopener" data-act="agentgo" data-app="${A2.k}" data-n="${esc(A2.n)}" data-t="${esc(bm)}">Open ${esc(A2.n)} with the starter message</a>`:`<button class="btn red" type="button" data-act="copy" data-t="${esc(bm)}">Copy the starter message</button>`;
+    h+=`<section class="sec"><div class="panel setupstep"><span class="num">Step 2</span><b>Start a chat with the starter message</b><p class="small">${esc(conf.how)}</p><p class="small">The starter message teaches ${esc(app)} to end its replies with a short HomeHub note whenever you tell it something for the house.</p><div class="btns">${bopen}</div></div></section>
+     <section class="sec"><div class="panel setupstep"><span class="num">Step 3</span><b>Paste its notes into HomeHub</b><p class="small">Tell it what's in your house, your chores and what you want to buy. Copy the note at the end of its reply and paste it on the Paste page. You check each line before it goes in.</p><div class="btns"><a class="btn" href="#paste">Open Paste</a></div></div></section>`;
+    return h; }
+  h+=`<section class="sec"><div class="panel setupstep"><span class="num">Step 2</span><b>Connect it to HomeHub</b><p class="small">${esc(conf.how||"")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn ghost" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><p class="micro">If it asks for a Client ID, type homehub and leave the secret empty. When HomeHub opens, check it shows your name, pick its jobs${owner?" (Money helper lights up the Piggy Bank)":""} and tap Allow.</p><details><summary class="micro">Can't find where to add a connector? Use copy and paste instead</summary><p class="micro" style="margin-top:8px">Give it this starter message once, then paste the notes it ends its replies with on the Paste page.</p><div class="btns"><button class="btn" type="button" data-act="copy" data-t="${esc(bridgeMsg())}">Copy the starter message</button><a class="btn ghost" href="#paste">Open Paste</a></div></details></div></section>
+   <section class="sec"><div class="panel setupstep"><span class="num">Step 3</span><b>Say hello</b><p class="small">Open a new chat with this first message. Your assistant asks a few easy questions and fills in the house as you answer.</p><div class="btns">${open}<button class="btn ghost" type="button" data-act="agentrecheck">I connected it</button></div><details><summary class="micro">See the message</summary><div class="say-box">${esc(q)}</div></details></div></section>`;
+  return h; };
 /* ---------- the daily answer (t114, b015, Dec 6, 2026). The foyer stops being a board of things and answers one question
    each day: what needs you, and why. Every line is drawn from a record that exists (chores due, bills near their date from
    the CFO snapshot only, care gone quiet, receipt lines waiting in To check, an assistant's changes still inside their
@@ -4952,7 +4991,8 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickO
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
-  if(act==="agentgo"){ const q=b.dataset.t||"", a=agentByName(b.dataset.n), app=AGENT_APPS.find(x=>x.k===agentAppOf(a)); let copied=false;
+  if(act==="agentrecheck"){ agentKeys=null; loadAgentKeys(); flash("Checking for your assistant."); return; }
+  if(act==="agentgo"){ const q=b.dataset.t||"", a=agentByName(b.dataset.n), app=AGENT_APPS.find(x=>x.k===(b.dataset.app||agentAppOf(a))); let copied=false;
     try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(q).catch(()=>{}); copied=true; } }catch(x){}
     flash(app&&app.fills?`Opening ${app.n} with the message typed in. It is copied too, in case the box is empty.`:copied?`Message copied. ${app&&app.url?"In "+app.n+", start":"Open "+a.name+", start"} a new chat and paste it.`:"Open See the message and copy it from there."); return; }
   if(act==="agentpick"){ e.preventDefault(); agentPicking=String(b.dataset.n||"").toLowerCase(); if(!document.querySelector(".agentgo")) location.hash="#agents"; render(); setTimeout(()=>document.querySelector(".agentgo .ai-chip")?.focus({preventScroll:false}),60); return; }
@@ -5333,7 +5373,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={noAgentBar,setupPrompt,askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
