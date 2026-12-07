@@ -1103,6 +1103,36 @@ body.calm .guide-img,body.calm .ln-tomo,body.calm .scpet img.pet,body.calm img.p
 .hh-wait i:nth-child(2){animation-delay:.2s}.hh-wait i:nth-child(3){animation-delay:.4s}
 @keyframes hhwaitin{to{opacity:1}}@keyframes hhdot{50%{opacity:.75}}
 .scene-wait .scene-img{opacity:.7}
+
+/* v0.52.0 calmer look (Robin, Dec 7: "i think the curtains make things look odd but i do like them as a concept"; the
+   house should read Dark Zen: calm, minimal, red as the one sparing accent, no blue). The curtains keep their rod and their
+   split, but are a third shorter, in one family of muted earth tones instead of seven clashing colours, with plain cloth
+   instead of woven texture, so they no longer cover the bottom third of the painting with empty cloth. */
+.noren{width:108px}
+.noren .cloth{height:116px!important;min-height:0;padding:12px 8px 10px;gap:6px;border-radius:0 0 8px 8px;filter:none;
+  box-shadow:0 10px 20px rgba(0,0,0,.38)}
+.noren:not(.art) .cloth{background:
+  linear-gradient(90deg,transparent 0 49.5%,rgba(0,0,0,.30) 49.5% 50.5%,transparent 50.5%) bottom/100% 46% no-repeat,
+  linear-gradient(180deg,rgba(255,240,215,.06),rgba(0,0,0,.22)),var(--cloth)!important}
+.noren .cloth::after{border-top:1px solid rgba(246,234,210,.16);bottom:6px}
+.noren:not(.art) .mon::before{background:radial-gradient(circle,rgba(246,234,210,.12) 0 60%,transparent 68%)}
+.noren .mon,.noren .mon img.kit{width:40px;height:40px}
+.noren b{font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.norens{gap:12px}
+@media (max-width:600px){
+  .noren{width:96px}.noren .cloth{height:104px!important}
+  .noren .mon,.noren .mon img.kit{width:36px;height:36px}
+  .guide{bottom:140px}.sc-level{bottom:156px}.scpets{bottom:128px}
+}
+/* one red: "All clear" is calm, red is kept for what needs you */
+.sb-due.clear{background:none!important;color:#4f5c41;border:1px solid rgba(79,92,65,.45);font-weight:600}
+/* string lights in warm whites and ambers only */
+.ssn-lights i{background:hsl(var(--h) 70% 72%);box-shadow:0 0 8px 2px hsl(var(--h) 85% 62% / .38)}
+/* a quieter top bar on computers: search is its icon, and the live dot shows only when something is wrong */
+@media (min-width:900px){ .findlbl{display:none} .findbtn{padding-inline:9px} }
+.conn.ok{display:none!important}
+/* a new house reads "Start here", not "Set up 0%" */
+.sc-level.start b{font-size:21px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1587,7 +1617,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.51.0";
+const APP_VERSION="0.52.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -2698,7 +2728,8 @@ const KIT_PETS=["pet-red","pet-green","pet-gold","pet-blue"];
 const kitSrc=n=>DRESS.urls[n]||"kit/"+n+".webp"; /* v0.43.0: a dressed picture of Tomo when he wears something */
 function kitImg(k,size,cls){const n=KIT_ICON[k]||k; return `<img class="kit ${cls||""}" src="${kitSrc(n)}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;}
 const ROOM_ICON={kitchen:'<path d="M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z M3 11h18 M9 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4"/>',bathroom:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M6 12V6a2 2 0 0 1 4 0 M8 19l-1 2 M16 19l1 2"/>',gym:'<path d="M3 10v4 M6 8v8 M18 8v8 M21 10v4 M6 12h12"/>',bedroom:'<path d="M15 4a7 7 0 1 0 5 12A8 8 0 0 1 15 4z"/>',living:'<path d="M4 13v-2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2 M3 13h18v4H3z M5 17v2 M19 17v2"/>',office:'<path d="M4 6h16v10H4z M9 20h6 M12 16v4"/>',lab:'<path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',bank:'<path d="M5 11a7 6 0 0 1 14 0v4H5z M8 15v3 M16 15v3 M12 7V5"/>',garden:'<path d="M12 21V11 M12 11c-4 0-6-3-6-7 4 0 6 3 6 7z M12 14c3 0 5-2 5-5-3 0-5 2-5 5z"/>',pets:'<path d="M7 14c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5z M7 9a1.5 2 0 1 0 0 .1 M17 9a1.5 2 0 1 0 0 .1 M10 6a1.5 2 0 1 0 0 .1 M14 6a1.5 2 0 1 0 0 .1"/>',tasks:'<path d="M5 5h14v14H5z M8 12l3 3 5-6"/>',door:'<path d="M6 21V4h12v17 M15 12h.01 M3 21h18"/>',care:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',agents:'<path d="M6 14a6 6 0 0 1 12 0v3H6z M9 12h.01 M15 12h.01 M8 8 6 5 M16 8l2-3"/>',owned:'<path d="M4 8l8-4 8 4v10l-8 4-8-4z M4 8l8 4 8-4 M12 12v10"/>',maint:'<path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>'};
-const NOREN_COLORS=["#2f3f5c","#6b2b22","#3f5a3c","#5a3d2a","#3b3050","#6a5122","#2d4a4a"];
+/* v0.52.0: one family of muted earth tones (was navy, rust, green, brown, violet, mustard and teal) */
+const NOREN_COLORS=["#4a3a2e","#3f3a30","#4a3430","#3d3430","#46402f","#42342b","#3b3531"];
 function iconFor(k){return `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ROOM_ICON[k]||ROOM_ICON.door}</svg>`;}
 /* doors (v0.7.0, Robin, Dec 3, 2026: bring back the art of the household's own rooms in the curtains, chosen for that spot,
    and walk into the full room on tap). A room with a painting or photo shows it through the curtain, cropped to the door
@@ -2771,7 +2802,7 @@ const calBtn=()=>`<button class="btn ghost" type="button" data-act="icsout">Add 
 function seasonLayer(){ const m=Number(new Date().toLocaleDateString("en-US",{month:"numeric",timeZone:TZ})), w=wxNow(), wet=w&&(WX_RAIN.has(w.code)||WX_SNOW.has(w.code)||WX_STORM.has(w.code)), T0=tod();
   const n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join("");
   let out="";
-  if(m===12) out+=`<div class="ssn ssn-lights" aria-hidden="true">${n(26,i=>`<i style="left:${2+i*3.8}%;top:${10+Math.round(14*Math.sin(i/25*Math.PI))}px;--h:${[38,8,145,48,200][i%5]};animation-delay:-${(i*7)%30/10}s"></i>`)}</div>`;
+  if(m===12) out+=`<div class="ssn ssn-lights" aria-hidden="true">${n(18,i=>`<i style="left:${3+i*5.5}%;top:${10+Math.round(14*Math.sin(i/17*Math.PI))}px;--h:${[40,30,46,24,36][i%5]};animation-delay:-${(i*7)%30/10}s"></i>`)}</div>`;
   if(m===1||m===2) out+=`<div class="ssn ssn-frost" aria-hidden="true"></div>`;
   if(wet) return out;
   if(m>=3&&m<=5) out+=`<div class="ssn ssn-petals" aria-hidden="true">${n(14,i=>`<i style="left:${(i*41)%100}%;animation-duration:${14+(i*5)%10}s;animation-delay:-${(i*9)%20}s"></i>`)}</div>`;
@@ -3109,9 +3140,9 @@ function sceneHTML(fc,names){
   return `<section class="scene tod-${T0}" aria-label="The foyer">
     <div class="scene-art">${(()=>{ try{ const u=fc&&String(fc.url).length<1500&&!/^data:/.test(fc.url)?fc.url:SURFACE.foyer; if(localStorage.getItem("hh-foyer-art")!==u) localStorage.setItem("hh-foyer-art",u); }catch(e){} return ""; })()}${fc?coverImg(fc,"scene-img").replace(' loading="lazy"',' fetchpriority="high"').replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="" fetchpriority="high">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span>${wxChip()}</div>
-    <a class="sc-board" id="scn-board" href="#today" data-act="todaysheet" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
+    <a class="sc-board" id="scn-board" href="#today" data-act="todaysheet" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due${due?"":" clear"}">${due?due+" due":"All clear"}</span></a>
     <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}<img class="art-hang" src="kit/basket-hanging.webp" alt="" onload="this.closest('.sc-drop').classList.add('painted')" onerror="this.remove()"></span><b>Add receipt</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
-    ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="House set up: ${L.pct} percent"><img class="art-plaque" src="kit/plaque.webp" alt="" onload="this.parentNode.classList.add('painted')" onerror="this.remove()"><span class="micro">Set up</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
+    ${(L=>`<a class="sc-level${L.pct?"":" start"}" id="scn-level" href="#level" aria-label="${L.pct?`House set up: ${L.pct} percent`:"Start setting up your house"}"><img class="art-plaque" src="kit/plaque.webp" alt="" onload="this.parentNode.classList.add('painted')" onerror="this.remove()">${L.pct?`<span class="micro">Set up</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${L.pct}%"></i></div>`:`<span class="micro">Your house</span><b>Start here</b>`}</a>`)(houseLevel())}
     ${guideHTML()}
     ${norenRow()}
   </section>`;}

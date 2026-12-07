@@ -8,6 +8,22 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.52.0, Dec 7, 2026 (hosted; calmer curtains, one red, warm lights)
+
+Robin, Dec 7: "fixing how the app looks overall on websites but also making the phone version better too. i think the
+curtains make things look odd but i do like them as a concept."
+
+- **Calmer curtains.** Still curtains on a wooden rod, split at the hem, but a third shorter (116px on a computer, 104px on
+  a phone, were 176 and 164), so they stop covering the bottom third of the painting with empty cloth. One family of muted
+  earth tones replaces seven clashing colours (navy, rust, green, violet, mustard and teal are gone), and the woven
+  texture is now plain cloth. On phones, Tomo, the pets and the set up plaque sit lower to match.
+- **One red.** "All clear" on the calendar is now a quiet outlined tag; red stays for "+ Add" and for things that are due.
+- **Warm lights, no blue.** The December string lights are 18 warm whites and ambers, not 26 bulbs in five colours.
+- **A quieter top bar on computers.** Search shows as its icon, and the "live" dot only appears when the house cannot be
+  reached.
+- **A new house reads "Start here".** The plaque that said "Set up 0%" now says "Your house, Start here" until the first
+  step is done, then shows the percentage.
+
 ## v0.51.0, Dec 7, 2026 (hosted; snappier, and no "Opening the house")
 
 Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my phone. check it all out
