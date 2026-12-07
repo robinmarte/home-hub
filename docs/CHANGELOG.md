@@ -8,6 +8,27 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.40.0, Dec 6, 2026 (hosted; the Piggy Bank as a money app, and an easier house)
+
+- **The Piggy Bank opens on one big number.** Spent this week, with Month and Year one tap away, the way Robinhood puts
+  your number first. A week runs Monday to Sunday; a month and a year are the calendar ones. Under it, one plain line
+  compares with the same point last time ("$12.40 less than last week by this point") and a line chart draws this period
+  against the last one, dotted. Where it went opens by kind, by card or account, and by person. Every figure is a plain
+  sum of the house's own dated records: receipts, drop ins with a price, things bought, and purchases people add.
+- **To review, day by day.** Like Copilot's daily review: the last thirty days of spending that nobody has looked at yet,
+  grouped under Today, Yesterday and the day's name, each with its total. Each row shows the card or account it came out
+  of and who spent it, or says plainly that it is not noted. Tap one to set the card, the person and what it was, then
+  Looks right; every move can be undone. All look right clears a whole run at once. Latest lists what has been looked at.
+- **I spent money.** Five quick screens: how much, where and when, paid with (card names only; a number is refused), who,
+  and what it was. It lands counted in this week and this month.
+- **Something to buy, one question at a time.** The eleven field find form became five short screens: what it is, which
+  room, about how much, where you found it, who it is for. A typed price notes who typed it and when. The full form is one
+  tap away for anyone who likes it.
+- **The house says what changed.** After adding a purchase, filing a find or filing a receipt, a small sheet lists each
+  change in one line (where it went, what the week is now, what is waiting), with See it links and Undo.
+- **The + takes the house's colour.** In a garden or workshop house, the main button in the bottom bar follows the taste
+  like the other main buttons.
+
 ## v0.39.0, Dec 6, 2026 (hosted; t120 stage three)
 
 - **The deep interface.** A taste the house has kept for a month or more, with a room of its own, now reaches the shapes,
