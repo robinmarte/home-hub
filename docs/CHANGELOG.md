@@ -8,6 +8,25 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.48.0, Dec 7, 2026 (hosted; what a new person hits first)
+
+Robin, Dec 7, 2026: "go through this app as a new user and determine any and all thing its missing and could do to make it
+real and build them". The walk is written up in docs/new-user-audit.md; this release fixes what it found broken.
+
+- **The house asks your name.** A new house starts as "Our home", and the setup path used to count that as named, so the
+  owner stayed "You" for good. The first step is now "Your name, and the house's", done once you have a name. The house name
+  comes filled in and can stay.
+- **Forgot your password?** On the sign in screen, in place of "Signed up before passwords?". It emails a link; the link
+  signs you in and asks for a new password before the house opens. It also serves an older account that never had one.
+- **Emails said plainly.** When HomeHub cannot email an address yet (Supabase only sends to its own team until a custom
+  sender is set up) or has sent too many, the sign in screen says so in plain words instead of passing the error through.
+- **Show password** on the sign in, new account and new password screens.
+- **A line about HomeHub** on the sign in screen, so a first visit knows what it is.
+- **Passkeys on computers.** Computers offer "Sign in with a passkey"; phones keep Face ID or the fingerprint.
+- **Try again.** If the house fails to open, the screen says so calmly, offers Try again, and reloads by itself when a phone
+  that was offline comes back.
+- **Sample house on a computer.** The note at the top no longer sits under the see through menu bar.
+
 ## v0.47.0, Dec 7, 2026 (hosted; a test account you can wipe and start over)
 
 Robin, Dec 7, 2026: "Make a way for me to use the account associated with the robinmarte4 email address as a true test

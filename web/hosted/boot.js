@@ -10,6 +10,9 @@
   if (!cfg.url || !cfg.anonKey || !window.supabase) { console.warn("HomeHub hosted: no Supabase config"); return; }
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, detectSessionInUrl: true, experimental: { passkey: true } } });
   window.HOMEHUB_SB = sb;
+  // v0.48.0: a password reset link lands here signed in; ask for the new password before opening the house
+  let recovering = /type=recovery/.test(location.hash || "") || /type=recovery/.test(location.search || "");
+  sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") recovering = true; });
   const css = `.hh-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(60% 50% at 50% 35%,rgba(243,185,96,.14),transparent 70%),#120d0a;color:#efe4cd;font-family:Figtree,system-ui,sans-serif}
   .hh-gate form{width:min(380px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
   .hh-gate img{width:120px;height:120px;filter:drop-shadow(0 0 18px rgba(255,205,130,.45))}
@@ -61,9 +64,10 @@
       ungate();
       // v0.36.0 (t112): tell the app the visitor is signed out, so it says so instead of timing out into a signal error
       window.HOMEHUB_SIGNED_OUT = true; dispatchEvent(new Event("homehub:signedout"));
-      session = await window.HomeHubSignIn.start(sb, { demo: jc ? "" : "demo", lead: jc ? "You have been invited into a house. Sign in, or make your account if you are new." : "Sign in to your house." });
+      session = await window.HomeHubSignIn.start(sb, { demo: jc ? "" : "demo", lead: jc ? "You have been invited into a house. Sign in, or make your account if you are new." : "Your home in one calm place: rooms, chores, receipts and your money picture. Sign in, or make your account." });
       window.HOMEHUB_SIGNED_OUT = false; dispatchEvent(new Event("homehub:signedin"));
     }
+    if (recovering && window.HomeHubSignIn && window.HomeHubSignIn.newPassword) { ungate(); await window.HomeHubSignIn.newPassword(sb); recovering = false; }
     try {
       const m = await household(); ungate();
       window.HOMEHUB_HOUSEHOLD = m; window.HOMEHUB_USER = session.user || {}; window.HOMEHUB_USER_EMAIL = (session.user && session.user.email) || "";
@@ -78,7 +82,14 @@
       }
       release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role, vaultKey }));
       if (alertLater) setTimeout(() => alert("The invite did not work: " + alertLater), 600);
-    } catch (e) { gate(`<form><img src="kit/guide-sleep.webp" alt=""><h1>The house is not answering</h1><p>${String(e.message || e).replace(/</g, "&lt;")}</p></form>`); }
+    } catch (e) {
+      // v0.48.0: say it plainly and offer a way back in, instead of a dead end
+      const off = navigator.onLine === false, msg = String((e && e.message) || e || "").replace(/</g, "&lt;");
+      const g = gate(`<form><img src="kit/guide-sleep.webp" alt=""><h1>The house is not answering</h1><p>${off ? "This phone has no connection right now. Your house is safe; try again once you are back online." : "Something went wrong opening your house. It is usually brief, so try again in a moment."}</p>
+        <button type="button" data-x="retry">Try again</button>${!off && msg ? `<p style="font-size:12px;opacity:.6">${msg}</p>` : ""}</form>`);
+      g.querySelector('[data-x="retry"]').onclick = () => location.reload();
+      if (off) addEventListener("online", () => location.reload(), { once: true });
+    }
   }
   // a session saved on this device opens the house straight away; an old emailed link still works too
   sb.auth.getSession().then(({ data }) => start(data.session || null));

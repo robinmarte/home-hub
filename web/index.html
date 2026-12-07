@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.47.0",built:"2026-12-07T10:00:00Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.48.0",built:"2026-12-07T12:00:00Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script src="hosted/tester.js"></script>
@@ -1094,6 +1094,8 @@ img[data-tint="cream"]{filter:none}
 .setupstep input[readonly]{width:100%}
 .noagent{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
 .noagent .r-main{flex:1 1 220px;display:flex;flex-direction:column;gap:2px}
+/* v0.48.0: on a computer the foyer's top bar floats over the scene, so the sample or new house note needs room under it */
+@media (min-width:900px){body[data-view="foyer"] .samplebar{margin-top:76px}}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1578,7 +1580,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.47.0";
+const APP_VERSION="0.48.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -4236,7 +4238,9 @@ function pathSteps(){
   if(joinedHouse()&&myUid()) S0.push({k:"me",ch:0,title:"Pick your name",done:S.members.some(x=>x.user_id===myUid()),
     say:"So the house knows it's you, pick your name from the list, or add yourself if you're not on it. Chores you tick and thanks you send then carry your name on every device.",
     body:whoForm()});
-  S0.push({k:"name",ch:0,title:"Give the house a name",done:!!hn||!!(me&&me.name&&me.name!=="You"),
+  /* v0.48.0: done once the person has a name. A hosted house starts as "Our home", so a house name alone used to mark this
+     done and the owner stayed "You" for good. People who joined a house pick their name in the step above. */
+  S0.push({k:"name",ch:0,title:"Your name, and the house's",done:joinedHouse()||!!(me&&me.name&&me.name!=="You"),
     say:"First things first. What do you call this place, and what should I call you? The name hangs over the front door, and I use yours when something is meant for you.",
     body:`<form class="pathform" data-form="pathname"><div class="field"><label for="phn">The house</label><input type="text" id="phn" maxlength="60" value="${esc(hn?cl(hn):"")}" placeholder="The Example home, Apartment 4B, Home"></div>
       <div class="field"><label for="pmn">Your name</label><input type="text" id="pmn" maxlength="40" value="${me&&me.name&&me.name!=="You"?esc(cl(me.name)):""}" placeholder="What I should call you"></div>
@@ -5235,6 +5239,7 @@ document.addEventListener("submit",async e=>{
     await W(async()=>{await db.doc("items/"+i._id).update({verdict_override:ov});await log("override",`Stamp: ${ov.stamp==="probable_buy"?"probable buy":"not probable buy"}. ${cl(ov.reason)}`,{item_id:i.id});},"Override recorded.");}
   if(kind==="pathname"){const hn=val("phn"), mn=val("pmn"); const me=S.members.find(m=>String(m.id)===String(meId()||"1"));
     if(!hn&&!mn){flash("Type a name for the house, or for you.");return;}
+    if(!mn&&(!me||!me.name||me.name==="You")){flash("And your name, so I know what to call you.");document.getElementById("pmn")?.focus();return;}
     if(HOSTED&&hn&&window.HOMEHUB_SB&&(window.HOMEHUB_HOUSEHOLD||{}).role==="owner"){ try{ await window.HOMEHUB_SB.rpc("rename_house",{hid:window.HOMEHUB_HOUSEHOLD.household_id,new_name:hn}); (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===window.HOMEHUB_HOUSEHOLD.household_id)h.name=hn;}); }catch(e){} }
     const ok=await W(async()=>{ if(hn) await db.doc("hub/household").set({name:hn}); if(me&&mn) await db.doc("members/"+me._id).update({name:mn}); },mn?"Nice to meet you, "+mn+".":"Saved.");
     if(ok) render(); return;}
