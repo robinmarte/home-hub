@@ -910,7 +910,11 @@ body.lantern-open .guide{opacity:0}
   .nav a:active{transform:scale(.94)}
   .nav a.add{order:2;flex:0 0 50px;width:50px;height:50px;margin:0 2px;padding:0!important;border-radius:50%;display:grid;place-items:center;font-size:0!important;
     border:1px solid rgba(255,214,190,.16);background:linear-gradient(180deg,#9a3242,#6e1f2b);box-shadow:0 6px 14px rgba(110,31,43,.5),inset 0 1px 0 rgba(255,220,200,.18)}
-  .nav a.add::before{content:"+";font-size:28px;line-height:1;color:#fbefdc;font-weight:400;margin-top:-2px}
+  /* the + is drawn, not typed (Robin, Dec 6: "the + is slightly up"): a text plus sits on the font's baseline and floats
+     high, so two rounded bars cross at the exact middle of the circle instead */
+  .nav a.add{position:relative}
+  .nav a.add::before,.nav a.add::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:2.5px;border-radius:2px;background:#fbefdc;transform:translate(-50%,-50%)}
+  .nav a.add::after{width:2.5px;height:20px}
   .nav a:nth-child(n+3):not(.add){order:3}
   .top::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 110px);
     pointer-events:none;z-index:39;background:linear-gradient(180deg,rgba(12,9,7,0),rgba(12,9,7,.6) 40%,rgba(12,9,7,.97) 78%)}
@@ -930,7 +934,7 @@ body.lantern-open .guide{opacity:0}
   .nav a.add{flex:0 0 52px;width:52px;height:52px;margin:0 4px}
   :root[data-theme="light"] .nav a[aria-current="page"]::before{background:rgba(110,31,43,.10);box-shadow:none}
 }
-@media (max-width:350px){ .nav{left:8px;right:8px;padding:6px 5px} .nav a{padding:0 1px} .nav a.add{flex-basis:44px;width:44px;height:44px;margin:0 1px} .nav a.add::before{font-size:25px} .mm{right:8px}
+@media (max-width:350px){ .nav{left:8px;right:8px;padding:6px 5px} .nav a{padding:0 1px} .nav a.add{flex-basis:44px;width:44px;height:44px;margin:0 1px} .nav a.add::before{width:18px}.nav a.add::after{height:18px} .mm{right:8px}
 }
 /* no sideways wiggle (v0.23.0, Robin, Dec 4: "make sure that the app doesn't wiggle from side to side at all both on iphone
    and android"): the page can never scroll or bounce sideways; rows meant to scroll sideways (the doors) still do */
@@ -1013,6 +1017,24 @@ html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 .homeconn{display:flex;flex-direction:column;gap:6px;padding-left:20px;margin:10px 0}.homeconn code{font-size:12.5px;word-break:break-all}
 .ai-chip{font:600 14px var(--f-body);padding:9px 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--fg);cursor:pointer;min-height:40px}
 .ai-chip.on{background:var(--burgundy);border-color:var(--burgundy);color:#fbefdc}:root:not([data-theme="light"]) .ai-chip.on{color:#1b1410}
+.ai-way{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--rule);border-radius:14px;margin-top:10px}
+.paste-list{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}.paste-list label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:15px}
+.paste-list input{flex:0 0 20px;width:20px;height:20px;margin-top:1px;accent-color:var(--lamp)}
+.stepflow textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;min-height:120px}
+/* v0.42.0: Tomo's lantern tints. The paintings are cream paper; a tint is a gentle filter on every picture of him, so no new
+   art is needed. The picker previews each one. */
+:root[data-lantern="persimmon"] img[src*="kit/guide-"],img[data-tint="persimmon"]{filter:sepia(.6) saturate(2.6) hue-rotate(-28deg) brightness(.96)}
+:root[data-lantern="moss"] img[src*="kit/guide-"],img[data-tint="moss"]{filter:sepia(.55) saturate(1.15) hue-rotate(38deg) brightness(.93)}
+:root[data-lantern="plum"] img[src*="kit/guide-"],img[data-tint="plum"]{filter:sepia(.35) saturate(1.5) hue-rotate(245deg) brightness(.95)}
+:root[data-lantern="amber"] img[src*="kit/guide-"],img[data-tint="amber"]{filter:sepia(.75) saturate(2.1) hue-rotate(-6deg)}
+img[data-tint="cream"]{filter:none}
+.tm-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}
+.tm-opt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--rule);background:transparent;color:var(--fg);cursor:pointer;font:inherit;min-height:44px}
+.tm-opt.on,.tm-lan.on{border-color:var(--lamp);background:color-mix(in srgb,var(--lamp) 10%,transparent)}
+.tm-lanterns{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
+.tm-lan{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;border:1px solid var(--rule);background:transparent;color:var(--fg);cursor:pointer;font:inherit}
+.tm-lan img{width:44px;height:44px}.tm-lan .micro{font-size:11.5px}
+.tm-rest{margin-top:8px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1497,7 +1519,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.41.0";
+const APP_VERSION="0.42.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1582,6 +1604,7 @@ function agentKeysCard(){ if(!HOSTED) return ""; const me=window.HOMEHUB_HOUSEHO
    ${newAgentKey?`<div class="panel"><b>${esc(newAgentKey.name)} is connected.</b><p class="small">Paste this to the agent now. It is shown only once.</p><div class="field"><label for="agentpaste">Message for the agent</label><textarea id="agentpaste" readonly rows="9">${esc(agentPaste(newAgentKey))}</textarea></div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(agentPaste(newAgentKey))}">Copy the message</button><button class="btn ghost" type="button" data-act="agentdone">Done</button></div></div>`:""}
    ${viewer?`<div class="panel"><p class="small">People who can only look at this house cannot connect agents.</p></div>`:`<div class="panel"><b>The easy way: one address</b><p class="small">In your assistant's app, find where it adds connectors (sometimes called integrations or tools), add a custom one, and paste this address. If it asks for a <b>Client ID</b>, type <b>homehub</b> and leave the secret empty. When HomeHub opens, check it shows your name and tap Allow.</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><p class="micro">Cannot find where to add a connector? Some assistants only offer it on their website or computer app. It works on every device after.</p></div>
    ${on.length?`<div class="panel">${firstMsgBox()}</div>`:""}
+   ${viewer?"":`<div class="panel"><b>Any chat app: copy and paste</b><p class="small">For assistants with no connectors, like most ChatGPT plans, or a model you run yourself. Give it a starter message once; it ends its replies with a short note, and you paste those here.</p><div class="btns"><button class="btn" type="button" data-act="copy" data-t="${esc(bridgeMsg())}">Copy the starter message</button><a class="btn ghost" href="#paste">Paste a reply</a></div></div>`}
    <details class="panel"><summary class="small"><b>No connectors in your assistant? Give it a key instead</b></summary><p class="micro" style="margin-top:8px">This only works for assistants that can make web requests on their own, such as ones running on your computer. Most phone chat apps cannot.</p><form data-form="agentnew" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><p class="small">Give your assistant its own key. It can never pay or order, and you can undo anything it changes.</p>
    <div class="field"><label for="agname">What you call it</label><input type="text" id="agname" maxlength="40" placeholder="What you call your assistant" required></div>
    <div class="field"><label>Its job</label><label class="small"><input type="checkbox" id="agkeeper" checked> Household keeper: chores, wants, receipts, what you own</label>${owner?`<label class="small"><input type="checkbox" id="agmoney"> Money helper: savings, budgets and bills, each with its date</label>`:""}</div>
@@ -1675,6 +1698,39 @@ function showRecovery(code,next){ const el=document.createElement("div"); el.cla
     if(w==="copy"){ try{ await navigator.clipboard.writeText(code); k.textContent="Copied"; }catch(x){ k.textContent="Select the code to copy"; } }
     if(w==="save"){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["HomeHub private house recovery code\n\n"+code+"\n\nKeep this safe. Anyone with it can open the house.\n"],{type:"text/plain"})); a.download="HomeHub recovery code.txt"; a.click(); }
     if(w==="done"){ el.remove(); next&&next(); } }); }
+/* ---------- Tomo made yours, step one (v0.42.0, t119; Robin, Dec 6, 2026: "do it", approving the brief's recommendations).
+   Option C: his name, his lantern and where he rests are the house's, shared by everyone in it, and any change shows in
+   the activity with Undo; how he talks is each person's own (Quiet, Warm, Playful). No outlines of unfound pieces and no
+   paid cosmetics, ever. All of it lives in hub/guide (tone per person under tone_by). Step two, the wardrobe, waits on
+   paintings: briefs in docs/art-briefs.md. ---------- */
+const LANTERNS=[["cream","Cream","the cream paper he came with"],["persimmon","Persimmon","warm orange paper"],["moss","Moss","soft green paper"],["plum","Plum","dusky purple paper"],["amber","Amber","deep honey paper"]];
+const TONES=[["quiet","Quiet","The fewest words. Just what matters."],["warm","Warm","How he talks now."],["playful","Playful","Lighter lines and a small joke on quiet days."]];
+const guideRec=()=>{ const g=plainOf(hub("guide")||{}); delete g._id; return g; };
+const lanternOf=()=>{ const v=guideRec().lantern; return LANTERNS.some(x=>x[0]===v)?v:"cream"; };
+function tomoTone(){ const g=guideRec(), t=(g.tone_by||{})[pathKey()]; return TONES.some(x=>x[0]===t)?t:"warm"; }
+function restRoomOf(){ const id=guideRec().rest_room; return id!=null&&S.rooms.some(r=>String(r.id)===String(id))?S.rooms.find(r=>String(r.id)===String(id)):null; }
+const restPlace=()=>{ const r=restRoomOf(); return r?"in the "+cl(r.name).replace(/^the /i,""):"by the door"; };
+function applyLantern(){ const el=document.documentElement, v=lanternOf(); if(v==="cream") delete el.dataset.lantern; else el.dataset.lantern=v; }
+/* his words, in each person's tone. Warnings and anything about money or dates read the same in every tone (the brief). */
+const PLAYFUL=[" Look at us go."," Tiny victory dance."," The house approves."," Onward, together."," I am glowing about it."];
+function tomoSay(text,warn){ const t=String(text||""), tone=tomoTone(); if(!t||tone==="warm"||warn||/\$|\bdue\b|\boverdue\b|\bshort\b|\bbill|\bwarning\b|\bcareful\b/i.test(t)) return t;
+  if(tone==="quiet"){ const m=t.match(/^.*?[.!?](?=\s|$)/); return m?m[0]:t; }
+  let h=0; for(const ch of t) h=(h*31+ch.charCodeAt(0))>>>0; return h%3===0?t.replace(/[.!?]?\s*$/,".")+PLAYFUL[h%PLAYFUL.length]:t; }
+async function guideSave(patch,msg,undoable){ const before=guideRec(), next=Object.assign(guideRec(),patch);
+  const ok=await W(async()=>{ await db.doc("hub/guide").set(next); if(msg) await log("guide",msg); }); if(!ok) return false; applyLantern();
+  if(undoable&&msg) flashAct(msg,"Undo",async()=>{ await W(()=>db.doc("hub/guide").set(before)); applyLantern(); render(); }); else render(); return true; }
+function tomoMakeCard(){ const g=guideName(), lt=lanternOf(), tone=tomoTone(), rr=restRoomOf(), ro=canWrite===false;
+  const chip=(act,v,on,label,sub)=>`<button type="button" class="tm-opt${on?" on":""}" data-act="${act}" data-v="${esc(v)}" aria-pressed="${on}"${ro&&act!=="tmtone"?" disabled":""}><b>${esc(label)}</b>${sub?`<span class="micro">${esc(sub)}</span>`:""}</button>`;
+  return `<section class="sec" id="tomoyours"><div class="sec-head"><h2>Make ${esc(g)} yours</h2><span class="micro">Shared by the house, with Undo</span></div>
+   <div class="panel"><b class="small">How ${esc(g)} talks to you</b><span class="micro">Just for you. Warnings and money always read plainly.</span>
+    <div class="tm-row">${TONES.map(([v,l,sub])=>chip("tmtone",v,tone===v,l,sub)).join("")}</div></div>
+   <div class="panel"><b class="small">${esc(g)}'s lantern</b><span class="micro">The whole house sees the same one.</span>
+    <div class="tm-row tm-lanterns">${LANTERNS.map(([v,l])=>`<button type="button" class="tm-lan${lt===v?" on":""}" data-act="tmlantern" data-v="${v}" aria-pressed="${lt===v}" aria-label="${l}"${ro?" disabled":""}><img src="${kitSrc("guide-wave")}" width="56" height="56" alt="" data-tint="${v}"><span class="micro">${l}</span></button>`).join("")}</div></div>
+   <div class="panel"><b class="small">Where ${esc(g)} rests</b><span class="micro">When the house is closed for the night, this is where he dozes.</span>
+    <div class="qs-chips tm-rest">${[["","By the door"]].concat(S.rooms.map(r=>[String(r.id),cl(r.name)])).map(([v,l])=>`<button type="button" class="ai-chip${String(rr?rr.id:"")===v?" on":""}" data-act="tmrest" data-v="${esc(v)}" aria-pressed="${String(rr?rr.id:"")===v}"${ro?" disabled":""}>${esc(l)}</button>`).join("")}</div></div>
+   <p class="micro">More is on its way: hats, scarves and little things he carries, earned by keeping the house and arriving with the seasons. Never bought.</p></section>`; }
+function restBanner(id){ const rr=restRoomOf(); if(!rr||String(rr.id)!==String(id)) return "";
+  return `<aside class="hint tm-restnote" role="note"><img src="${kitSrc(closedTonight()?"guide-sleep":"guide-idle")}" width="48" height="48" alt="" data-tint="${lanternOf()}"><div><b>${esc(guideName())} rests here</b><p class="small">${esc(closedTonight()?"The house is closed for the night, so he is asleep in this room.":"When the house closes for the night, this is where he dozes.")}</p></div></aside>`; }
 function guideCard(){ return `<section class="sec"><div class="sec-head"><h2>Your house guide</h2><span class="micro">The little lantern in the foyer</span></div><form class="panel" data-form="guidename" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap"><img src="${kitSrc("guide-wave")}" width="64" height="64" alt=""><div class="field" style="flex:1 1 180px"><label for="gname">Name</label><input type="text" id="gname" maxlength="24" value="${esc(guideName())}"></div><button class="btn red" type="submit">Save</button></form></section>`; }
 function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To another HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Save a copy from your other HomeHub, then pick that file here. Everything comes along.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves the whole house into one file on this device. Keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
 /* The Office as an archaeologist's study (v0.13.0, Robin, Dec 3, 2026: "make the office and this whole thing feel like you're
@@ -1722,7 +1778,7 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
   {k:"bells",n:"IV",t:"Reminders and sign in",sub:"The house's habits, rings and signing in",html:rhythmCard()+pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
-  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+(SAMPLE?"":learnedCard())+weatherCard()+soundCard()+motionCard()+improveCard()+versionCard()},
+  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+tomoMakeCard()+(SAMPLE?"":learnedCard())+weatherCard()+soundCard()+motionCard()+improveCard()+versionCard()},
   {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
 function workshopGrid(){ return `<section class="office">${[["#paintings","Studio desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting to be painted.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","Checks the house against its own rules.","--accent:var(--green)"],["#actions","Actions","How a connected assistant works with the house.","--accent:var(--oxblood)"],["#inspo","Ideas shelf","Photos saved before they become items.","--accent:var(--rose)"]].filter(([h])=>!HOSTED||h==="#refresh"||h==="#inspo").map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
@@ -1747,7 +1803,8 @@ function activityRows(n){
   return `<div class="rows">${ev.map(e=>`<a class="row" ${e.href?`href="${e.href}"`:""}><span class="r-main"><span class="small">${esc(e.text)}</span><span class="micro">${esc(fdt(e.at))}</span></span><span class="stamp flat ${e.kind==="verdict"?"":e.kind==="mockup"?"violet":"ink"}">${esc(e.kind==="price"?"Live":e.kind)}</span></a>`).join("")}</div>`;
 }
 
-V.room=(id)=>{
+V.room=(id)=>{ const _h=roomView(id), _b=restBanner(id); return _b?_h.replace("</section>","</section>"+_b):_h; };
+const roomView=(id)=>{
   if(id==="none"){
     const L=items().filter(i=>i.room_id==null);
     return `<section class="hero" style="min-height:260px">${calmPlate("door","No room yet","hero-plate")}<h1 class="mark">Hallway</h1><div class="hero-in"><span class="micro">No room yet</span></div></section><section class="sec"><p class="muted">Finds that have not been placed in a room yet. Give each one a room from its page.</p></section><section class="stubs">${totalStub(L,{bar:"Unfiled",bar2:"Subtotal"})}</section><section class="sec">${stageGroups(L)}</section>`;
@@ -2045,7 +2102,7 @@ function glimpses(){ const L=[], g=guideName(), t=today();
   if(A.length) L.push({pose:"handed",at:A[0].at,place:"the front door",line:`${cl(A[0].agent||"Your assistant")} brought ${A.length===1?"one change":A.length+" changes"} at ${hm(A[0].at)} and handed ${A.length===1?"it":"them"} to me.`});
   if(!SAMPLE&&CFO.status().ok){ const soon=localISO(new Date(d(t).getTime()+3*864e5)), B=CFO.bills().filter(b=>b.date>=t&&b.date<=soon);
     if(B.length) L.push({pose:"ledger",at:null,place:"the Piggy Bank",line:`${cl(B[0].bill)} is due ${fd(B[0].date).replace(/, \d{4}$/,"")}, from ${moneyWho()} as of ${fd(B[0].as_of)}, so I am sitting with the Piggy Bank a while.`}); }
-  if(closedTonight()){ const e=hub("evening"); L.push({pose:"sleep",at:e&&e.at,place:"by the door",line:`The house was closed${e&&e.at?" at "+hm(e.at):""}, so I am asleep.`}); }
+  if(closedTonight()){ const e=hub("evening"); L.push({pose:"sleep",at:e&&e.at,place:restPlace(),line:`The house was closed${e&&e.at?" at "+hm(e.at):""}, so I am asleep ${restPlace()}.`}); }
   L.sort((a,b)=>(a.pose==="sleep"?-1:b.pose==="sleep"?1:0)||String(b.at||"").localeCompare(String(a.at||"")));
   return L; }
 let glimpseOpen=false;
@@ -2095,7 +2152,8 @@ function tastes(){ const I=identRec();
   const earned=top&&top.n>=IDENT_MIN&&top.span>=14&&(!next||top.n>=next.n*1.5)?top.k:null;
   const lt=earned&&L.find(t=>t.k===earned);
   return {list:L,lead:earned,stage:!lt?0:!lt.rooms.length?1:lt.n>=IDENT_DEEP&&lt.span>=IDENT_DEEP_SPAN?3:2}; }
-function applyIdentity(){ let T={lead:null}; try{ T=tastes(); }catch(e){} const el=document.documentElement;
+function applyIdentityAndLantern(){ try{ applyLantern(); }catch(e){} }
+function applyIdentity(){ applyIdentityAndLantern(); let T={lead:null}; try{ T=tastes(); }catch(e){} const el=document.documentElement;
   if(T.lead) el.dataset.taste=TASTES[T.lead].look; else delete el.dataset.taste;
   if(T.lead&&T.stage>=3) el.dataset.deep=TASTES[T.lead].look; else delete el.dataset.deep; return T; }
 function roomTaste(rid){ const T=tastes(); if(!T.lead||T.stage<2) return null; const t=T.list.find(x=>x.k===T.lead); return t&&t.rooms.includes(String(rid))?TASTES[T.lead].look:null; }
@@ -2546,6 +2604,7 @@ function quickSheetHTML(){ if(!quickOpen) return ""; const ai=!!(sampleFn||windo
     <div class="qs-chips" role="radiogroup" aria-label="Where it goes">${ai?chip("auto","Sort it for me",true):""}${chip("next","Shopping list",!ai)}${chip("task","To do")}${chip("find","To buy")}${chip("maint","House care")}</div></form>
    <div class="qs-more"><label class="qs-tile" for="qsfile"><b>Receipt or screenshots</b><span class="micro">Snap or pick them</span></label><input type="file" id="qsfile" class="sr" accept="image/*" multiple data-act="dpfile">
     <a class="qs-tile" href="#spend" data-act="quickclose"><b>I spent money</b><span class="micro">Amount, card, who</span></a>
+    <a class="qs-tile" href="#paste" data-act="quickclose"><b>Paste from my assistant</b><span class="micro">Any chat app</span></a>
     <a class="qs-tile" href="#add" data-act="quickclose"><b>Something to buy</b><span class="micro">One question at a time</span></a></div></section>`; }
 function todaySheetHTML(){ if(!todayOpen) return ""; const t=today(), T=openTasks().filter(x=>x.due&&x.due<=t), M=openMaint().filter(x=>x.due&&x.due<=t), P=S.plants.filter(p=>p.next_due&&p.next_due<=t), N=S.next_run.filter(x=>x.status!=="done").slice(0,6);
   const row=(title,sub,btn)=>`<div class="ts-row"><span><b>${esc(cl(title))}</b>${sub?`<span class="micro">${esc(sub)}</span>`:""}</span>${btn}</div>`;
@@ -3061,7 +3120,7 @@ const monthWord=k=>new Date(k+"-15T12:00:00").toLocaleDateString("en-US",{month:
 function budgetCard(){ if(CFO.budgets(monthKey()).length) return ""; const H=houseBudget(), mk=monthKey();
   const tot=H.rows.reduce((n,r)=>n+r.cents,0), spent=H.rows.reduce((n,r)=>n+r.spent,0), dim=new Date(Number(mk.slice(0,4)),Number(mk.slice(5,7)),0).getDate(), left=dim-Number(today().slice(8,10));
   const src=H.months.length?`Made from your spending in ${H.months.slice().reverse().map(monthWord).join(", ").replace(/, ([^,]*)$/," and $1")}${Object.keys(H.typed).length?", with what you typed":""}.`:"";
-  const box=canWrite===false?"":`<form class="bud-say" data-form="budsay"><label class="micro" for="budsay">Change it in your own words</label><div class="bud-in"><input id="budsay" type="text" maxlength="120" placeholder="groceries 450, less eating out" autocomplete="off"><button class="btn red" type="submit">Set</button></div></form>`;
+  const box=canWrite===false?"":`<form class="bud-say" data-form="budsay"><label class="micro" for="budsay">Change it in your own words</label><div class="bud-in"><input id="budsay" type="text" maxlength="120" placeholder="Spend less on eating out, groceries 450" autocomplete="off"><button class="btn red" type="submit">Set</button></div></form>`;
   if(!H.rows.length) return `<section class="sec" id="budget"><div class="sec-head"><h2>This month's budget</h2><span class="micro">Making itself</span></div>
     <div class="empty"><b>Your budget makes itself after a full month of spending.</b><span>Or set one now: type something like "groceries 400".</span></div>${box}</section>`;
   const pct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
@@ -3071,23 +3130,56 @@ function budgetCard(){ if(CFO.budgets(monthKey()).length) return ""; const H=hou
    <div class="bud-rows">${H.rows.map(r=>`<div class="bud-row"><span class="bud-ic" aria-hidden="true">${SPEND_ICON[r.cat]||"🪙"}</span><span class="bud-main"><span class="bud-l"><b class="small">${esc(r.cat)}</b><span class="num small">${esc(money(r.spent))} <span class="muted">of ${esc(money(r.cents))}</span></span></span>
      <span class="track"><i class="${r.spent>r.cents?"over":""}" style="width:${pct(r.spent,r.cents)}%"></i></span>${r.how==="typed"?`<span class="micro">Typed by ${esc(doerName(r.by)||"someone in the house")}, ${esc(fd(r.at))}</span>`:""}</span></div>`).join("")}</div>
    <p class="micro">${esc(src)} HomeHub never moves money.</p>${box}</section>`; }
-/* plain words to budget changes; returns {changes:[{cat,cents|null,said}], reset, missed:[]} */
+/* plain words to budget changes (v0.42.0, Robin: "make sure it reads and understands full normal human sentences too").
+   Reads sentences like "I want to spend 50 less on eating out this month", "let's keep groceries under $450", "cut eating
+   out in half", "bump groceries up a little", "I don't want a fun budget anymore", "set groceries and eating out to 300
+   each", "four hundred for groceries", "groceries 100 a week", "go back to the automatic budget". A clause that names a
+   kind but no action borrows the action next to it ("spend less on eating out and fun"); one with an action but no kind
+   borrows the kind before it ("eating out, make it 150"). Anything it cannot place is said back, never guessed.
+   Returns {changes:[{cat,cents|null,said}], reset, missed:[]}. */
+const BUDGET_ORDER=["Eating out","Groceries","Getting around","Care and body","Bills","Home","Fun","Other"];
+const NUMW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function wordsToNum(t){ return t.replace(/\b(?:a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and))*(?=\s|$|[.,;!?])/g,
+  m=>{ const W=m.split(/[\s-]+/).filter(w=>w!=="and"); if(!W.some(w=>w in NUMW||w==="hundred"||w==="thousand")||(W.length===1&&W[0]==="a")) return m;
+    if(W[0]==="a"&&!(W[1]==="hundred"||W[1]==="thousand")) return m;
+    let tot=0,cur=0; for(const w of W){ if(w==="a") cur=cur||1; else if(w in NUMW) cur+=NUMW[w]; else if(w==="hundred") cur=(cur||1)*100; else if(w==="thousand"){ tot+=(cur||1)*1000; cur=0; } } return String(tot+cur); }); }
 function parseBudgetSay(text){ const H=houseBudget(), cur=c=>{ const r=H.rows.find(x=>x.cat===c); return r?r.cents:null; }, out={changes:[],reset:false,missed:[]};
-  String(text||"").split(/,|;|\band\b|\n/i).map(s=>s.trim()).filter(Boolean).forEach(cl0=>{
-    if(/^(start over|reset|make it (again|yourself)|automatic|auto)$/i.test(cl0)){ out.reset=true; return; }
-    const cat=Object.keys(BUDGET_WORDS).find(c=>BUDGET_WORDS[c].test(cl0)); if(!cat){ out.missed.push(cl0); return; }
-    const m=cl0.replace(/,/g,"").match(/\$?\s*(\d+(?:\.\d{1,2})?)\s*(k)?\b/i);
-    if(/\b(no|none|remove|drop|skip|stop)\b/i.test(cl0)&&!m){ out.changes.push({cat,cents:null,said:cl0}); return; }
-    if(m){ const v=Math.round(Number(m[1])*(m[2]?1000:1)*100); if(v>0&&v<=10000000) out.changes.push({cat,cents:v,said:cl0}); else out.missed.push(cl0); return; }
-    const c=cur(cat); if(c==null){ out.missed.push(cl0+" (no budget for it yet, add an amount)"); return; }
-    /* a tenth less or more, rounded to $10 on bigger budgets and $5 on small ones, and always at least one step */
-    const step=c>=20000?1000:500, nudge=(f,dir)=>{ let v=Math.round(c*f/step)*step; if(dir<0&&v>=c) v=c-step; if(dir>0&&v<=c) v=c+step; return Math.max(step,v); };
-    if(/\b(less|lower|cut|down|fewer|tighter)\b/i.test(cl0)) out.changes.push({cat,cents:nudge(0.9,-1),said:cl0});
-    else if(/\b(more|raise|up|higher|bigger|extra)\b/i.test(cl0)) out.changes.push({cat,cents:nudge(1.1,1),said:cl0});
-    else out.missed.push(cl0); });
+  let t=" "+String(text||"").toLowerCase().replace(/[’']/g,"'").replace(/(\d),(\d{3})/g,"$1$2")+" "; t=wordsToNum(t);
+  if(/\b(start over|reset|go back to (the )?(automatic|auto|made|original|default|normal)|back to (the )?(automatic|auto|normal|default)|let the house (decide|make it|handle it|do it)|undo (all )?my (budget )?changes|automatic budget)\b/.test(t)){ out.reset=true;
+    t=t.replace(/\b(start over|reset|go back to (the )?(automatic|auto|made|original|default|normal)( budget)?|back to (the )?(automatic|auto|normal|default)( budget)?|let the house (decide|make it|handle it|do it)|undo (all )?my (budget )?changes|automatic budget)\b/g," "); }
+  const C=t.split(/[,.;!?\n]|\band\b|\bbut\b|\balso\b|\bthen\b|\bplus\b(?!\s*\$?\d)/).map(s=>s.trim()).filter(Boolean);
+  const read=s=>{ const cat=BUDGET_ORDER.find(c=>BUDGET_WORDS[c].test(s))||null, numM=s.match(/\$?\s?(\d+(?:\.\d{1,2})?)\s*(k\b|grand\b)?/), n=numM?Math.round(Number(numM[1])*(numM[2]?1000:1)*100):null;
+    const week=/\b(a|per|each|every) ?week\b|\bweekly\b/.test(s), pct=s.match(/(\d+)\s*(%|percent)/), lot=/\b(a lot|much|way|lots)\b/.test(s);
+    const down=/\b(less|lower|cut|down|fewer|tighter|smaller|reduce|trim|minus|take off|knock off|decrease|shrink|cut back|scale back)\b/.test(s), up=/\b(more|raise|up|higher|bigger|extra|increase|loosen|bump|add|another|boost)\b/.test(s);
+    const cap=/\b(under|below|less than|no more than|at most|max|maximum|up to|within|cap|capped|limit|keep it to|set|make it|make|to)\b/.test(s);
+    const remove=!numM&&(/\b(no|none|remove|drop|skip|stop|delete|get rid of|without|no longer)\b/.test(s)||/\bdon'?t (want|need)\b/.test(s)||/\banymore\b/.test(s));
+    let act=null;
+    if(remove) act={type:"remove"};
+    else if(/\b(in half|halve|half)\b/.test(s)) act={type:"mul",f:0.5};
+    else if(/\b(double|twice)\b/.test(s)) act={type:"mul",f:2};
+    else if(pct&&(down||up)) act={type:"mul",f:1+(down?-1:1)*Number(pct[1])/100};
+    else if(n!=null&&(/\d\s*(k\b|grand\b)?\s*(less|more|fewer|extra)\b/.test(s)||/\b(by|another|extra|add|plus|minus|take off|knock off)\s*\$?\s?\d/.test(s))&&!/\b(less than|no more than|more than)\b/.test(s)) act={type:"add",d:(/\d\s*(k\b|grand\b)?\s*(less|fewer)\b/.test(s)||(down&&!up)?-1:1)*n};
+    else if(n!=null) act={type:"set",v:week?Math.round(n*52/12/1000)*1000:n};
+    else if(down) act={type:"mul",f:lot?0.75:0.9,nudge:-1};
+    else if(up) act={type:"mul",f:lot?1.25:1.1,nudge:1};
+    return {s,cat,act,num:n!=null}; };
+  const R=C.map(read);
+  R.forEach((r,i)=>{ if(r.cat&&!r.act){ const nb=R.slice(i+1).find(x=>x.act&&(x.cat||true))||R.slice(0,i).reverse().find(x=>x.act); if(nb) r.act=nb.act; }
+    /* a clause with an action and no kind borrows the kind before it only when it points back ("make it 150", "keep that
+       under 200"), never when it names something else ("the moon 3") */
+    if(!r.cat&&r.act){ const pv=R.slice(0,i).reverse().find(x=>x.cat), back=/\b(it|that|them|those|this one)\b/.test(r.s)||/^(make|set|keep|put|bump|cut|raise|lower|change|drop)\b/.test(r.s)&&r.s.split(/\s+/).length<=5; if(pv&&back){ r.cat=pv.cat; r.borrowed=true; } } });
+  const seen=new Set();
+  R.forEach(r=>{ if(!r.cat&&!r.act) return; if(!r.cat){ if(r.num) out.missed.push(r.s); return; } if(!r.act){ out.missed.push(r.s); return; }
+    if(r.borrowed&&seen.has(r.cat)) out.changes=out.changes.filter(c=>c.cat!==r.cat);
+    const c=cur(r.cat), a=r.act, step=c!=null&&c>=20000?1000:500; let v;
+    if(a.type==="remove") v=null; else if(a.type==="set") v=a.v;
+    else { if(c==null){ out.missed.push(r.s+" (no budget for it yet, say an amount)"); return; }
+      v=a.type==="add"?c+a.d:Math.round(c*a.f/step)*step; if(a.type==="mul"&&a.f<1&&v>=c) v=c-step; if(a.type==="mul"&&a.f>1&&v<=c) v=c+step; v=Math.max(step,v); }
+    if(v!=null&&!(v>0&&v<=10000000)){ out.missed.push(r.s); return; }
+    seen.add(r.cat); out.changes=out.changes.filter(x=>x.cat!==r.cat); out.changes.push({cat:r.cat,cents:v,said:r.s}); });
   return out; }
 async function budgetSay(text){ const P=parseBudgetSay(text), before=plainOf(hub("budget")||{}), cats=Object.assign({},before.cats||{}), H=houseBudget(), at=new Date().toISOString(), by=meId();
-  if(!P.changes.length&&!P.reset){ flash(P.missed.length?`I did not catch "${P.missed[0]}". Try "groceries 400".`:"Type a kind and an amount, like groceries 400."); return false; }
+  if(!P.changes.length&&!P.reset){ flash(`I did not catch "${String(P.missed[0]||text).trim().slice(0,60)}". Try "spend less on eating out" or "groceries 400".`); return false; }
   const lines=[];
   if(P.reset){ Object.keys(cats).forEach(k=>delete cats[k]); lines.push({t:"Back to the budget the house makes itself",sub:"From your own spending, month by month."}); }
   P.changes.forEach(c=>{ const was=H.rows.find(r=>r.cat===c.cat); cats[c.cat]={cents:c.cents,by,at,said:c.said};
@@ -3097,6 +3189,97 @@ async function budgetSay(text){ const P=parseBudgetSay(text), before=plainOf(hub
   if(ok){ const tot=houseBudget().rows.reduce((n,r)=>n+r.cents,0); lines.push({t:`This month's budget is now ${money(tot)}`});
     showChanges("Budget updated",lines,{undo:async()=>{ const b=Object.assign({},before); delete b._id; await W(()=>db.doc("hub/budget").set(Object.keys(b).length?b:{cats:{}})); render(); }}); }
   return ok; }
+/* ---------- any assistant, even a plain chat app (v0.42.0, Robin, Dec 6, 2026: "it needs to help the user set it up no matter
+   what agent setup or plain llm like gemini they use"). Two ways in, offered for every assistant:
+   1. Connect: for apps that take a custom connector. Checked Dec 6, 2026: Claude (Free allows one: Customize, Connectors,
+      Add, Add custom connector), Gemini (adults in the US with a personal Google account: gemini.google.com, Settings,
+      Connected Apps, Add a custom app; then it works on the phone too), Muse (custom connectors). ChatGPT lets only
+      Business, Enterprise and Edu plans add connectors, so most people use way 2 there.
+   2. Copy and paste, which works with any chat app at all: HomeHub hands over a starter message that teaches the assistant
+      to end its replies with a short HOMEHUB note; the person pastes the reply back; HomeHub shows each line it understood,
+      the person keeps or drops each one, and Add files them with a what changed sheet and Undo. Lines it cannot read are
+      shown, never guessed. Spending pasted this way lands in To review, since a person has not looked at it yet. ---------- */
+const AI_APPS={
+  Muse:{connect:true,how:"In Muse, add a custom connector with this address."},
+  Claude:{connect:true,how:"In Claude, open Customize, then Connectors, tap Add, then Add custom connector, and paste this address. The free plan allows one connector."},
+  Gemini:{connect:true,how:"On a computer, open gemini.google.com, then Settings, Connected Apps, Add a custom app, and paste this address. After that it works in the Gemini app on your phone too. Gemini allows this for adults in the US with a personal Google account; if that is not you, use copy and paste below."},
+  ChatGPT:{connect:false,how:"ChatGPT only lets work plans add connectors, so most people use copy and paste below. It works with every ChatGPT plan, free included."},
+  "Another one":{connect:null,how:"If your assistant has a place for a custom connector or an MCP server, paste this address there. If it does not, use copy and paste below. It works with any chat app."}};
+function bridgeMsg(){ const rooms=S.rooms.map(r=>cl(r.name)).filter(Boolean), ppl=S.members.map(m=>cl(m.name)).filter(n=>n&&n!=="You"), cards=payOptions().filter(c=>c!=="Cash");
+  return `I keep my home in an app called HomeHub. It cannot connect to you, so we will pass notes. Chat with me normally, and help me keep the house. Whenever I tell you something for the house, end your reply with a note like this, one line per thing, starting each line with one of these words:
+
+HOMEHUB
+need: paper towels
+chore: take out the recycling, every week
+buy: a floor lamp for the living room, about $80
+spent: $12.40 at Trader Joe's, groceries, Venture card, Alex, today
+budget: groceries 450
+END
+
+Use need for things we are running low on, chore for jobs around the house (say how often if it repeats), buy for things we are thinking about buying, spent for money already spent (amount, where, what kind, which card by its name, who, and when), and budget for changes to our monthly budget in plain words. Kinds of spending: ${SPEND_CATS.join(", ")}.${rooms.length?` Our rooms: ${rooms.join(", ")}.`:""}${ppl.length?` People in the house: ${ppl.join(", ")}.`:""}${cards.length?` Our cards and accounts: ${cards.join(", ")}.`:""}
+Never write card or account numbers. Only add what I actually told you. If nothing is for the house, leave the note out. To start, ask me which rooms we have and what we always run out of.`; }
+function bridgeDate(s){ const t=String(s||"").toLowerCase().trim(), base=d(today());
+  if(!t||/\btoday\b/.test(t)) return today(); if(/\byesterday\b/.test(t)) return localISO(new Date(base.getTime()-864e5));
+  let m=t.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/); if(m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/); if(m){ const mo="janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[1])/3; let y=base.getFullYear(); const x=new Date(y,mo,Number(m[2])); if(x>base) x.setFullYear(y-1); return localISO(x); }
+  m=t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/); if(m){ let y=m[3]?Number(m[3]):base.getFullYear(); if(y<100) y+=2000; const x=new Date(y,Number(m[1])-1,Number(m[2])); return localISO(x); }
+  return null; }
+const EVERY=[[/\bevery ?day|daily\b/i,1],[/\bevery other day\b/i,2],[/\bevery (two|2) weeks|biweekly|fortnight/i,14],[/\bevery ?week|weekly\b/i,7],[/\bevery ?month|monthly\b/i,30],[/\bevery (\d{1,3}) days?\b/i,"n"]];
+function bridgeLine(raw){ const line=String(raw).replace(/^[\s*\-•>]+/,"").trim(), m=line.match(/^(need|needs|chore|chores|task|buy|want|spent|spend|budget)\s*[:\-]\s*(.+)$/i); if(!m) return null;
+  const k={needs:"need",chores:"chore",task:"chore",want:"buy",spend:"spent"}[m[1].toLowerCase()]||m[1].toLowerCase(), body=m[2].trim();
+  if(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{2,4}\b/.test(body)) return {k,line,bad:"it has what looks like a card number, so it was left out"};
+  if(k==="need") return {k,line,name:body.replace(/[.;]+$/,"")};
+  if(k==="chore"){ let every=null; for(const [re,v] of EVERY){ const x=body.match(re); if(x){ every=v==="n"?Number(x[1]):v; break; } }
+    const title=body.split(/,|\bevery\b|\bdaily\b|\bweekly\b|\bmonthly\b/i)[0].trim().replace(/[.;]+$/,""); return title?{k,line,title,every}:{k,line,bad:"no chore named"}; }
+  if(k==="buy"){ const amts=[...body.replace(/(\d),(\d{3})/g,"$1$2").matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g)].map(x=>Math.round(Number(x[1])*100));
+    const rm=S.rooms.find(r=>new RegExp("\\b"+cl(r.name).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(body));
+    const name=body.split(/,|\bfor the\b|\bfor our\b|\bin the\b|\babout\b|\baround\b|\$/i)[0].replace(/^(a|an|the|some)\s+/i,"").trim();
+    return name?{k,line,name,room:rm?rm.id:null,lo:amts[0]??null,hi:amts[1]??amts[0]??null}:{k,line,bad:"no item named"}; }
+  if(k==="spent"){ const b=body.replace(/(\d),(\d{3})/g,"$1$2"), a=b.match(/\$?\s?(\d+(?:\.\d{1,2})?)/); if(!a) return {k,line,bad:"no amount"};
+    const cents=Math.round(Number(a[1])*100), parts=b.split(",").map(x=>x.trim()), at=b.match(/\bat\s+([^,]+)/i);
+    const merchant=at?at[1].trim():(parts.find(p=>p&&!/\d/.test(p))||"A purchase");
+    const cat=BUDGET_ORDER.find(c=>parts.slice(1).some(p=>BUDGET_WORDS[c].test(p)))||"Other";
+    const card=payOptions().find(c=>parts.some(p=>p.toLowerCase()===c.toLowerCase()))||parts.slice(1).find(p=>/\b(card|checking|savings|debit|credit|cash)\b/i.test(p))||null;
+    const who=S.members.find(mm=>cl(mm.name)&&parts.some(p=>p.toLowerCase()===cl(mm.name).toLowerCase()));
+    const when=parts.map(bridgeDate).find(Boolean)||today();
+    return cents>0?{k,line,cents,merchant,cat,card:card?cl(card):null,by:who?who.id:null,at:when}:{k,line,bad:"no amount"}; }
+  if(k==="budget"){ const P=parseBudgetSay(body); if(P.changes.length||P.reset) return {k,line,say:body,P};
+    const why=(P.missed.find(x=>/no budget for it yet/.test(x))?"there is no budget for that kind yet, so it needs an amount, like eating out 150":"it did not name a kind of spending and a change, like groceries 450"); return {k,line,bad:why}; }
+  return null; }
+function parseBridge(text){ let t=String(text||""); const blk=t.match(/HOMEHUB\s*\n([\s\S]*?)(?:\n\s*END\b|$)/i); if(blk) t=blk[1];
+  return t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(l=>bridgeLine(l)||(blk?{k:"?",line:l,bad:"I could not read this line"}:null)).filter(Boolean); }
+let pasteDraft=null;
+function bridgeRowText(x){ return x.k==="need"?`On the we need list: ${x.name}`:x.k==="chore"?`Chore: ${x.title}${x.every?`, every ${x.every===1?"day":x.every===7?"week":x.every===30?"month":x.every+" days"}`:""}`
+  :x.k==="buy"?`Thinking about buying: ${x.name}${x.room!=null?" for "+cl(S.rooms.find(r=>r.id===x.room)?.name||""):""}${x.lo!=null?", about "+(x.hi!=null&&x.hi!==x.lo?money(x.lo)+" to "+money(x.hi):money(x.lo)):""}`
+  :x.k==="spent"?`Spent ${money(x.cents)} at ${x.merchant}, ${x.cat}${x.card?", "+x.card:""}${x.by!=null?", "+doerName(x.by):""}, ${dayLabel(x.at).toLowerCase()}`
+  :x.k==="budget"?`Budget: ${x.say}`:x.line; }
+function pasteHTML(){ const D=pasteDraft;
+  const intro=`<section class="stepflow" aria-label="Copy and paste with any assistant"><span class="eyebrow">Any assistant · copy and paste</span>
+   <div class="panel step"><p class="step-q">1. Give your assistant this, once</p><p class="small muted">Paste it into a new chat in any assistant: ChatGPT, Gemini, Claude, Muse, or one you run yourself. It learns to end its replies with a short note for the house.</p>
+    <div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(bridgeMsg())}">Copy the starter message</button></div>
+    <details class="micro"><summary>See what it says</summary><div class="say-box">${esc(bridgeMsg())}</div></details></div>
+   <form class="panel step" data-form="pasteread"><label class="step-q" for="pastein">2. Paste its reply here</label><textarea id="pastein" rows="6" placeholder="Paste the whole reply. HomeHub picks out the note at the end."></textarea><div class="btns"><button class="btn red" type="submit">Read it</button></div></form>`;
+  if(!D) return intro+`</section>`;
+  const ok=D.filter(x=>!x.bad), on=ok.filter(x=>x.keep!==false);
+  return intro+`<section class="panel step" id="pastereview"><p class="step-q">3. Here is what it said</p>
+   ${ok.length?`<ul class="paste-list">${ok.map((x,i)=>`<li><label><input type="checkbox" data-act="pastekeep" data-i="${D.indexOf(x)}" ${x.keep!==false?"checked":""}> <span>${esc(bridgeRowText(x))}</span></label></li>`).join("")}</ul>`:`<p class="small">Nothing in that reply was for the house.</p>`}
+   ${D.filter(x=>x.bad).map(x=>`<p class="micro">Left out: "${esc(x.line.slice(0,80))}", ${esc(x.bad)}.</p>`).join("")}
+   ${on.length&&canWrite!==false?`<div class="btns"><button class="btn red" type="button" data-act="pasteadd">Add ${on.length===1?"it":"these "+on.length}</button><button class="btn ghost" type="button" data-act="pasteclear">Start over</button></div>`:""}</section></section>`; }
+V.paste=()=>pasteHTML();
+async function pasteAdd(){ const L=(pasteDraft||[]).filter(x=>!x.bad&&x.keep!==false); if(!L.length) return; const made=[], lines=[], at=new Date().toISOString(), budBefore=plainOf(hub("budget")||{});
+  const who=agentNamed("chores")||"your assistant", src=`Pasted from ${who}, ${fd(at)}`;
+  const ok=await W(async()=>{ let nn=nextId("next_run"), nt=nextId("tasks"), ni=Math.max(nextId("items"),takenItemId+1), ns=nextId("spend");
+    for(const x of L){
+      if(x.k==="need"){ const id=nn++; await db.doc("next_run/"+id).set({id,name:x.name,status:"open",at,by_member_id:meId()?Number(meId()):null,source:src}); made.push("next_run/"+id); lines.push({t:`${x.name} is on the we need list`}); }
+      else if(x.k==="chore"){ const id=nt++; await db.doc("tasks/"+id).set({id,title:x.title,assignee_member_id:null,due:today(),repeat_days:x.every||null,status:"open",created_at:at,created_by_member_id:meId()?Number(meId()):null,done_at:null,source:src}); made.push("tasks/"+id); lines.push({t:`${x.title} is on today's list`,sub:x.every?`It comes back every ${x.every===1?"day":x.every===7?"week":x.every===30?"month":x.every+" days"}.`:"Once."}); }
+      else if(x.k==="buy"){ const id=ni++; takenItemId=id; await db.doc("items/"+id).set({id,name:x.name,room_id:x.room,zone_id:null,pet_id:null,for_member_id:null,from_member_id:meId()?Number(meId()):null,status:"considering",fund_source:"household",price_low_cents:x.lo,price_high_cents:x.hi,price_note:x.lo!=null?src+".":"No price yet.",price_paid_cents:null,shop_url:null,source_note:src,created_at:at}); made.push("items/"+id); lines.push({t:`${x.name} is in the Cart`,sub:"Under Thinking about it."}); }
+      else if(x.k==="spent"){ const id=ns++; await db.doc("spend/"+id).set({id,amount_cents:x.cents,merchant:x.merchant,at:x.at,paid_with:x.card,spent_by:x.by,cat:x.cat,source:src,reviewed_at:null,created_at:at}); made.push("spend/"+id); lines.push({t:`${money(x.cents)} at ${x.merchant} is in the Piggy Bank`,sub:"Waiting in To review for a quick look."}); }
+    }
+    const B=L.filter(x=>x.k==="budget"); if(B.length){ const cats=Object.assign({},budBefore.cats||{}); B.forEach(x=>{ if(x.P.reset) Object.keys(cats).forEach(k=>delete cats[k]); x.P.changes.forEach(c=>{ cats[c.cat]={cents:c.cents,by:meId(),at,said:c.said+" (from "+who+")"}; }); });
+      await db.doc("hub/budget").set({cats,updated_at:at}); lines.push({t:"The budget is updated",sub:B.map(x=>x.say).join("; "),href:"#bank"}); }
+    await log("paste",`Added ${L.length} thing${L.length===1?"":"s"} pasted from ${who}`); });
+  if(!ok) return; pasteDraft=null;
+  showChanges(`Added from ${who}`,lines,{undo:async()=>{ await W(async()=>{ for(const p of made) await db.doc(p).delete(); if(L.some(x=>x.k==="budget")){ const b=Object.assign({},budBefore); delete b._id; await db.doc("hub/budget").set(Object.keys(b).length?b:{cats:{}}); } }); render(); }}); }
 /* writing a review back onto the record it came from; each move can be undone from the note that follows */
 async function txWrite(key,patch,msg){ const x=spendFeed().find(y=>y.key===key); if(!x) return; const doc=db.doc(x.path), [col,rid]=x.path.split("/"), src=plainOf((S[col]||[]).find(r=>String(r._id)===rid)||{});
   const map=x.kind==="spend"?{paid_with:"paid_with",by:"spent_by",cat:"cat",ok:"reviewed_at"}:{paid_with:"paid_with",by:"spent_by",cat:"spend_cat",ok:"spend_ok"}, up={}, before={};
@@ -3164,6 +3347,12 @@ async function pbClick(act,b,e){ const k=b.dataset.k, val=v=>{ const n=Number(v)
   case "addnext": { const f=b.closest("form"); if(f) addGo(f,1); return true; }
   case "addback": { const f=b.closest("form"); if(!f) return true; if(Number(f.dataset.at||0)===0){ location.hash="#foyer"; return true; } addGo(f,-1); return true; }
   case "addfull": addFull=b.dataset.v==="1"; render(); return true;
+  case "pastekeep": { const x=pasteDraft&&pasteDraft[Number(b.dataset.i)]; if(x) x.keep=b.checked; return false; }
+  case "pasteadd": await pasteAdd(); return true;
+  case "pasteclear": pasteDraft=null; render(); return true;
+  case "tmtone": { const by=Object.assign({},guideRec().tone_by||{}); by[pathKey()]=b.dataset.v; await guideSave({tone_by:by},null,false); flash(`${guideName()} will sound ${b.dataset.v} for you.`); return true; }
+  case "tmlantern": { const l=LANTERNS.find(x=>x[0]===b.dataset.v); if(!l||l[0]===lanternOf()) return true; await guideSave({lantern:l[0]},`${meName()||"Someone"} gave ${guideName()} the ${l[1].toLowerCase()} lantern`,true); return true; }
+  case "tmrest": { const v=b.dataset.v, r=S.rooms.find(x=>String(x.id)===v); await guideSave({rest_room:r?r.id:null},`${guideName()} now rests ${r?"in the "+cl(r.name).replace(/^the /i,""):"by the door"}`,true); return true; }
   case "aimode": case "aiapp": { const cur=plainOf(hub("assistant")||{}); delete cur._id; const nx=Object.assign(cur,act==="aimode"?{mode:b.dataset.v}:{mode:"agent",app:b.dataset.v},{by:meId(),at:new Date().toISOString()});
     const ok=await W(()=>db.doc("hub/assistant").set(nx)); if(!ok) return true;
     if(act==="aimode"&&nx.mode==="none") showChanges("No assistant needed",[{t:(window.HOMEHUB_HOUSEHOLD||{}).private?"Receipts are read right on this phone":"Receipts are read for free",sub:"Snap one with Add receipt on the home screen."},{t:"Your budget makes itself",sub:"From what you spend, after your first full month. Change it by typing.",href:"#bank"},{t:"Today's list, chores and reminders all work",href:"#today"},{t:"Connect an assistant any time",sub:"In the Office, under Agents."}]);
@@ -3858,10 +4047,11 @@ function pathSteps(){
   const AI=hub("assistant")||{}, aiMode=AI.mode||"";
   const aiApps=["Muse","ChatGPT","Claude","Gemini","Another one"];
   S0.push({k:"agent",ch:2,title:aiMode==="agent"?"Connect your assistant":"Do you use an AI assistant?",done:keys.length>0||realOf(S.agents).length>0||aiMode==="none"||aiMode==="local",
-    say:aiMode==="agent"?`Connect ${AI.app&&AI.app!=="Another one"?esc(AI.app):"it"} once, and while you chat with it, it can add things you need, file receipts and set up chores. What it adds goes straight in with its name on it, and you can undo any change in the Office. Not every assistant app takes connectors yet; if yours does not, nothing is lost, the house works on its own.`
+    say:aiMode==="agent"?(AI.app?`${AI_APPS[AI.app]?.connect===false?"":"Connect it once and, while you chat, it adds things you need, files receipts and sets up chores, with its name on each change and Undo in the Office. "}${AI_APPS[AI.app]?.how||""}`:"Which one do you use? Every one works: the ones that take a connector link up once, and any chat app at all works through copy and paste.")
       :"Some people already talk to an AI assistant every day. Others never have. Either way works here: on its own, the house reads your receipts for free, makes your budget from what you spend, and keeps the daily list. An assistant just fills things in for you in the background.",
     body:aiMode==="agent"?`<div class="qs-chips" role="radiogroup" aria-label="Which assistant">${aiApps.map(n=>`<button type="button" class="ai-chip${AI.app===n?" on":""}" data-act="aiapp" data-v="${n}" aria-pressed="${AI.app===n}">${n}</button>`).join("")}</div>
-      ${`${HOSTED?`<p class="small">${esc("In your assistant's settings, add a custom connector with this address. If it asks for a Client ID, type homehub and leave the secret empty.")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><a class="glink" href="#office-agents" data-act="pathclose">More ways to connect</a>`:`<div class="btns"><a class="btn red" href="#agents" data-act="pathclose">Connect it</a></div>`}`}<button class="glink" type="button" data-act="aimode" data-v="none">Actually, not yet</button>`
+      ${AI.app&&AI_APPS[AI.app]?.connect!==false?`<div class="ai-way"><b class="small">Connect it</b>${`${HOSTED?`<p class="small">${esc("In your assistant's settings, add a custom connector with this address. If it asks for a Client ID, type homehub and leave the secret empty.")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><a class="glink" href="#office-agents" data-act="pathclose">More ways to connect</a>`:`<div class="btns"><a class="btn red" href="#agents" data-act="pathclose">Connect it</a></div>`}`}</div>`:""}
+      ${AI.app?`<div class="ai-way"><b class="small">${AI_APPS[AI.app]?.connect===false?"Use copy and paste":"Or use copy and paste"}</b><p class="micro">Works with any chat app. Give it a starter message once, then paste its replies into HomeHub.</p><div class="btns"><button class="btn${AI_APPS[AI.app]?.connect===false?" red":""}" type="button" data-act="copy" data-t="${esc(bridgeMsg())}">Copy the starter message</button><a class="btn ghost" href="#paste" data-act="pathclose">Paste a reply</a></div></div>`:""}<button class="glink" type="button" data-act="aimode" data-v="none">Actually, not yet</button>`
       :`<div class="ask-ai">${[["none","Not yet","The house works fully on its own. Connect one any time."],["agent","Yes, I use one","Muse, ChatGPT, Claude, Gemini or another."],["local","I run my own model","On my own computer, so nothing leaves home."]].map(([v,t,sub])=>`<button type="button" class="ai-pick" data-act="aimode" data-v="${v}"><b>${t}</b><span class="micro">${sub}</span></button>`).join("")}</div>`});
   if(HOSTED&&(keys.length>0||realOf(S.agents).length>0)) S0.push({k:"hello",ch:2,title:"Let your assistant set up the house",done:agentFilled()||!!R.mark.hello,skip:"I'll do it myself",
     say:"Here is the easy part. Your assistant asks you a few simple questions, like which rooms you have and which chores you always forget, and fills in the whole house while you talk. Come back when you are done and everything will be in its place.",
@@ -3873,7 +4063,7 @@ function pathSteps(){
   S0.push({k:"money",ch:2,title:"Meet the Piggy Bank",done:CFO.status().ok||!!R.mark.money,skip:"Later",
     say:"The Piggy Bank is your money picture: what is saved, how this month's budgets are going, and which bills are coming up. It never touches your accounts and never moves a cent. The figures come from whoever keeps your money, an assistant you connect as your money keeper or you, and every number shows where it came from and when.",
     body:`<div class="btns"><a class="btn red" href="#bank" data-act="pathmark" data-k="money">Open the Piggy Bank</a></div>`});
-  return S0.map(s=>Object.assign(s,{skipped:!!R.skip[s.k]&&!s.done}));
+  return S0.map(s=>Object.assign(s,{skipped:!!R.skip[s.k]&&!s.done,say:tomoSay(s.say)}));
 }
 function pathShown(){ const R=pathRec(); if(R.finished||R.hidden) return false; if(ls.get("hh-path-open")==="1") return true;
   if(SAMPLE&&!EMPTY_HOUSE) return false; return true; }
@@ -4014,7 +4204,7 @@ const HINTS={
   agents:["Your helpers","Everyone who helps keep the house shows here as a little lantern: what they are doing and when they last checked in. Connect your own assistant in the Office."],
   care:["Care","Plants, pets and the gym plan, gathered so the living things in the house never miss a day."]};
 function pageHint(r){ const h=HINTS[r.v]; if(!h||ls.get("hh-hint-"+r.v)==="1") return "";
-  return `<aside class="hint" role="note"><img src="${kitSrc("guide-point")}" width="48" height="48" alt=""><div><b>${esc(h[0])}</b><p class="small">${esc(h[1])}</p></div><button class="gx" type="button" data-act="hintx" data-v="${r.v}" aria-label="Got it">×</button></aside>`; }
+  return `<aside class="hint" role="note"><img src="${kitSrc("guide-point")}" width="48" height="48" alt=""><div><b>${esc(h[0])}</b><p class="small">${esc(tomoSay(h[1]))}</p></div><button class="gx" type="button" data-act="hintx" data-v="${r.v}" aria-label="Got it">×</button></aside>`; }
 
 function setupFlow(){
   const me=S.members.find(m=>String(m.id)==="1");
@@ -4051,7 +4241,8 @@ const TOUR=[["foyer","Welcome home","This is your foyer. Five setup steps sit at
   ["rooms","Your rooms","Every room is a door off the foyer. A new house starts with none: add your own rooms here, and your finds, plants and photos fill them in."],
   ["tasks","Household tasks","Pin a chore, hand it to someone, tick it off. Open tasks show on the board by the door."],
   ["add","Add a want","Anything you are thinking about buying lands here first, then in its room. Prices and money only ever come from a dated source."],
-  ["spend","I spent money","Five quick questions and it lands in the Piggy Bank, counted in this week and this month."]];
+  ["spend","I spent money","Five quick questions and it lands in the Piggy Bank, counted in this week and this month."],
+  ["paste","Any assistant","Works with any chat app: give it the starter message once, then paste its replies here."]];
 function tourCard(r){
   if(!EMPTY_HOUSE||tourStep<0||tourStep>=TOUR.length) return "";
   const at=TOUR.findIndex(x=>x[0]===r.v); if(at>=0) tourStep=at; /* the card follows the page the person is on */
@@ -4751,6 +4942,8 @@ document.addEventListener("submit",async e=>{
       await log("add",`Filed from a screenshot: ${cl(name)}`,{item_id:nid});
     },"Filed.");
     if(ok){dropDraft(k); render();} return;}
+  if(kind==="pasteread"){ const v=String(document.getElementById("pastein")?.value||""); if(!v.trim()){ flash("Paste your assistant's reply first."); return; }
+    pasteDraft=parseBridge(v); if(!pasteDraft.length) flash("I did not find a note for the house in that. Did it end with HOMEHUB lines?"); render(); setTimeout(()=>document.getElementById("pastereview")?.scrollIntoView({behavior:"smooth",block:"start"}),60); return; }
   if(kind==="budsay"){ const v=val("budsay"); if(!v) return; if(await budgetSay(v)){ const i=document.getElementById("budsay"); if(i) i.value=""; } return; }
   if(kind==="spendstep"){ if(!spendStepRead()) return; if(spendFlow.step>=4) await spendFinish(); else { spendFlow.step++; render(); } return; }
   if(kind==="add"){
@@ -4835,7 +5028,7 @@ document.addEventListener("submit",async e=>{
     await W(async()=>{await db.doc("next_run/"+nid).set({id:nid,name,status:"open",at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null});},"On the list."); return;}
   if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
   if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
-  if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set({name:n||"Tomo",named_at:new Date().toISOString()});},"Saved."); if(ok) render(); return;}
+  if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set(Object.assign(guideRec(),{name:n||"Tomo",named_at:new Date().toISOString()}));},"Saved."); if(ok) render(); return;}
   if(kind==="plant"){const nid=nextId("plants"); const cad=Number(val("pcad"))||7; const t=today();
     const ok=await W(async()=>{await db.doc("plants/"+nid).set({id:nid,name:val("pname"),room_id:val("proom")?Number(val("proom")):null,zone_id:null,description:val("pdesc"),light:val("plight"),cadence_days:cad,date_added:t,next_due:localISO(new Date(d(t).getTime()+cad*864e5)),care_log:[],health:"healthy",photos:[]});await log("plant",`Plant added: ${cl(val("pname"))}`);},"Plant added.");
     if(ok) f.reset();}
@@ -4847,7 +5040,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();

@@ -8,6 +8,28 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.42.0, Dec 6, 2026 (hosted; any assistant at all, sentences for the budget, and Tomo made yours)
+
+- **Any assistant works, even a plain chat app.** Picking an assistant now gives its own setup, checked Dec 6, 2026: Claude
+  (Customize, Connectors, Add custom connector; the free plan allows one), Gemini (on a computer, Settings, Connected Apps,
+  Add a custom app; then it works on the phone; adults in the US with a personal Google account), Muse (a custom
+  connector), ChatGPT (only work plans take connectors, so copy and paste). Every one also gets copy and paste, which works
+  with any chat app: copy a starter message once, the assistant ends its replies with a short HOMEHUB note, paste the reply
+  into HomeHub, tick what to keep, and Add. Needs, chores, things to buy, money spent and budget changes all come through.
+  Lines with what looks like a card number are left out, unknown lines are shown and never guessed, pasted spending waits
+  in To review, and one Undo takes it all back. It is also on the + sheet (Paste from my assistant) and in the Office.
+- **The budget box reads normal sentences.** "I want to spend 50 less on eating out this month", "let's keep groceries
+  under $450", "cut eating out in half", "bump groceries up a little", "I don't want a fun budget anymore", "set groceries
+  and eating out to 300 each", "four hundred fifty for groceries", "groceries 100 a week", "go back to the automatic
+  budget". A kind with no action borrows the one beside it; anything it cannot place is said back.
+- **Make Tomo yours, step one.** In the Office, under The guide: how he talks to you (Quiet, Warm or Playful, just for you;
+  warnings and money read plainly in every tone), his lantern (cream, persimmon, moss, plum or amber, shared by the house)
+  and where he rests (by the door or any room; that room's page says so, and the sleeping glimpse says where). Shared
+  changes show in the activity with Undo. Hats, scarves and little things he carries come next, earned and seasonal,
+  never bought.
+- **The + sits dead center.** It is drawn as two crossing bars at the exact middle of the circle instead of a typed plus
+  that floated high, and the circle is centered in the bar both ways.
+
 ## v0.41.0, Dec 6, 2026 (hosted; a house that works with no assistant, and a budget that makes itself)
 
 - **Works straight out of the box, no assistant needed.** Tomo's path now asks "Do you use an AI assistant?" with three
