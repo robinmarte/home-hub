@@ -8,6 +8,19 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.49.0, Dec 7, 2026 (hosted; plain words, no back room pages)
+
+From the new user audit (docs/new-user-audit.md, confusing C3, C4, C6).
+
+- **Back room pages hidden.** Actions (how the studio's operating agent drives the data) and Parity check are the studio's
+  own tools. In a hosted house they now say "That page is not in the house" and Parity check leaves search. A device with
+  hh-dev set to 1 in its local storage still opens them.
+- **Plain words.** "No CFO snapshot has been imported yet" is now "Your money helper has not sent a money picture yet". An
+  empty member page says "Add a find with + Add, or ask your agent to", not "send it to Atlas". The Gemini desk is now
+  "Paint your rooms", and a room's button reads "Paint it with Gemini".
+- **No placeholder note.** A new house's first member no longer shows "Placeholder for a new household's first member."
+- **Signed out footer** reads "HomeHub", not "HomeHub · the Example household".
+
 ## v0.48.0, Dec 7, 2026 (hosted; what a new person hits first)
 
 Robin, Dec 7, 2026: "go through this app as a new user and determine any and all thing its missing and could do to make it

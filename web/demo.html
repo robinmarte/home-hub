@@ -1228,7 +1228,7 @@ function stageStamp(i){
 function emptyHousehold(){
   const t=new Date(), at=t.toISOString(), day=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
   const C={}; COLS.forEach(c=>C[c]=[]);
-  C.members=[{id:1,name:"You",relation:"You",sort_order:1,notes:"Placeholder for a new household's first member."}];
+  C.members=[{id:1,name:"You",relation:"You",sort_order:1,notes:""}];
   C.hub=[{_id:"meta",schema:1,seeded_at:day,seed_source:"New household (empty house)",expected:{members:1,rooms:0,items:0}}];
   return {example:true,label:"a new household",note:"An empty house for a new household's first run. No records yet.",collections:C};
 }
@@ -1307,7 +1307,7 @@ const CFO=(()=>{
   const keep=(ok,v)=>{if(!ok){rejected++;return null;}return v;};
   return {
     status(){ const x=doc();
-      if(!x) return {ok:false,why:"No CFO snapshot has been imported yet."};
+      if(!x) return {ok:false,why:"Your money helper has not sent a money picture yet."};
       if(x.status!=="ok"||!snap()) return {ok:false,why:x.reason||"The last money picture did not pass its check.",checked_at:x.checked_at||null};
       return {ok:true,sample:SAMPLE,written_at:snap().written_at||null,imported_at:x.imported_at||null,commit:x.commit||null,note:snap().note||""}; },
     vault(){ const s=snap(); const v=s&&s.vault; if(!v) return null;
@@ -1409,7 +1409,7 @@ function stageGroups(list,opts){
     out+= (s==="cut"||(s==="bought"&&opts.foldBought))?`<details class="stage-group"><summary class="stage-label"><h3>${l}</h3><span class="micro">${L.length}</span></summary>${body}</details>`
       :`<div class="stage-group"><div class="stage-label"><h3>${l}</h3><span class="micro">${L.length}</span></div>${body}</div>`;
   });
-  return out||`<div class="empty"><b>Nothing filed here yet.</b><span>Drop a find in with Add, or send it to Atlas.</span></div>`;
+  return out||`<div class="empty"><b>Nothing filed here yet.</b><span>Add a find with + Add, or ask your agent to.</span></div>`;
 }
 /* painted scenes: wallpapered walls with an arched doorway, in the jewel palette of the reference thumbnails */
 /* painted doors and prints, drawn like the household's paintings: flat color, thin espresso line, lamplight */
@@ -1512,9 +1512,9 @@ function deskCard(o){
 V.paintings=()=>{
   const fr=hub("meta")?.foyer_room_id; const Q=S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).sort((a,b)=>((String(b.room_id)===String(fr))-(String(a.room_id)===String(fr)))||((a.zone_id!=null)-(b.zone_id!=null))||photoKey(b).localeCompare(photoKey(a)));
   const M=S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))&&cover(i.room_id));
-  let h=`<section class="sec"><span class="eyebrow">the studio</span><h1>Gemini desk</h1><p class="muted">Each card is one painting: copy the prompt into Gemini with the photo, then drop the result back here.</p></section>${paintStatus()}`;
+  let h=`<section class="sec"><span class="eyebrow">Room paintings</span><h1>Paint your rooms</h1><p class="muted">Each card is one painting. Copy its prompt into Gemini with the photo, then drop the painting Gemini makes back here.</p></section>${paintStatus()}`;
   /* The two style paintings are this household's own; sample mode and product builds leave the block out (t009). */
-  if(SAMPLE) h+=`<div class="callout"><span class="small">Each household makes its own HomeHub Studio Gem from its own style paintings. The sample household has none.</span></div>`;
+  if(SAMPLE) h+=`<div class="callout"><span class="small">Each household sets up its own painting helper in Gemini once, from its own style paintings. The sample household has none.</span></div>`;
   else h+=`<details class="panel"><summary><h3 style="display:inline">One time: make the HomeHub Studio Gem</h3> <span class="micro">so every prompt stays short</span></summary>
     <div class="sec" style="margin-top:12px;gap:10px"><span class="small">In the Gemini app, open Gems, then New Gem. Name it HomeHub Studio, paste these instructions, and add the two style paintings as files.</span>
     <div class="field"><label for="gemrules">Instructions</label><textarea id="gemrules" readonly style="min-height:180px">${esc(GEM_RULES)}</textarea></div>
@@ -1564,7 +1564,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.48.0";
+const APP_VERSION="0.49.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -2079,7 +2079,7 @@ function roomPhotosBlock(r,Z){
   const P=photosOf(r.id); const zoneOpts=`<option value="">Whole room</option>`+Z.map(z=>`<option value="${z.id}">${T(z.name)}</option>`).join("");
   const figs=P.map(x=>{const zn=x.zone_id!=null?cl(zone(x.zone_id)?.name||""):"Whole room";
     const status=x.kind==="painting"?(/gemini/i.test(x.source||"")?"painted by Gemini":/HomeHub by Claude/.test(x.source||"")?"quick sketch":"painting")+(x.from_photo_id!=null?", from photo "+x.from_photo_id:", from a description of the room"):painting&&painting.pid===x._id?"sketching it now":x.painting==="requested"||x.painting==="sent"?"waiting on the studio desk":x.painting==="done"?"photo, painted":"photo";
-    return `<figure><div class="${x.kind!=="painting"?"lit":""}" style="position:relative">${coverImg(x)}</div><figcaption><b>${T(x.angle||"Untitled angle")}</b><span class="micro">${esc(zn)} · ${esc(status)}${x.created_at?" · "+esc(fd(x.created_at)):""}</span>${x.kind!=="painting"?`<span class="btns">${x.painting!=="requested"&&x.painting!=="sent"?`<button class="btn red" style="padding:5px 12px" data-act="paintreq" data-pid="${esc(x._id)}">${x.painting==="done"?"Paint it again":"Paint it"}</button>`:`<a class="btn red" style="padding:5px 12px" href="#paintings">Open the studio desk</a>`}<button class="btn ghost" style="padding:5px 12px" data-act="paintnow" data-pid="${esc(x._id)}" ${painting?"disabled":""}>Quick sketch</button></span>`:""}</figcaption></figure>`}).join("");
+    return `<figure><div class="${x.kind!=="painting"?"lit":""}" style="position:relative">${coverImg(x)}</div><figcaption><b>${T(x.angle||"Untitled angle")}</b><span class="micro">${esc(zn)} · ${esc(status)}${x.created_at?" · "+esc(fd(x.created_at)):""}</span>${x.kind!=="painting"?`<span class="btns">${x.painting!=="requested"&&x.painting!=="sent"?`<button class="btn red" style="padding:5px 12px" data-act="paintreq" data-pid="${esc(x._id)}">${x.painting==="done"?"Paint it again":"Paint it"}</button>`:`<a class="btn red" style="padding:5px 12px" href="#paintings">Paint it with Gemini</a>`}<button class="btn ghost" style="padding:5px 12px" data-act="paintnow" data-pid="${esc(x._id)}" ${painting?"disabled":""}>Quick sketch</button></span>`:""}</figcaption></figure>`}).join("");
   return `<section class="sec">${paintStatus()}<div class="sec-head"><h2>The room as it really is</h2><span class="micro">${P.length} photo${P.length===1?"":"s"} · newest one becomes the cover</span></div>
    ${P.length?`<div class="mock">${figs}</div>`:`<div class="empty"><b>No photos of this room yet.</b><span>Add one below and it becomes this room's cover, and its door in the foyer.</span></div>`}
    <form class="panel" data-form="roomphoto" data-rid="${r.id}"><h3>Add a photo of this room</h3><div class="form"><div class="field"><label for="rpfile">Photo</label><input type="file" id="rpfile" accept="image/*" required></div><div class="field"><label for="rpangle">Angle</label><input type="text" id="rpangle" placeholder="From the doorway"></div>${Z.length?`<div class="field"><label for="rpzone">Zone</label><select id="rpzone">${zoneOpts}</select></div>`:""}</div>
@@ -2549,7 +2549,7 @@ V.member=(id)=>{
   const myN=hh?[]:(S.item_notes||[]).filter(n=>String(n.member_id)===String(id)).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,8);
   const mine=`<section class="grid2"><div class="sec"><div class="sec-head"><h2>${hh?"Shared tasks":"My tasks"}</h2><a class="micro" href="#tasks">All tasks</a></div>${myT.length?`<div class="rows">${myT.map(x=>taskRow(x,false)).join("")}</div>`:`<div class="empty"><b>No open tasks ${hh?"for the whole household":"for "+esc(cl(m.name))}.</b></div>`}</div>
    ${hh?"":`<div class="sec"><div class="sec-head"><h2>My notes</h2><span class="micro">${myN.length}</span></div>${myN.length?`<div class="rows">${myN.map(n=>`<a class="row" href="#item-${n.item_id}"><span class="r-main"><span class="small">${T(n.text)}</span><span class="micro">On ${T(by("items",n.item_id)?.name||"an item")} · ${esc(fd(n.at))}</span></span></a>`).join("")}</div>`:`<div class="empty"><b>No notes on items yet.</b></div>`}</div>`}</section>`;
-  return `<section class="sec"><span class="eyebrow">${hh?"Shared":T(m.relation)}</span><span class="hello">${hh?"Household":esc(cl(m.name))}</span>${m?.notes?`<p class="muted">${T(m.notes)}</p>`:""}</section>
+  return `<section class="sec"><span class="eyebrow">${hh?"Shared":T(m.relation)}</span><span class="hello">${hh?"Household":esc(cl(m.name))}</span>${m?.notes&&!/^Placeholder for a new household/.test(m.notes)?`<p class="muted">${T(m.notes)}</p>`:""}</section>
   ${mine}<section class="stubs">${totalStub(forL,{bar:"For "+(hh?"the household":cl(m.name)),bar2:"Subtotal"})}</section>
   <section class="sec"><div class="sec-head"><h2>For ${hh?"the household":esc(cl(m.name))}</h2><span class="micro">${forL.length}</span></div>${stageGroups(forL,{foldBought:true})}</section>
   ${fromL.length?`<section class="sec"><div class="sec-head"><h2>Found by ${esc(cl(m.name))} for others</h2><span class="micro">${fromL.length}</span></div>${stageGroups(fromL,{foldBought:true})}</section>`:""}
@@ -4013,7 +4013,7 @@ V.agents=()=>{
   ${HOSTED?`<section class="panel"><h3>Connect your agent</h3><p class="small">Give an agent its own key in the Office. Its changes carry its name and a reason.</p><div class="btns"><a class="btn red" href="#office">Connect an agent</a></div></section>`:`<section class="panel"><h3>Teach your agent</h3><p class="small">Paste this to any agent you use so it knows how to keep the house up to date.</p><div class="field"><label for="teach">Note for your agent</label><textarea id="teach" readonly rows="7">${esc(TEACH_NOTE)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(TEACH_NOTE)}">Copy the note</button></div></section>`}`;
 };
 /* ---------- search and jump (t049), home from anywhere (t050) ---------- */
-const PAGES=[["foyer","The Foyer"],["today","Today"],["review","Weekly review"],["agents","Agents"],["owned","What we own"],["tasks","Household tasks"],["maintenance","Home maintenance"],["care","Care"],["rooms","Rooms"],["cart","Cart"],["cart-decisions","Decisions"],["bank","Piggy Bank"],["garden","Garden"],["pets","Pets"],["inspo","Ideas shelf"],["add","Add a want"],["refresh","Price refresh"],["paintings","Paintings"],["office","Office"],["parity","Parity check"]];
+const PAGES=[["foyer","The Foyer"],["today","Today"],["review","Weekly review"],["agents","Agents"],["owned","What we own"],["tasks","Household tasks"],["maintenance","Home maintenance"],["care","Care"],["rooms","Rooms"],["cart","Cart"],["cart-decisions","Decisions"],["bank","Piggy Bank"],["garden","Garden"],["pets","Pets"],["inspo","Ideas shelf"],["add","Add a want"],["refresh","Price refresh"],["paintings","Paintings"],["office","Office"],["parity","Parity check"]].filter(([k])=>!(HOSTED&&k==="parity"));
 function findIndex(){const L=[]; const add=(name,kind,href)=>{name=cl(name||""); if(name) L.push({name,kind,href,k:name.toLowerCase()});};
   PAGES.forEach(([h,n])=>add(n,"Page","#"+h)); S.rooms.forEach(r=>add(r.name,"Room","#room-"+r.id));
   S.items.forEach(i=>add(i.name,(STAGE_NAME[i.status]||"Find")+(room(i.room_id)?" · "+cl(room(i.room_id).name):""),"#item-"+i.id));
@@ -4717,6 +4717,7 @@ V.actions=()=>{
   return `<section class="sec"><span class="eyebrow">For the operating agent</span><h1>Actions</h1><p class="muted">How Claude or Atlas drives this hub through its data store. The same guardrails apply as in the page.</p></section><section class="rows">${A.map(([a,t])=>`<div class="row"><span class="r-main"><b class="small" style="font-family:var(--f-mono)">${esc(a)}</b><span class="small muted">${esc(t)}</span></span></div>`).join("")}</section>`;
 };
 
+const devPages=()=>{ try{ return localStorage.getItem("hh-dev")==="1"; }catch(e){ return false; } };
 function notFound(){return `<div class="empty"><b>That page is not in the house.</b><a href="#foyer">Back to the Foyer</a></div>`;}
 
 /* ---------- router + render ---------- */
@@ -4752,7 +4753,9 @@ function render(){
     if(!hostedSeeded&&!S.members.length&&db&&canWrite!==false){ hostedSeeded=true; db.doc("members/1").set({id:1,name:"You",relation:"You",sort_order:1,notes:"The first person in this household."}).catch(()=>{}); } }
   if(!SAMPLE&&!HOSTED&&seen.items&&S.items.length===0&&S.rooms.length===0){view.innerHTML=`<div class="empty"><b>The house is empty.</b><span>Add a room or drop in a receipt to begin.</span></div>`;return;}
   const keep={}; view.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{if(el.type==="file")return; keep[el.id]=el.type==="checkbox"?{c:el.checked}:{v:el.value}});
-  const fn=V[r.v]||V.foyer; let html;
+  /* v0.49.0: the studio's own pages (Actions, Parity check) are not part of a household's house. Hosted houses show them only
+     on a device where hh-dev is set to 1 in local storage. */
+  const fn=(HOSTED&&["actions","parity"].includes(r.v)&&!devPages())?notFound:(V[r.v]||V.foyer); let html;
   try{html=fn(r.a);}catch(e){console.error(e);html=`<div class="empty"><b>This view hit a snag.</b><span>${esc(e.message)}</span></div>`;}
   if(EMPTY_HOUSE||HOSTED){const fl=document.getElementById("floor"),hn=hub("household")?.name; if(fl) fl.textContent=hn?"HomeHub · "+cl(hn):"HomeHub";}
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
