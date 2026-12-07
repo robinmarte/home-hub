@@ -1,0 +1,12 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+/version.json
+  Cache-Control: no-store
+/sw.js
+  Cache-Control: no-cache
+/agents.md
+  Content-Type: text/markdown; charset=utf-8
+/.well-known/*
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *

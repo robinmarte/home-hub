@@ -1,0 +1,11 @@
+{
+  "resource": "https://homehub-app-ddm.pages.dev/mcp",
+  "authorization_servers": [
+    "https://homehub-app-ddm.pages.dev"
+  ],
+  "bearer_methods_supported": [
+    "header"
+  ],
+  "resource_name": "HomeHub",
+  "resource_documentation": "https://homehub-app-ddm.pages.dev/agents.md"
+}

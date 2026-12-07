@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d0a">
+<title>Privacy policy · HomeHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#120d0a;--ink:#efe4cd;--muted:#b2a088;--line:rgba(240,214,170,.15);--brass:#d9b77e;--glow:rgba(243,185,96,.14)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+body{background:radial-gradient(70% 35% at 50% 0,var(--glow),transparent 70%),var(--bg);padding:max(24px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom))}
+main{width:min(680px,100%);margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}header img{width:64px;height:64px;filter:drop-shadow(0 0 14px rgba(255,205,130,.4))}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:32px;line-height:1.15;margin:0}
+h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:22px;margin:30px 0 8px;color:var(--brass)}
+p,li{color:var(--ink);line-height:1.65;font-size:16px}p{margin:0 0 12px}li{margin-bottom:8px}ul{padding-left:22px;margin:0 0 12px}
+.meta{color:var(--muted);font-size:14px;margin:4px 0 20px}.short{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(32,24,18,.72);margin:18px 0}
+.short b{color:var(--brass)}a{color:var(--brass)}nav{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+</style>
+</head>
+<body><main>
+<header><img src="kit/guide-idle.webp" alt=""><h1>Privacy policy</h1></header>
+<p class="meta">Last updated December 5, 2026</p>
+<div class="short"><b>The short version.</b> HomeHub keeps your home planning records so you can use them. We do not sell your data, show ads, or track you across the web. You can download a copy or erase everything yourself, any time, in the Office under The vault.</div>
+
+<h2>Who runs HomeHub</h2>
+<p>HomeHub is run by the person who built it. Contact details are added before public launch.</p>
+
+<h2>What we keep</h2>
+<ul>
+<li><b>Your account:</b> your email address and a password (kept only as a one way scrambled value), and the public part of any passkey (Face ID or fingerprint sign in) you turn on. We never see your face, your fingerprint or your plain password.</li>
+<li><b>Your house:</b> everything you or your agents put into it: rooms, things you want and their prices, chores, plants, pets, receipts and orders you drop in, notes, what you own, medicine cabinet records, and a money picture (balances, budgets, bills) that you or your money keeper type in. HomeHub does not connect to your bank and cannot move money.</li>
+<li><b>Pictures</b> you add, such as room photos, receipts and screenshots, in a private store that only people in your house can open.</li>
+<li><b>Phone notifications:</b> if you turn them on, the address your phone gives us for notifications, and a list of the reminders to send you.</li>
+<li><b>Agent keys:</b> if you connect an agent, we keep its name, its job, when it last used HomeHub, and a scrambled copy of its key, never the key itself.</li>
+</ul>
+
+<h2>Private houses</h2>
+<p>You can start a private house. Its records and pictures are encrypted on your device before they are sent, with a key only your household holds. Our servers store them sealed and cannot read them; nor can we. Each person opens it with a passphrase that never leaves their device, or with Face ID or a fingerprint through a passkey whose secret never leaves the phone, and the household gets a recovery code once. Because we cannot read a private house, we cannot recover it either: without a passphrase or the recovery code it stays locked for good. Notifications for a private house say only how many things are due, never what they are. What is still visible to our servers for a private house: its name, who belongs to it, and when records change.</p>
+
+<h2>Who else handles it</h2>
+<ul>
+<li><b>Supabase</b> stores your account, your house records and your pictures.</li>
+<li><b>Cloudflare</b> serves the app, runs its small server functions, and keeps the notification list. When you drop in a picture to be read with the cloud reader, the picture and a short instruction go to Cloudflare's AI service to be read, and the result comes back to your house. You can choose to read receipts on your own device instead (the Office, The vault), and private houses do that by default; then the picture never leaves your device, and only the reading tool itself is downloaded from jsDelivr. HomeHub does not keep the picture anywhere except in your house if you save it.</li>
+<li><b>Open Meteo</b> gives the foyer its weather, only if you choose your town. Your device sends that town's rough coordinates, never anything from your house.</li>
+<li><b>Google Fonts</b> and <b>jsDelivr</b> deliver the app's typefaces and a sign in library to your device, so those services see that your device opened HomeHub.</li>
+<li><b>Agents you connect.</b> An agent you connect can read and change the parts of your house you allowed. It cannot reach medicine records. What an agent does with what it reads is covered by that agent's own privacy policy, not this one. You can turn any agent off in the Office, under Connect an agent.</li>
+</ul>
+
+<h2>Who can see your house</h2>
+<p>The people you invite into a house see and change that house, according to their role. Nobody else can, and we do not read your house as part of running HomeHub. If we ever have to look at data to fix a problem, we will do it only for that purpose.</p>
+
+<h2>What we do not do</h2>
+<ul>
+<li>We do not sell or rent your data.</li>
+<li>We do not show ads or build advertising profiles.</li>
+<li>We do not use advertising or cross site tracking tools, and no analytics runs unless you turn on Help improve HomeHub (Office, The guide). While that is on, we collect only contents free notes about what you did and where something was confusing or broke, never what is inside your house, and you can turn it off any time.</li>
+<li>We do not use your house to train AI models.</li>
+</ul>
+
+<h2>Your choices</h2>
+<ul>
+<li><b>Take it with you:</b> Office, then The vault, then Save a copy of this house.</li>
+<li><b>Leave a house</b> you were invited into, or <b>delete a house</b> you started. Deleting erases its records, pictures and agent keys for everyone in it.</li>
+<li><b>Delete your account:</b> erases your sign in, passkeys, phone notifications and every house you started that nobody else lives in.</li>
+<li><b>Turn off notifications</b> in your phone's settings or by deleting your account.</li>
+</ul>
+<p>Erasing happens right away in the live service. Our hosting providers may keep short lived backups that we do not control, and those expire on their own schedule.</p>
+
+<h2>Children</h2>
+<p>HomeHub is for adults and families. It is not meant for children under 13 to use on their own, and we do not knowingly collect information from them.</p>
+
+<h2>Security</h2>
+<p>Your data travels over encrypted connections and is stored with access rules that limit each house to its own people. No service is perfectly secure, so keep your password private and turn on Face ID or fingerprint sign in.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes in a way that matters, we will say so inside HomeHub before it takes effect. The date at the top always shows the latest version.</p>
+
+<nav><a href="./">Back to HomeHub</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="trust.html">What the house never does</a></nav>
+</main></body></html>
