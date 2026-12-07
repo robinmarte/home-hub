@@ -1,4 +1,4 @@
-const C="homehub-0.47.0";
+const C="homehub-0.56.0";
 /* v0.30.1 (Robin, Dec 4: Gio's Android app went to a "site may be down or moved" page after tapping Terms, then every open
    failed). Cause: Cloudflare answers /index.html with a redirect to /, the helper saved that redirect and handed it back for
    every page load, and browsers refuse a redirected answer to a page load. Now: the app page is saved as "./" and any
@@ -12,6 +12,11 @@ self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil((async()=>{co
   await Promise.all(CORE.map(async u=>{const q=new Request(u,{cache:"reload"}); await put(c,q,await fetch(q));}));
   try{ const q="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"; await put(c,q,await fetch(q)); }catch(x){} })());});
 const KEEP=u=>{try{const x=new URL(u);return x.origin!==location.origin||/^\/(kit|icons|art)\//.test(x.pathname);}catch(e){return false;}};
+/* v0.55.0 (Robin, Dec 7: "it slowed down my phone"): every open re-downloaded each saved picture, the sign in library and
+   the font files in the background, about 25 downloads a visit for files that almost never change. Pinned files (the
+   library at its version number, Google's font files) are never fetched again; pictures and icons at most once a day. */
+const FIXED=u=>/^https:\/\/(fonts\.gstatic\.com\/|cdn\.jsdelivr\.net\/npm\/(@[^/]+\/)?[^/@]+@\d)/.test(u);
+const FRESH=r=>{ const t=Date.parse((r.headers&&r.headers.get("date"))||""); return !!t&&Date.now()-t<864e5; };
 self.addEventListener("activate",e=>e.waitUntil((async()=>{const ks=(await caches.keys()).filter(k=>k!==C); const nc=await caches.open(C);
   for(const k of ks){ try{ const oc=await caches.open(k); for(const req of await oc.keys()){ if(KEEP(req.url)&&!(await nc.match(req))){ const r=await oc.match(req); if(r&&!r.redirected) await nc.put(req,r); } } }catch(x){} }
   await Promise.all(ks.map(k=>caches.delete(k))); await self.clients.claim(); })()));
@@ -32,5 +37,5 @@ self.addEventListener("fetch",e=>{const q=e.request, u=new URL(q.url); if(q.meth
     return; }
   e.respondWith((async()=>{ const c=await caches.open(C); const hit=await c.match(q);
     const net=()=>fetch(q).then(r=>put(c,q,r));
-    if(hit){ if(KEEP(q.url)) e.waitUntil(net().catch(()=>{})); return plain(hit); }
+    if(hit){ if(KEEP(q.url)&&!FIXED(q.url)&&!FRESH(hit)) e.waitUntil(net().catch(()=>{})); return plain(hit); }
     try{ return await timed(net(),6000); }catch(x){ return Response.error(); } })());});

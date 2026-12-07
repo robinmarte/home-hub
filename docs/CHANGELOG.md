@@ -8,6 +8,150 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.56.0, Dec 7, 2026 (hosted; sign in screen and keyboard)
+
+Accessibility pass, second part.
+
+- **The sign in screen names its boxes.** The email, password and new password boxes, and the private house recovery
+  code and passphrase boxes, had only grey example text, which screen readers do not reliably read and which disappears
+  as you type. Each now has a name.
+- **Escape closes everything.** Escape already closed Today, the quick add and the More menu; it now also closes
+  Tomo's card, a room photo and the tour, so a keyboard never gets stuck in one.
+- **Faster access rules, ready to run (setup/speed-policies.sql).** Supabase's performance check found eight access
+  rules that work out who you are once per row instead of once per query, two rules both checked on every read of the
+  house, and nine links between tables with no index. The file fixes all three without changing who can see or change
+  anything (tested on a copy: the same reads, writes and refusals before and after, and safe to run twice). Not run on
+  the live database yet; it waits for Robin's yes.
+
+## v0.55.0, Dec 7, 2026 (hosted; lighter on phones)
+
+Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my phone."
+
+- **No more zooming when you type on an iPhone.** Typed boxes were 15.5px, and iPhones zoom the whole page in when a
+  box under 16px gets focus, then leave it zoomed. On touch screens every box is 16px now.
+- **Fewer downloads on every open.** The offline helper re-downloaded every saved picture, the sign in library and the
+  font files in the background each time the app opened (about 25 downloads a visit, measured as 4 of 4 in the test).
+  Pinned files are never fetched again, and pictures refresh at most once a day (0 of 4 in the test within a day).
+- **Smoother scrolling on phones.** The faint paper grain was a full screen blended layer drawn over everything and
+  redrawn on every scroll. Phones skip it; computers keep it.
+- Long words and pasted links wrap instead of pushing the page sideways.
+- On a computer, the foyer curtains are centred under the painting instead of sitting to the left with empty floor
+  beside them.
+
+## v0.54.0, Dec 7, 2026 (hosted; what's new note, plain error words, invite preview, easier to read)
+
+From the new user audit (docs/new-user-audit.md, nice to have) and an accessibility pass.
+
+- **What's new.** After an update, the foyer shows a short "New in HomeHub" note once, with a Got it button. Someone
+  opening HomeHub for the first time never sees it.
+- **Plain error words everywhere.** Rate limits, a lost connection, a signed out session, a refused change, a short or
+  leaked password and a badly typed email now read as plain sentences in the app and on the sign in screen, instead of
+  the database's own words. The house's own messages ("only the owner of this house can invite") read as sentences.
+  An expired invite says to ask for a new link.
+- **Invite preview.** Pasting a HomeHub link into Messages or WhatsApp now shows the foyer painting with "If someone sent
+  you this link, open it to join their house."
+- **Easier to read and to reach.** Red links on the dark pages were a dark wine at about 2 to 1 contrast; they now use
+  the lighter red (about 6 to 1). Email, password and search boxes show a ring when they have focus. On phones the quiet
+  buttons are at least 44 points tall. Every page has one main heading for screen readers (the Piggy Bank had two, the
+  foyer and Add a want had none), the price boxes in Add a want have names, and the browser tab names the page.
+- **Room sound starts off** everywhere now (it was already off on phones). Turn it on in Settings.
+
+## v0.53.0, Dec 7, 2026 (hosted; change your email, one tap install on Android)
+
+From the new user audit (docs/new-user-audit.md, missing M3 and M4).
+
+- **Change your email.** Office, Signing in now has "Change your email". A link goes to the new address and the sign in
+  email changes once it is opened. Until custom email sending is set up in Supabase, this only reaches the project's own
+  team addresses, and the form says plainly that it cannot email that address yet.
+- **One tap install on Android.** When Chrome offers to install HomeHub, an Install HomeHub button appears in the setup
+  step about the home screen and on the Help card, instead of sending people into Chrome's menu.
+
+## v0.52.0, Dec 7, 2026 (hosted; calmer curtains, one red, warm lights)
+
+Robin, Dec 7: "fixing how the app looks overall on websites but also making the phone version better too. i think the
+curtains make things look odd but i do like them as a concept."
+
+- **Calmer curtains.** Still curtains on a wooden rod, split at the hem, but a third shorter (116px on a computer, 104px on
+  a phone, were 176 and 164), so they stop covering the bottom third of the painting with empty cloth. One family of muted
+  earth tones replaces seven clashing colours (navy, rust, green, violet, mustard and teal are gone), and the woven
+  texture is now plain cloth. On phones, Tomo, the pets and the set up plaque sit lower to match.
+- **One red.** "All clear" on the calendar is now a quiet outlined tag; red stays for "+ Add" and for things that are due.
+- **Warm lights, no blue.** The December string lights are 18 warm whites and ambers, not 26 bulbs in five colours.
+- **A quieter top bar on computers.** Search shows as its icon, and the "live" dot only appears when the house cannot be
+  reached.
+- **A new house reads "Start here".** The plaque that said "Set up 0%" now says "Your house, Start here" until the first
+  step is done, then shows the percentage.
+
+## v0.51.0, Dec 7, 2026 (hosted; snappier, and no "Opening the house")
+
+Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my phone. check it all out
+and make it more snappy", and "the 'opening the house' screen when things load is very odd".
+
+- **The foyer stops working the phone's graphics chip every frame.** Before: the full screen painting slowly zoomed
+  forever under bars blurred 14 to 18px, so the blur was redone every frame; 26 string lights animated a filter, which
+  repaints them every frame; 8 blurred motes and Tomo's glow moved with them. Now the painting holds still, the lights
+  only fade (free for the chip), 4 plain motes drift, and phones use solid bars instead of live blur.
+- **Motion off stills everything.** Office, Motion off (or the phone's own Reduce motion) now stops the lights, motes,
+  weather and Tomo's idle sway, not only Tomo's walk.
+- **One request to open a house, not 35.** Each of the 35 kinds of record used to fetch on its own and keep its own live
+  connection, so every change in the house was announced 35 times. Now they share one fetch when the house opens and one
+  live connection (measured in a test of the data adapter: 35 requests and 35 connections before, 1 and 1 after; one
+  change is 1 message, was 35).
+- **Opens from the phone's own copy.** A house this phone has opened before now opens at once from its saved list, and the
+  list is checked behind it; if the house is gone or your role changed, it reloads once. Invites, private houses and first
+  visits still wait for the check.
+- **Room sound starts off on phones.** The room sound is made live, note by note with reverb, which kept a phone's
+  processor busy for as long as the app was open. On a phone it now starts off; taps and chimes stay on, and Office, Sound
+  turns the room sound back on. A phone that already chose a setting keeps it.
+- **No "Opening the house".** While data loads, the foyer shows its painting straight away (the last one this phone saw),
+  and other pages show nothing for half a second, then three quiet dots. The foyer painting now loads first, not last.
+
+## v0.50.0, Dec 7, 2026 (hosted; Help and Tell us)
+
+From the new user audit (docs/new-user-audit.md, missing M1).
+
+- **Help page.** Office, then VIII Help (and Help in the phone's More menu) opens eight plain answers: getting started,
+  inviting someone, money, who can see the house, connecting an assistant, the home screen, a forgotten password, and
+  getting your data out or deleting it.
+- **Tell us.** A short form sends a note (broken, confusing, an idea, something else) to the team. It saves to a new
+  feedback table: signed in people only, each person reads back only their own notes, 20 a day at most, and a deleted
+  account takes its notes with it. A ticked box adds the page you came from and the app version; nothing from inside the
+  house is sent. If the table is not there yet, the note stays in the box.
+- **Needs a live step:** run setup/feedback.sql in the Supabase SQL editor once this merges. Until then the form says
+  the feedback box is not set up yet. A contact email line appears on the page once an address is chosen.
+
+## v0.49.0, Dec 7, 2026 (hosted; plain words, no back room pages)
+
+From the new user audit (docs/new-user-audit.md, confusing C3, C4, C6).
+
+- **Back room pages hidden.** Actions (how the studio's operating agent drives the data) and Parity check are the studio's
+  own tools. In a hosted house they now say "That page is not in the house" and Parity check leaves search. A device with
+  hh-dev set to 1 in its local storage still opens them.
+- **Plain words.** "No CFO snapshot has been imported yet" is now "Your money helper has not sent a money picture yet". An
+  empty member page says "Add a find with + Add, or ask your agent to", not "send it to Atlas". The Gemini desk is now
+  "Paint your rooms", and a room's button reads "Paint it with Gemini".
+- **No placeholder note.** A new house's first member no longer shows "Placeholder for a new household's first member."
+- **Signed out footer** reads "HomeHub", not "HomeHub · the Example household".
+
+## v0.48.0, Dec 7, 2026 (hosted; what a new person hits first)
+
+Robin, Dec 7, 2026: "go through this app as a new user and determine any and all thing its missing and could do to make it
+real and build them". The walk is written up in docs/new-user-audit.md; this release fixes what it found broken.
+
+- **The house asks your name.** A new house starts as "Our home", and the setup path used to count that as named, so the
+  owner stayed "You" for good. The first step is now "Your name, and the house's", done once you have a name. The house name
+  comes filled in and can stay.
+- **Forgot your password?** On the sign in screen, in place of "Signed up before passwords?". It emails a link; the link
+  signs you in and asks for a new password before the house opens. It also serves an older account that never had one.
+- **Emails said plainly.** When HomeHub cannot email an address yet (Supabase only sends to its own team until a custom
+  sender is set up) or has sent too many, the sign in screen says so in plain words instead of passing the error through.
+- **Show password** on the sign in, new account and new password screens.
+- **A line about HomeHub** on the sign in screen, so a first visit knows what it is.
+- **Passkeys on computers.** Computers offer "Sign in with a passkey"; phones keep Face ID or the fingerprint.
+- **Try again.** If the house fails to open, the screen says so calmly, offers Try again, and reloads by itself when a phone
+  that was offline comes back.
+- **Sample house on a computer.** The note at the top no longer sits under the see through menu bar.
+
 ## v0.47.0, Dec 7, 2026 (hosted; a test account you can wipe and start over)
 
 Robin, Dec 7, 2026: "Make a way for me to use the account associated with the robinmarte4 email address as a true test

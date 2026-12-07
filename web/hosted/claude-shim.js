@@ -51,6 +51,35 @@
     const vk = opts.vaultKey || null, V = root.HomeHubVault;
     const seal = (d) => (vk ? V.seal(vk, d) : d), unseal = async (d) => (vk ? V.open(vk, d) : d);
     const rows = (c) => sb.from("docs").select("id,data,updated_at").eq("household_id", householdId).eq("collection", c);
+    // v0.51.0 (Robin, Dec 7: "the app feels super laggy ... make it more snappy"): opening the house used to send one request
+    // and open one live connection per collection (35 of each). Now the collections that open together share one request
+    // for the whole house, and one live connection tells every collection about its own changes.
+    let bulk = null;
+    async function fetchAll() {
+      const out = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await sb.from("docs").select("id,collection,data,updated_at").eq("household_id", householdId).order("collection").order("id").range(from, from + 999);
+        if (error) return { data: null, error };
+        out.push(...(data || [])); if (!data || data.length < 1000) break;
+      }
+      return { data: out, error: null };
+    }
+    const rowsOf = (c, together) => {
+      if (!together) return rows(c);
+      if (!bulk) { bulk = fetchAll(); setTimeout(() => { bulk = null; }, 4000); }
+      return bulk.then((r) => (r.error ? r : { data: r.data.filter((x) => x.collection === c), error: null }));
+    };
+    const listeners = {}; let chan = null;
+    function listen(c, fn) {
+      (listeners[c] = listeners[c] || new Set()).add(fn);
+      if (!chan) chan = sb.channel("docs-" + Math.random().toString(36).slice(2, 9))
+        .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter: "household_id=eq." + householdId }, (p) => {
+          const rec = p.new && p.new.collection ? p.new : p.old, k = rec && rec.collection;
+          if (k) (listeners[k] || new Set()).forEach((f) => f());
+          else Object.values(listeners).forEach((L) => L.forEach((f) => f()));
+        }).subscribe();
+      return () => { listeners[c] && listeners[c].delete(fn); if (chan && !Object.values(listeners).some((L) => L.size)) { sb.removeChannel(chan); chan = null; } };
+    }
     const watchers = {};  // collection -> set of functions that re-emit the local copy
     const emitLocal = (c) => (watchers[c] || new Set()).forEach((f) => f());
     // apply a write to the local copy, so the app sees it at once, online or not
@@ -89,9 +118,9 @@
         onSnapshot(ok, err) {
           let live = true, shown = false;
           const fromLocal = async () => { const cur = await local.get(householdId, c); if (live && cur) { shown = true; ok(shape(cur.rows, true)); } return !!cur; };
-          const load = async () => {
+          const load = async (together) => {
             await flush();
-            const { data, error } = await rows(c);
+            const { data, error } = await rowsOf(c, together === true);
             if (!live) return;
             if (error) { if (!shown && !(await fromLocal())) err && err(error); return; }
             const L = (await Promise.all(data.map(async (r) => { try { return { id: r.id, d: await unseal(r.data) }; } catch (e) { return null; } }))).filter(Boolean);
@@ -100,15 +129,11 @@
             let M = L; for (const { w } of waiting) { M = M.filter((r) => r.id !== w.id); if (w.op === "set") M.push({ id: w.id, d: w.data }); if (w.op === "update") { const o = L.find((r) => r.id === w.id); M.push({ id: w.id, d: { ...(o ? o.d : {}), ...w.data } }); } }
             await local.put(householdId, c, M); shown = true; ok(shape(M, false));
           };
-          const re = (net) => (net ? load() : fromLocal());
+          const re = (net) => (net ? load(true) : fromLocal());
           (watchers[c] = watchers[c] || new Set()).add(re);
-          fromLocal().then(load);
-          const ch = sb.channel("docs-" + c + "-" + Math.random().toString(36).slice(2, 7))
-            .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter: "household_id=eq." + householdId }, (p) => {
-              const rec = p.new && p.new.collection ? p.new : p.old;
-              if (!rec || rec.collection === c || !rec.collection) load();
-            }).subscribe();
-          return () => { live = false; watchers[c] && watchers[c].delete(re); sb.removeChannel(ch); };
+          fromLocal().then(() => load(true));
+          const unlisten = listen(c, () => load());
+          return () => { live = false; watchers[c] && watchers[c].delete(re); unlisten(); };
         },
         doc(id) {
           id = String(id);

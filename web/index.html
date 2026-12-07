@@ -8,13 +8,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HomeHub">
 <meta name="theme-color" content="#120d0a">
+<meta name="description" content="HomeHub is a calm shared home for your household: rooms, wants, chores, plants and bills in one place.">
+<meta property="og:site_name" content="HomeHub">
+<meta property="og:title" content="HomeHub, your household's shared home">
+<meta property="og:description" content="If someone sent you this link, open it to join their house. HomeHub keeps rooms, wants, chores, plants and bills in one calm place.">
+<meta property="og:image" content="https://homehub-app-ddm.pages.dev/art/foyer-painting.jpg">
+<meta property="og:image:width" content="1376"><meta property="og:image:height" content="768">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <script>window.HOMEHUB_SUPABASE={"url": "https://osooqfzpkcgoazuhihdx.supabase.co", "anonKey": "sb_publishable_qZ0CU6ni_JbAkP2Q4CwQyw_-gGH4Nub"};</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="hosted/claude-shim.js"></script>
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.47.0",built:"2026-12-07T10:00:00Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.56.0",built:"2026-12-07T21:00:00Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script src="hosted/tester.js"></script>
@@ -1094,6 +1102,88 @@ img[data-tint="cream"]{filter:none}
 .setupstep input[readonly]{width:100%}
 .noagent{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
 .noagent .r-main{flex:1 1 220px;display:flex;flex-direction:column;gap:2px}
+/* v0.48.0: on a computer the foyer's top bar floats over the scene, so the sample or new house note needs room under it */
+@media (min-width:900px){body[data-view="foyer"] .samplebar{margin-top:76px}}
+
+/* v0.51.0 snappier (Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my
+   phone"). The foyer kept the graphics chip busy every frame, forever: the full screen painting slowly zoomed under bars
+   blurred 14 to 18px (so the blur was redone every frame), 26 string lights animated a filter (a full repaint each frame),
+   and 8 blurred motes and Tomo's two glows moved with them. Now the painting holds still, the lights only fade (which the
+   chip does for free), 4 plain motes drift, phones use solid bars instead of live blur, and Motion off in the Office (or the
+   phone's Reduce motion) stills all of it. */
+.scene-art img{animation:none!important;transform:scale(1.02)}
+.scene-light::after{animation:none!important;opacity:.8}
+.motes i{filter:none;box-shadow:0 0 4px rgba(255,210,140,.5)}.motes i:nth-child(n+5){display:none}
+@keyframes twinkle{50%{opacity:.5}}
+.guide-img,.ln-tomo,.scpet img.pet,.ssn i,.motes i{will-change:transform,opacity}
+@media (max-width:899px){
+  .nav,.mm,.top,.housechip,.wxchip,.sc-find,.sc-drop,.sc-level,.psheet,.fill{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .nav{background:rgba(22,16,12,.96)!important}.mm{background:rgba(26,19,14,.98)!important}
+  .housechip,.wxchip,.sc-find{background:rgba(18,13,10,.78)}
+}
+body.calm .ssn i,body.calm .motes,body.calm .wx i,body.calm .wx-fog,body.calm .wx-storm::after,body.calm .scene-light::after{animation:none!important}
+body.calm .motes,body.calm .wx-rain,body.calm .wx-snow,body.calm .ssn-petals,body.calm .ssn-leaves,body.calm .ssn-flies{display:none}
+body.calm .guide-img,body.calm .ln-tomo,body.calm .scpet img.pet,body.calm img.pet.working,body.calm .pet.working{animation:none!important}
+@media (prefers-reduced-motion: reduce){.ssn i,.motes i,.guide-img,.ln-tomo,.scpet img.pet{animation:none!important}.motes{display:none}}
+/* waiting for the house: nothing for the first half second, then three quiet dots; the foyer shows its painting at once */
+.hh-wait{display:flex;justify-content:center;gap:9px;padding:30vh 0 0;opacity:0;animation:hhwaitin .3s ease .5s forwards}
+.hh-wait i{width:6px;height:6px;border-radius:50%;background:var(--lamp);opacity:.22;animation:hhdot 1.2s ease-in-out infinite}
+.hh-wait i:nth-child(2){animation-delay:.2s}.hh-wait i:nth-child(3){animation-delay:.4s}
+@keyframes hhwaitin{to{opacity:1}}@keyframes hhdot{50%{opacity:.75}}
+.scene-wait .scene-img{opacity:.7}
+
+/* v0.52.0 calmer look (Robin, Dec 7: "i think the curtains make things look odd but i do like them as a concept"; the
+   house should read Dark Zen: calm, minimal, red as the one sparing accent, no blue). The curtains keep their rod and their
+   split, but are a third shorter, in one family of muted earth tones instead of seven clashing colours, with plain cloth
+   instead of woven texture, so they no longer cover the bottom third of the painting with empty cloth. */
+.noren{width:108px}
+.noren .cloth{height:116px!important;min-height:0;padding:12px 8px 10px;gap:6px;border-radius:0 0 8px 8px;filter:none;
+  box-shadow:0 10px 20px rgba(0,0,0,.38)}
+.noren:not(.art) .cloth{background:
+  linear-gradient(90deg,transparent 0 49.5%,rgba(0,0,0,.30) 49.5% 50.5%,transparent 50.5%) bottom/100% 46% no-repeat,
+  linear-gradient(180deg,rgba(255,240,215,.06),rgba(0,0,0,.22)),var(--cloth)!important}
+.noren .cloth::after{border-top:1px solid rgba(246,234,210,.16);bottom:6px}
+.noren:not(.art) .mon::before{background:radial-gradient(circle,rgba(246,234,210,.12) 0 60%,transparent 68%)}
+.noren .mon,.noren .mon img.kit{width:40px;height:40px}
+.noren b{font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.norens{gap:12px}
+@media (max-width:600px){
+  .noren{width:96px}.noren .cloth{height:104px!important}
+  .noren .mon,.noren .mon img.kit{width:36px;height:36px}
+  .guide{bottom:140px}.sc-level{bottom:156px}.scpets{bottom:128px}
+}
+/* one red: "All clear" is calm, red is kept for what needs you */
+.sb-due.clear{background:none!important;color:#4f5c41;border:1px solid rgba(79,92,65,.45);font-weight:600}
+/* string lights in warm whites and ambers only */
+.ssn-lights i{background:hsl(var(--h) 70% 72%);box-shadow:0 0 8px 2px hsl(var(--h) 85% 62% / .38)}
+/* a quieter top bar on computers: search is its icon, and the live dot shows only when something is wrong */
+@media (min-width:900px){ .findlbl{display:none} .findbtn{padding-inline:9px} }
+.conn.ok{display:none!important}
+/* a new house reads "Start here", not "Set up 0%" */
+.sc-level.start b{font-size:21px}
+/* v0.54.0 easier to read and to reach (accessibility pass). Red text on the dark panels was a dark wine at about 2 to 1
+   contrast; links now use the lighter red the dark theme already has (about 6 to 1), and keep the wine only on the cream
+   cards. Every typed box shows a ring when it has focus, and on phones the quiet buttons are at least 44 points tall. */
+.glink{color:var(--red)}
+.gcard-bubble .glink,.letter .glink,.ts .glink,.note .glink{color:#8e2c3a}
+.conn{color:var(--muted)}
+input[type=email]:focus,input[type=password]:focus,input[type=search]:focus,input[type=tel]:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--lamp) 45%,transparent)}
+.qs-line input:focus{box-shadow:0 0 0 3px rgba(238,180,106,.32)}
+.hero-h{font-size:clamp(34px,5vw,52px)}
+@media (pointer:coarse){ .btn{min-height:44px} .glink{padding:10px 0;margin:-10px 0} }
+.whatsnew{display:flex;flex-direction:column;gap:8px}
+.whatsnew ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.whatsnew .btns{margin-top:2px}
+/* v0.55.0 phones (Robin, Dec 7: "it slowed down my phone", "make it more snappy"). Typed boxes were 15.5px, and iPhones
+   zoom the whole page in when a box under 16px gets focus, then leave it zoomed; boxes are 16px on touch screens now.
+   The faint paper grain was a full screen blended layer over everything, redrawn on every scroll; phones skip it.
+   Long words and pasted links wrap instead of pushing the page sideways. */
+@media (pointer:coarse){ :where(input,select,textarea){font-size:16px} .usetab select,.row select{font-size:16px} }
+@media (max-width:899px){ body::after{display:none} }
+body{overflow-wrap:break-word}
+/* on a computer the foyer curtains sat to the left with empty floor on the right; they are centred under the painting when
+   they fit, and still scroll from the left edge when they do not */
+@media (min-width:900px){ body[data-view="foyer"] .norens{justify-content:safe center} }
 </style>
 
 <header class="top"><div class="top-in">
@@ -1110,8 +1200,8 @@ img[data-tint="cream"]{filter:none}
   <feGaussianBlur stdDeviation="0.7"/>
   <feComponentTransfer><feFuncR type="discrete" tableValues="0.03 0.11 0.2 0.29 0.38 0.47 0.56 0.65 0.74 0.83 0.92 1"/><feFuncG type="discrete" tableValues="0.03 0.1 0.18 0.27 0.36 0.45 0.54 0.63 0.72 0.81 0.9 0.97"/><feFuncB type="discrete" tableValues="0.02 0.08 0.15 0.23 0.31 0.4 0.49 0.58 0.67 0.76 0.85 0.92"/></feComponentTransfer>
 </filter></svg>
-<main id="view"><div class="loading">Opening the house</div></main>
-<footer class="floor" aria-hidden="true"><div class="floor-in" id="floor">HomeHub · the Example household</div></footer>
+<main id="view"><div class="hh-wait" aria-busy="true" aria-label="Loading"><i></i><i></i><i></i></div></main>
+<footer class="floor" aria-hidden="true"><div class="floor-in" id="floor">HomeHub</div></footer>
 
 <script>/* morphdom 2.7.4, MIT License, Copyright (c) Patrick Steele-Idem. Patches the page in place so pictures, scroll and typing survive an update (v0.21.0). */
 (function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?module.exports=factory():typeof define==="function"&&define.amd?define(factory):(global=global||self,global.morphdom=factory())})(this,function(){"use strict";var DOCUMENT_FRAGMENT_NODE=11;function morphAttrs(fromNode,toNode){var toNodeAttrs=toNode.attributes;var attr;var attrName;var attrNamespaceURI;var attrValue;var fromValue;if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE||fromNode.nodeType===DOCUMENT_FRAGMENT_NODE){return}for(var i=toNodeAttrs.length-1;i>=0;i--){attr=toNodeAttrs[i];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;attrValue=attr.value;if(attrNamespaceURI){attrName=attr.localName||attrName;fromValue=fromNode.getAttributeNS(attrNamespaceURI,attrName);if(fromValue!==attrValue){if(attr.prefix==="xmlns"){attrName=attr.name}fromNode.setAttributeNS(attrNamespaceURI,attrName,attrValue)}}else{fromValue=fromNode.getAttribute(attrName);if(fromValue!==attrValue){fromNode.setAttribute(attrName,attrValue)}}}var fromNodeAttrs=fromNode.attributes;for(var d=fromNodeAttrs.length-1;d>=0;d--){attr=fromNodeAttrs[d];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;if(attrNamespaceURI){attrName=attr.localName||attrName;if(!toNode.hasAttributeNS(attrNamespaceURI,attrName)){fromNode.removeAttributeNS(attrNamespaceURI,attrName)}}else{if(!toNode.hasAttribute(attrName)){fromNode.removeAttribute(attrName)}}}}var range;var NS_XHTML="http://www.w3.org/1999/xhtml";var doc=typeof document==="undefined"?undefined:document;var HAS_TEMPLATE_SUPPORT=!!doc&&"content"in doc.createElement("template");var HAS_RANGE_SUPPORT=!!doc&&doc.createRange&&"createContextualFragment"in doc.createRange();function createFragmentFromTemplate(str){var template=doc.createElement("template");template.innerHTML=str;return template.content.childNodes[0]}function createFragmentFromRange(str){if(!range){range=doc.createRange();range.selectNode(doc.body)}var fragment=range.createContextualFragment(str);return fragment.childNodes[0]}function createFragmentFromWrap(str){var fragment=doc.createElement("body");fragment.innerHTML=str;return fragment.childNodes[0]}function toElement(str){str=str.trim();if(HAS_TEMPLATE_SUPPORT){return createFragmentFromTemplate(str)}else if(HAS_RANGE_SUPPORT){return createFragmentFromRange(str)}return createFragmentFromWrap(str)}function compareNodeNames(fromEl,toEl){var fromNodeName=fromEl.nodeName;var toNodeName=toEl.nodeName;var fromCodeStart,toCodeStart;if(fromNodeName===toNodeName){return true}fromCodeStart=fromNodeName.charCodeAt(0);toCodeStart=toNodeName.charCodeAt(0);if(fromCodeStart<=90&&toCodeStart>=97){return fromNodeName===toNodeName.toUpperCase()}else if(toCodeStart<=90&&fromCodeStart>=97){return toNodeName===fromNodeName.toUpperCase()}else{return false}}function createElementNS(name,namespaceURI){return!namespaceURI||namespaceURI===NS_XHTML?doc.createElement(name):doc.createElementNS(namespaceURI,name)}function moveChildren(fromEl,toEl){var curChild=fromEl.firstChild;while(curChild){var nextChild=curChild.nextSibling;toEl.appendChild(curChild);curChild=nextChild}return toEl}function syncBooleanAttrProp(fromEl,toEl,name){if(fromEl[name]!==toEl[name]){fromEl[name]=toEl[name];if(fromEl[name]){fromEl.setAttribute(name,"")}else{fromEl.removeAttribute(name)}}}var specialElHandlers={OPTION:function(fromEl,toEl){var parentNode=fromEl.parentNode;if(parentNode){var parentName=parentNode.nodeName.toUpperCase();if(parentName==="OPTGROUP"){parentNode=parentNode.parentNode;parentName=parentNode&&parentNode.nodeName.toUpperCase()}if(parentName==="SELECT"&&!parentNode.hasAttribute("multiple")){if(fromEl.hasAttribute("selected")&&!toEl.selected){fromEl.setAttribute("selected","selected");fromEl.removeAttribute("selected")}parentNode.selectedIndex=-1}}syncBooleanAttrProp(fromEl,toEl,"selected")},INPUT:function(fromEl,toEl){syncBooleanAttrProp(fromEl,toEl,"checked");syncBooleanAttrProp(fromEl,toEl,"disabled");if(fromEl.value!==toEl.value){fromEl.value=toEl.value}if(!toEl.hasAttribute("value")){fromEl.removeAttribute("value")}},TEXTAREA:function(fromEl,toEl){var newValue=toEl.value;if(fromEl.value!==newValue){fromEl.value=newValue}var firstChild=fromEl.firstChild;if(firstChild){var oldValue=firstChild.nodeValue;if(oldValue==newValue||!newValue&&oldValue==fromEl.placeholder){return}firstChild.nodeValue=newValue}},SELECT:function(fromEl,toEl){if(!toEl.hasAttribute("multiple")){var selectedIndex=-1;var i=0;var curChild=fromEl.firstChild;var optgroup;var nodeName;while(curChild){nodeName=curChild.nodeName&&curChild.nodeName.toUpperCase();if(nodeName==="OPTGROUP"){optgroup=curChild;curChild=optgroup.firstChild}else{if(nodeName==="OPTION"){if(curChild.hasAttribute("selected")){selectedIndex=i;break}i++}curChild=curChild.nextSibling;if(!curChild&&optgroup){curChild=optgroup.nextSibling;optgroup=null}}}fromEl.selectedIndex=selectedIndex}}};var ELEMENT_NODE=1;var DOCUMENT_FRAGMENT_NODE$1=11;var TEXT_NODE=3;var COMMENT_NODE=8;function noop(){}function defaultGetNodeKey(node){if(node){return node.getAttribute&&node.getAttribute("id")||node.id}}function morphdomFactory(morphAttrs){return function morphdom(fromNode,toNode,options){if(!options){options={}}if(typeof toNode==="string"){if(fromNode.nodeName==="#document"||fromNode.nodeName==="HTML"||fromNode.nodeName==="BODY"){var toNodeHtml=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeHtml}else{toNode=toElement(toNode)}}else if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE$1){toNode=toNode.firstElementChild}var getNodeKey=options.getNodeKey||defaultGetNodeKey;var onBeforeNodeAdded=options.onBeforeNodeAdded||noop;var onNodeAdded=options.onNodeAdded||noop;var onBeforeElUpdated=options.onBeforeElUpdated||noop;var onElUpdated=options.onElUpdated||noop;var onBeforeNodeDiscarded=options.onBeforeNodeDiscarded||noop;var onNodeDiscarded=options.onNodeDiscarded||noop;var onBeforeElChildrenUpdated=options.onBeforeElChildrenUpdated||noop;var skipFromChildren=options.skipFromChildren||noop;var addChild=options.addChild||function(parent,child){return parent.appendChild(child)};var childrenOnly=options.childrenOnly===true;var fromNodesLookup=Object.create(null);var keyedRemovalList=[];function addKeyedRemoval(key){keyedRemovalList.push(key)}function walkDiscardedChildNodes(node,skipKeyedNodes){if(node.nodeType===ELEMENT_NODE){var curChild=node.firstChild;while(curChild){var key=undefined;if(skipKeyedNodes&&(key=getNodeKey(curChild))){addKeyedRemoval(key)}else{onNodeDiscarded(curChild);if(curChild.firstChild){walkDiscardedChildNodes(curChild,skipKeyedNodes)}}curChild=curChild.nextSibling}}}function removeNode(node,parentNode,skipKeyedNodes){if(onBeforeNodeDiscarded(node)===false){return}if(parentNode){parentNode.removeChild(node)}onNodeDiscarded(node);walkDiscardedChildNodes(node,skipKeyedNodes)}function indexTree(node){if(node.nodeType===ELEMENT_NODE||node.nodeType===DOCUMENT_FRAGMENT_NODE$1){var curChild=node.firstChild;while(curChild){var key=getNodeKey(curChild);if(key){fromNodesLookup[key]=curChild}indexTree(curChild);curChild=curChild.nextSibling}}}indexTree(fromNode);function handleNodeAdded(el){onNodeAdded(el);var curChild=el.firstChild;while(curChild){var nextSibling=curChild.nextSibling;var key=getNodeKey(curChild);if(key){var unmatchedFromEl=fromNodesLookup[key];if(unmatchedFromEl&&compareNodeNames(curChild,unmatchedFromEl)){curChild.parentNode.replaceChild(unmatchedFromEl,curChild);morphEl(unmatchedFromEl,curChild)}else{handleNodeAdded(curChild)}}else{handleNodeAdded(curChild)}curChild=nextSibling}}function cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey){while(curFromNodeChild){var fromNextSibling=curFromNodeChild.nextSibling;if(curFromNodeKey=getNodeKey(curFromNodeChild)){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}}function morphEl(fromEl,toEl,childrenOnly){var toElKey=getNodeKey(toEl);if(toElKey){delete fromNodesLookup[toElKey]}if(!childrenOnly){var beforeUpdateResult=onBeforeElUpdated(fromEl,toEl);if(beforeUpdateResult===false){return}else if(beforeUpdateResult instanceof HTMLElement){fromEl=beforeUpdateResult;indexTree(fromEl)}morphAttrs(fromEl,toEl);onElUpdated(fromEl);if(onBeforeElChildrenUpdated(fromEl,toEl)===false){return}}if(fromEl.nodeName!=="TEXTAREA"){morphChildren(fromEl,toEl)}else{specialElHandlers.TEXTAREA(fromEl,toEl)}}function morphChildren(fromEl,toEl){var skipFrom=skipFromChildren(fromEl,toEl);var curToNodeChild=toEl.firstChild;var curFromNodeChild=fromEl.firstChild;var curToNodeKey;var curFromNodeKey;var fromNextSibling;var toNextSibling;var matchingFromEl;outer:while(curToNodeChild){toNextSibling=curToNodeChild.nextSibling;curToNodeKey=getNodeKey(curToNodeChild);while(!skipFrom&&curFromNodeChild){fromNextSibling=curFromNodeChild.nextSibling;if(curToNodeChild.isSameNode&&curToNodeChild.isSameNode(curFromNodeChild)){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}curFromNodeKey=getNodeKey(curFromNodeChild);var curFromNodeType=curFromNodeChild.nodeType;var isCompatible=undefined;if(curFromNodeType===curToNodeChild.nodeType){if(curFromNodeType===ELEMENT_NODE){if(curToNodeKey){if(curToNodeKey!==curFromNodeKey){if(matchingFromEl=fromNodesLookup[curToNodeKey]){if(fromNextSibling===matchingFromEl){isCompatible=false}else{fromEl.insertBefore(matchingFromEl,curFromNodeChild);if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=matchingFromEl;curFromNodeKey=getNodeKey(curFromNodeChild)}}else{isCompatible=false}}}else if(curFromNodeKey){isCompatible=false}isCompatible=isCompatible!==false&&compareNodeNames(curFromNodeChild,curToNodeChild);if(isCompatible){morphEl(curFromNodeChild,curToNodeChild)}}else if(curFromNodeType===TEXT_NODE||curFromNodeType==COMMENT_NODE){isCompatible=true;if(curFromNodeChild.nodeValue!==curToNodeChild.nodeValue){curFromNodeChild.nodeValue=curToNodeChild.nodeValue}}}if(isCompatible){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}if(curToNodeKey&&(matchingFromEl=fromNodesLookup[curToNodeKey])&&compareNodeNames(matchingFromEl,curToNodeChild)){if(!skipFrom){addChild(fromEl,matchingFromEl)}morphEl(matchingFromEl,curToNodeChild)}else{var onBeforeNodeAddedResult=onBeforeNodeAdded(curToNodeChild);if(onBeforeNodeAddedResult!==false){if(onBeforeNodeAddedResult){curToNodeChild=onBeforeNodeAddedResult}if(curToNodeChild.actualize){curToNodeChild=curToNodeChild.actualize(fromEl.ownerDocument||doc)}addChild(fromEl,curToNodeChild);handleNodeAdded(curToNodeChild)}}curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling}cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey);var specialElHandler=specialElHandlers[fromEl.nodeName];if(specialElHandler){specialElHandler(fromEl,toEl)}}var morphedNode=fromNode;var morphedNodeType=morphedNode.nodeType;var toNodeType=toNode.nodeType;if(!childrenOnly){if(morphedNodeType===ELEMENT_NODE){if(toNodeType===ELEMENT_NODE){if(!compareNodeNames(fromNode,toNode)){onNodeDiscarded(fromNode);morphedNode=moveChildren(fromNode,createElementNS(toNode.nodeName,toNode.namespaceURI))}}else{morphedNode=toNode}}else if(morphedNodeType===TEXT_NODE||morphedNodeType===COMMENT_NODE){if(toNodeType===morphedNodeType){if(morphedNode.nodeValue!==toNode.nodeValue){morphedNode.nodeValue=toNode.nodeValue}return morphedNode}else{morphedNode=toNode}}}if(morphedNode===toNode){onNodeDiscarded(fromNode)}else{if(toNode.isSameNode&&toNode.isSameNode(morphedNode)){return}morphEl(morphedNode,toNode,childrenOnly);if(keyedRemovalList){for(var i=0,len=keyedRemovalList.length;i<len;i++){var elToRemove=fromNodesLookup[keyedRemovalList[i]];if(elToRemove){removeNode(elToRemove,elToRemove.parentNode,false)}}}}if(!childrenOnly&&morphedNode!==fromNode&&fromNode.parentNode){if(morphedNode.actualize){morphedNode=morphedNode.actualize(fromNode.ownerDocument||doc)}fromNode.parentNode.replaceChild(morphedNode,fromNode)}return morphedNode}}var morphdom=morphdomFactory(morphAttrs);return morphdom});
@@ -1145,6 +1235,18 @@ if(SAMPLE){ /* t009, t014: no photos of this house in sample mode or a product b
   Object.keys(SURFACE).forEach((k,n)=>{if(typeof SURFACE[k]==="string"&&/^img\//.test(SURFACE[k])) SURFACE[k]=neutralArt(n);});
 }
 /* ---------- text: Robin's no dash rule, applied at render; stored data stays as filed ---------- */
+/* v0.54.0: the database's and sign in service's own error words, said plainly. Unknown messages still show, as a sentence. */
+function plainErr(m){ m=String((m&&m.message)||m||"");
+  if(/not authori[sz]ed/i.test(m)&&/email|address/i.test(m)) return "HomeHub cannot email this address yet. Try again later.";
+  if(/rate limit|too many|security purposes|\b429\b/i.test(m)) return "Too many tries just now. Wait a few minutes, then try again.";
+  if(/failed to fetch|networkerror|network request|load failed|timed? ?out|offline/i.test(m)) return "No connection just now. Check the internet, then try again.";
+  if(/jwt|not authenticated|auth session missing|refresh token|^sign in first$/i.test(m)) return "You are signed out. Sign in again, then try again.";
+  if(/row-level security|permission denied|\b42501\b/i.test(m)) return "This house does not let you do that.";
+  const pw=m.match(/password should (?:be at least|contain at least) (\d+)/i); if(pw) return `Pick a longer password, at least ${pw[1]} characters.`;
+  if(/password/i.test(m)&&/weak|pwned|leaked|compromised|known to be/i.test(m)) return "That password is too easy to guess. Pick another one.";
+  if(/invalid format|unable to validate email|invalid email/i.test(m)) return "That email address does not look right.";
+  let s=cl(m).trim().replace(/;\s+(\w)/g,(x,c)=>". "+c.toUpperCase()); if(!s) return "Something went wrong. Try again in a moment.";
+  s=s.charAt(0).toUpperCase()+s.slice(1); return /[.!?]$/.test(s)?s:s+"."; }
 function cl(s){
   if(s==null) return "";
   s=String(s);
@@ -1242,7 +1344,7 @@ function stageStamp(i){
 function emptyHousehold(){
   const t=new Date(), at=t.toISOString(), day=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
   const C={}; COLS.forEach(c=>C[c]=[]);
-  C.members=[{id:1,name:"You",relation:"You",sort_order:1,notes:"Placeholder for a new household's first member."}];
+  C.members=[{id:1,name:"You",relation:"You",sort_order:1,notes:""}];
   C.hub=[{_id:"meta",schema:1,seeded_at:day,seed_source:"New household (empty house)",expected:{members:1,rooms:0,items:0}}];
   return {example:true,label:"a new household",note:"An empty house for a new household's first run. No records yet.",collections:C};
 }
@@ -1321,7 +1423,7 @@ const CFO=(()=>{
   const keep=(ok,v)=>{if(!ok){rejected++;return null;}return v;};
   return {
     status(){ const x=doc();
-      if(!x) return {ok:false,why:"No CFO snapshot has been imported yet."};
+      if(!x) return {ok:false,why:"Your money helper has not sent a money picture yet."};
       if(x.status!=="ok"||!snap()) return {ok:false,why:x.reason||"The last money picture did not pass its check.",checked_at:x.checked_at||null};
       return {ok:true,sample:SAMPLE,written_at:snap().written_at||null,imported_at:x.imported_at||null,commit:x.commit||null,note:snap().note||""}; },
     vault(){ const s=snap(); const v=s&&s.vault; if(!v) return null;
@@ -1374,6 +1476,10 @@ async function boot(){
   if(window.HOMEHUB_SUPABASE) ["agent_proposals","agent_lessons","agent_changes"].forEach(c=>{ S[c]=S[c]||[];
     db.collection(c).onSnapshot(snap=>{ S[c]=snap.docs.map(x=>Object.assign({},x.data(),{_id:x.id})); schedule(); },()=>{}); });
 }
+/* v0.53.0: one tap install on Android. Chrome offers the page its own install prompt; HomeHub keeps it and shows an
+   Install button where it tells people how to add it, instead of sending them into Chrome's menu. */
+let installEvt=null; try{ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; schedule(); }); addEventListener("appinstalled",()=>{ installEvt=null; schedule(); }); }catch(e){}
+const installBtn=(cls)=>installEvt?`<button class="btn${cls?" "+cls:""}" type="button" data-act="install">Install HomeHub</button>`:"";
 let rq=null; function schedule(){ if(rq) return; rq=requestAnimationFrame(()=>{rq=null;render();}); }
 
 /* a short note with one action, such as Undo (v0.22.0) */
@@ -1423,7 +1529,7 @@ function stageGroups(list,opts){
     out+= (s==="cut"||(s==="bought"&&opts.foldBought))?`<details class="stage-group"><summary class="stage-label"><h3>${l}</h3><span class="micro">${L.length}</span></summary>${body}</details>`
       :`<div class="stage-group"><div class="stage-label"><h3>${l}</h3><span class="micro">${L.length}</span></div>${body}</div>`;
   });
-  return out||`<div class="empty"><b>Nothing filed here yet.</b><span>Drop a find in with Add, or send it to Atlas.</span></div>`;
+  return out||`<div class="empty"><b>Nothing filed here yet.</b><span>Add a find with + Add, or ask your agent to.</span></div>`;
 }
 /* painted scenes: wallpapered walls with an arched doorway, in the jewel palette of the reference thumbnails */
 /* painted doors and prints, drawn like the household's paintings: flat color, thin espresso line, lamplight */
@@ -1477,6 +1583,13 @@ function roomDoors(){
 /* ---------- views ---------- */
 const V={};
 
+/* v0.54.0: a short note after an update, shown once on the foyer. Someone opening HomeHub for the first time never sees
+   it: their first open only records the version. */
+const WHATS_NEW=["HomeHub opens faster and is lighter on your phone, and typing no longer zooms the page on iPhone.","A Help page with common questions and a Tell us box, in More.","Change your sign in email in the Office. On Android, install the app with one tap.","A calmer look: shorter curtains, warm lights, and red only where something needs you."];
+function whatsNew(){ if(!HOSTED||window.HOMEHUB_SAMPLE===true) return ""; let s=null, old=false; try{ s=localStorage.getItem("hh-seen-ver"); old=!!(window.HOMEHUB_RETURNING||localStorage.getItem("hh-gtour-done")); }catch(e){}
+  if(s==null&&!old){ try{localStorage.setItem("hh-seen-ver",APP_VERSION);}catch(e){} return ""; }
+  if(s===APP_VERSION) return "";
+  return `<section class="sec" aria-label="What is new"><div class="panel whatsnew"><span class="eyebrow">New in HomeHub ${esc(APP_VERSION)}</span><ul class="small">${WHATS_NEW.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="btns"><button class="btn ghost" type="button" data-act="whatsnewok">Got it</button></div></div></section>`; }
 V.foyer=()=>{
   const mem=S.members.slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
   const live=S.items.filter(i=>i.status!=="cut");
@@ -1487,7 +1600,7 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${glimpseHTML()}${nextUp()}${pathHTML()}${myAgentBar()||noAgentBar()}${awayCard()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${whatsNew()}${glimpseHTML()}${nextUp()}${pathHTML()}${myAgentBar()||noAgentBar()}${awayCard()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   if(realOf(S.items).length||CFO.vault()||lr) html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
@@ -1526,9 +1639,9 @@ function deskCard(o){
 V.paintings=()=>{
   const fr=hub("meta")?.foyer_room_id; const Q=S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).sort((a,b)=>((String(b.room_id)===String(fr))-(String(a.room_id)===String(fr)))||((a.zone_id!=null)-(b.zone_id!=null))||photoKey(b).localeCompare(photoKey(a)));
   const M=S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))&&cover(i.room_id));
-  let h=`<section class="sec"><span class="eyebrow">the studio</span><h1>Gemini desk</h1><p class="muted">Each card is one painting: copy the prompt into Gemini with the photo, then drop the result back here.</p></section>${paintStatus()}`;
+  let h=`<section class="sec"><span class="eyebrow">Room paintings</span><h1>Paint your rooms</h1><p class="muted">Each card is one painting. Copy its prompt into Gemini with the photo, then drop the painting Gemini makes back here.</p></section>${paintStatus()}`;
   /* The two style paintings are this household's own; sample mode and product builds leave the block out (t009). */
-  if(SAMPLE) h+=`<div class="callout"><span class="small">Each household makes its own HomeHub Studio Gem from its own style paintings. The sample household has none.</span></div>`;
+  if(SAMPLE) h+=`<div class="callout"><span class="small">Each household sets up its own painting helper in Gemini once, from its own style paintings. The sample household has none.</span></div>`;
   else h+=`<details class="panel"><summary><h3 style="display:inline">One time: make the HomeHub Studio Gem</h3> <span class="micro">so every prompt stays short</span></summary>
     <div class="sec" style="margin-top:12px;gap:10px"><span class="small">In the Gemini app, open Gems, then New Gem. Name it HomeHub Studio, paste these instructions, and add the two style paintings as files.</span>
     <div class="field"><label for="gemrules">Instructions</label><textarea id="gemrules" readonly style="min-height:180px">${esc(GEM_RULES)}</textarea></div>
@@ -1578,7 +1691,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.47.0";
+const APP_VERSION="0.56.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1735,7 +1848,10 @@ function securityCard(){ if(!HOSTED) return ""; const m=userMeta(), pk=!!(window
    ${pk?`<button class="btn red" type="button" data-act="pkon" style="align-self:flex-start">${m.has_passkey?"Add this phone too":"Turn on "+esc(faceWord())}</button>`:""}</div>
    <form class="panel" data-form="setpass" autocomplete="on"><input type="email" autocomplete="username" value="${esc(window.HOMEHUB_USER_EMAIL||"")}" readonly hidden>
    <div class="field"><label for="newpass">${m.has_password?"Change your password":"Save a password, so you never need an emailed link"}</label><input type="password" id="newpass" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
-   <div class="btns"><button class="btn" type="submit">Save password</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form></section>`; }
+   <div class="btns"><button class="btn" type="submit">Save password</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form>
+   <form class="panel" data-form="setemail" autocomplete="off"><div class="field"><label for="newemail">Change your email</label><input type="email" id="newemail" autocomplete="email" placeholder="Your new email address"></div>
+   <p class="micro">A link goes to the new address. Your sign in email changes once you open it; until then, keep using this one.</p>
+   <div class="btns"><button class="btn" type="submit">Send the link</button></div></form></section>`; }
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* Your data (v0.12.0, Robin, Dec 3, 2026: legal pages and delete my data before a public publish). Save a copy, leave a house,
@@ -1981,8 +2097,38 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"bells",n:"IV",t:"Reminders and sign in",sub:"The house's habits, rings and signing in",html:rhythmCard()+pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
   {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+tomoMakeCard()+(SAMPLE?"":learnedCard())+weatherCard()+soundCard()+motionCard()+improveCard()+versionCard()},
-  {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()}
+  {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()},
+  {k:"help",n:"VIII",t:"Help",sub:"Common questions, and a note to the team",html:helpCard()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
+/* Help and feedback (v0.50.0, from the new user audit: a real product needs answers and a way to reach the team). The
+   common questions point to where each thing lives. Tell us saves a note in the feedback table (setup/feedback.sql):
+   signed in people only, each reads back only their own, nothing about the house goes with it but the page name and
+   version if they leave that box ticked. SUPPORT_EMAIL stays empty until the owner picks a contact address. */
+const SUPPORT_EMAIL="";
+const HELP_QA=[
+ ["How do I get started?","Tap Tomo in the foyer and pick up setup where you left off. Every page that is still empty has a button to fill it, by hand or with your assistant."],
+ ["How do I invite someone to my house?","Office, then Houses and people, then Make an invite link. Send them the link; they make their own account and land in your house."],
+ ["Can HomeHub spend or move my money?","No. HomeHub never pays, orders or moves money. The Piggy Bank only shows figures, each with where it came from and when."],
+ ["Who can see my house?","Only the people you invite, each signing in with their own account. For more, start a private house: it is locked with a key only your household holds."],
+ ["How do I connect my AI assistant?","Office, then Agents. Pick your app and follow the steps; it asks you first before it changes anything, and you can undo any change it makes."],
+ ["How do I put HomeHub on my phone's home screen?","iPhone: open it in Safari, tap Share, then Add to Home Screen. Android: in Chrome, tap the three dots, then Install app."],
+ ["I forgot my password.","Sign out, then on the sign in screen type your email and tap Forgot your password. Open the link on the same phone and choose a new one."],
+ ["How do I get my data out, or delete everything?","Office, then The vault. Save a copy of this house keeps everything in one file. Delete my account erases your sign in and every house only you live in."],
+];
+function feedbackForm(){
+  if(!HOSTED||!window.HOMEHUB_SB||window.HOMEHUB_SAMPLE===true) return `<div class="callout"><span class="small">Tell us works in your own HomeHub, once you are signed in. In this sample house, nothing is sent.</span></div>`;
+  return `<form class="panel" data-form="feedback" autocomplete="off"><b>Tell us</b><p class="small">Something broken, confusing, or an idea. The people who build HomeHub read every note.</p>
+   <div class="field"><label for="fbkind">What is it about?</label><select id="fbkind"><option value="broken">Something is broken</option><option value="confusing">Something is confusing</option><option value="idea">An idea</option><option value="other">Something else</option></select></div>
+   <div class="field"><label for="fbbody">What happened?</label><textarea id="fbbody" rows="5" maxlength="4000" placeholder="What you tapped, what you expected, and what happened instead"></textarea></div>
+   <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fbctx" checked> Include which page I came from and the app version. Nothing from inside your house is sent.</label>
+   <div class="btns"><button class="btn red" type="submit">Send it</button></div></form>`; }
+let helpFrom=""; addEventListener("hashchange",e=>{ if(/^#help/.test(location.hash)){ const o=String(e.oldURL||""); helpFrom=o.includes("#")?o.slice(o.indexOf("#")+1).split("?")[0]:"foyer"; } });
+V.help=()=>`<section class="sec"><span class="eyebrow">Help</span><h1>How can I help?</h1><p class="muted">Answers to what people ask most, and a way to tell the team what is wrong.</p></section>
+ <section class="sec"><div class="sec-head"><h2>Common questions</h2></div><div class="rows">${HELP_QA.map(([q,a])=>`<details class="panel"><summary><b>${esc(q)}</b></summary><p class="small" style="margin:8px 0 0">${esc(a)}</p></details>`).join("")}</div></section>
+ <section class="sec"><div class="sec-head"><h2>Still stuck?</h2></div>${feedbackForm()}
+ ${SUPPORT_EMAIL?`<p class="small">Or email <a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>.</p>`:""}
+ <p class="small muted"><a href="trust.html">What the house never does</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></section>`;
+function helpCard(){ return `<div class="panel"><b class="small">Help and feedback</b><p class="small">Common questions, and a note to the team when something is broken or confusing.</p><div class="btns"><a class="btn" href="#help">Open help</a>${installBtn()}</div></div>`; }
 function workshopGrid(){ return `<section class="office">${[["#paintings","Studio desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting to be painted.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","Checks the house against its own rules.","--accent:var(--green)"],["#actions","Actions","How a connected assistant works with the house.","--accent:var(--oxblood)"],["#inspo","Ideas shelf","Photos saved before they become items.","--accent:var(--rose)"]].filter(([h])=>!HOSTED||h==="#refresh"||h==="#inspo").map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
 function officeTab(a,CH){ const want=a||ls.get("hh-office-tab")||(CH[0]&&CH[0].badge?"waiting":""); return (CH.find(c=>c.k===want)||CH[0]).k; }
 V.office=(a)=>{ const CH=OFFICE_CH(), cur=officeTab(a,CH), hn=(window.HOMEHUB_HOUSEHOLD||{}).name||hub("household")?.name;
@@ -2093,7 +2239,7 @@ function roomPhotosBlock(r,Z){
   const P=photosOf(r.id); const zoneOpts=`<option value="">Whole room</option>`+Z.map(z=>`<option value="${z.id}">${T(z.name)}</option>`).join("");
   const figs=P.map(x=>{const zn=x.zone_id!=null?cl(zone(x.zone_id)?.name||""):"Whole room";
     const status=x.kind==="painting"?(/gemini/i.test(x.source||"")?"painted by Gemini":/HomeHub by Claude/.test(x.source||"")?"quick sketch":"painting")+(x.from_photo_id!=null?", from photo "+x.from_photo_id:", from a description of the room"):painting&&painting.pid===x._id?"sketching it now":x.painting==="requested"||x.painting==="sent"?"waiting on the studio desk":x.painting==="done"?"photo, painted":"photo";
-    return `<figure><div class="${x.kind!=="painting"?"lit":""}" style="position:relative">${coverImg(x)}</div><figcaption><b>${T(x.angle||"Untitled angle")}</b><span class="micro">${esc(zn)} · ${esc(status)}${x.created_at?" · "+esc(fd(x.created_at)):""}</span>${x.kind!=="painting"?`<span class="btns">${x.painting!=="requested"&&x.painting!=="sent"?`<button class="btn red" style="padding:5px 12px" data-act="paintreq" data-pid="${esc(x._id)}">${x.painting==="done"?"Paint it again":"Paint it"}</button>`:`<a class="btn red" style="padding:5px 12px" href="#paintings">Open the studio desk</a>`}<button class="btn ghost" style="padding:5px 12px" data-act="paintnow" data-pid="${esc(x._id)}" ${painting?"disabled":""}>Quick sketch</button></span>`:""}</figcaption></figure>`}).join("");
+    return `<figure><div class="${x.kind!=="painting"?"lit":""}" style="position:relative">${coverImg(x)}</div><figcaption><b>${T(x.angle||"Untitled angle")}</b><span class="micro">${esc(zn)} · ${esc(status)}${x.created_at?" · "+esc(fd(x.created_at)):""}</span>${x.kind!=="painting"?`<span class="btns">${x.painting!=="requested"&&x.painting!=="sent"?`<button class="btn red" style="padding:5px 12px" data-act="paintreq" data-pid="${esc(x._id)}">${x.painting==="done"?"Paint it again":"Paint it"}</button>`:`<a class="btn red" style="padding:5px 12px" href="#paintings">Paint it with Gemini</a>`}<button class="btn ghost" style="padding:5px 12px" data-act="paintnow" data-pid="${esc(x._id)}" ${painting?"disabled":""}>Quick sketch</button></span>`:""}</figcaption></figure>`}).join("");
   return `<section class="sec">${paintStatus()}<div class="sec-head"><h2>The room as it really is</h2><span class="micro">${P.length} photo${P.length===1?"":"s"} · newest one becomes the cover</span></div>
    ${P.length?`<div class="mock">${figs}</div>`:`<div class="empty"><b>No photos of this room yet.</b><span>Add one below and it becomes this room's cover, and its door in the foyer.</span></div>`}
    <form class="panel" data-form="roomphoto" data-rid="${r.id}"><h3>Add a photo of this room</h3><div class="form"><div class="field"><label for="rpfile">Photo</label><input type="file" id="rpfile" accept="image/*" required></div><div class="field"><label for="rpangle">Angle</label><input type="text" id="rpangle" placeholder="From the doorway"></div>${Z.length?`<div class="field"><label for="rpzone">Zone</label><select id="rpzone">${zoneOpts}</select></div>`:""}</div>
@@ -2563,7 +2709,7 @@ V.member=(id)=>{
   const myN=hh?[]:(S.item_notes||[]).filter(n=>String(n.member_id)===String(id)).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,8);
   const mine=`<section class="grid2"><div class="sec"><div class="sec-head"><h2>${hh?"Shared tasks":"My tasks"}</h2><a class="micro" href="#tasks">All tasks</a></div>${myT.length?`<div class="rows">${myT.map(x=>taskRow(x,false)).join("")}</div>`:`<div class="empty"><b>No open tasks ${hh?"for the whole household":"for "+esc(cl(m.name))}.</b></div>`}</div>
    ${hh?"":`<div class="sec"><div class="sec-head"><h2>My notes</h2><span class="micro">${myN.length}</span></div>${myN.length?`<div class="rows">${myN.map(n=>`<a class="row" href="#item-${n.item_id}"><span class="r-main"><span class="small">${T(n.text)}</span><span class="micro">On ${T(by("items",n.item_id)?.name||"an item")} · ${esc(fd(n.at))}</span></span></a>`).join("")}</div>`:`<div class="empty"><b>No notes on items yet.</b></div>`}</div>`}</section>`;
-  return `<section class="sec"><span class="eyebrow">${hh?"Shared":T(m.relation)}</span><span class="hello">${hh?"Household":esc(cl(m.name))}</span>${m?.notes?`<p class="muted">${T(m.notes)}</p>`:""}</section>
+  return `<section class="sec"><span class="eyebrow">${hh?"Shared":T(m.relation)}</span><span class="hello">${hh?"Household":esc(cl(m.name))}</span>${m?.notes&&!/^Placeholder for a new household/.test(m.notes)?`<p class="muted">${T(m.notes)}</p>`:""}</section>
   ${mine}<section class="stubs">${totalStub(forL,{bar:"For "+(hh?"the household":cl(m.name)),bar2:"Subtotal"})}</section>
   <section class="sec"><div class="sec-head"><h2>For ${hh?"the household":esc(cl(m.name))}</h2><span class="micro">${forL.length}</span></div>${stageGroups(forL,{foldBought:true})}</section>
   ${fromL.length?`<section class="sec"><div class="sec-head"><h2>Found by ${esc(cl(m.name))} for others</h2><span class="micro">${fromL.length}</span></div>${stageGroups(fromL,{foldBought:true})}</section>`:""}
@@ -2659,7 +2805,8 @@ const KIT_PETS=["pet-red","pet-green","pet-gold","pet-blue"];
 const kitSrc=n=>DRESS.urls[n]||"kit/"+n+".webp"; /* v0.43.0: a dressed picture of Tomo when he wears something */
 function kitImg(k,size,cls){const n=KIT_ICON[k]||k; return `<img class="kit ${cls||""}" src="${kitSrc(n)}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;}
 const ROOM_ICON={kitchen:'<path d="M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z M3 11h18 M9 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4"/>',bathroom:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M6 12V6a2 2 0 0 1 4 0 M8 19l-1 2 M16 19l1 2"/>',gym:'<path d="M3 10v4 M6 8v8 M18 8v8 M21 10v4 M6 12h12"/>',bedroom:'<path d="M15 4a7 7 0 1 0 5 12A8 8 0 0 1 15 4z"/>',living:'<path d="M4 13v-2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2 M3 13h18v4H3z M5 17v2 M19 17v2"/>',office:'<path d="M4 6h16v10H4z M9 20h6 M12 16v4"/>',lab:'<path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',bank:'<path d="M5 11a7 6 0 0 1 14 0v4H5z M8 15v3 M16 15v3 M12 7V5"/>',garden:'<path d="M12 21V11 M12 11c-4 0-6-3-6-7 4 0 6 3 6 7z M12 14c3 0 5-2 5-5-3 0-5 2-5 5z"/>',pets:'<path d="M7 14c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5z M7 9a1.5 2 0 1 0 0 .1 M17 9a1.5 2 0 1 0 0 .1 M10 6a1.5 2 0 1 0 0 .1 M14 6a1.5 2 0 1 0 0 .1"/>',tasks:'<path d="M5 5h14v14H5z M8 12l3 3 5-6"/>',door:'<path d="M6 21V4h12v17 M15 12h.01 M3 21h18"/>',care:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',agents:'<path d="M6 14a6 6 0 0 1 12 0v3H6z M9 12h.01 M15 12h.01 M8 8 6 5 M16 8l2-3"/>',owned:'<path d="M4 8l8-4 8 4v10l-8 4-8-4z M4 8l8 4 8-4 M12 12v10"/>',maint:'<path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>'};
-const NOREN_COLORS=["#2f3f5c","#6b2b22","#3f5a3c","#5a3d2a","#3b3050","#6a5122","#2d4a4a"];
+/* v0.52.0: one family of muted earth tones (was navy, rust, green, brown, violet, mustard and teal) */
+const NOREN_COLORS=["#4a3a2e","#3f3a30","#4a3430","#3d3430","#46402f","#42342b","#3b3531"];
 function iconFor(k){return `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ROOM_ICON[k]||ROOM_ICON.door}</svg>`;}
 /* doors (v0.7.0, Robin, Dec 3, 2026: bring back the art of the household's own rooms in the curtains, chosen for that spot,
    and walk into the full room on tap). A room with a painting or photo shows it through the curtain, cropped to the door
@@ -2732,7 +2879,7 @@ const calBtn=()=>`<button class="btn ghost" type="button" data-act="icsout">Add 
 function seasonLayer(){ const m=Number(new Date().toLocaleDateString("en-US",{month:"numeric",timeZone:TZ})), w=wxNow(), wet=w&&(WX_RAIN.has(w.code)||WX_SNOW.has(w.code)||WX_STORM.has(w.code)), T0=tod();
   const n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join("");
   let out="";
-  if(m===12) out+=`<div class="ssn ssn-lights" aria-hidden="true">${n(26,i=>`<i style="left:${2+i*3.8}%;top:${10+Math.round(14*Math.sin(i/25*Math.PI))}px;--h:${[38,8,145,48,200][i%5]};animation-delay:-${(i*7)%30/10}s"></i>`)}</div>`;
+  if(m===12) out+=`<div class="ssn ssn-lights" aria-hidden="true">${n(18,i=>`<i style="left:${3+i*5.5}%;top:${10+Math.round(14*Math.sin(i/17*Math.PI))}px;--h:${[40,30,46,24,36][i%5]};animation-delay:-${(i*7)%30/10}s"></i>`)}</div>`;
   if(m===1||m===2) out+=`<div class="ssn ssn-frost" aria-hidden="true"></div>`;
   if(wet) return out;
   if(m>=3&&m<=5) out+=`<div class="ssn ssn-petals" aria-hidden="true">${n(14,i=>`<i style="left:${(i*41)%100}%;animation-duration:${14+(i*5)%10}s;animation-delay:-${(i*9)%20}s"></i>`)}</div>`;
@@ -2792,10 +2939,10 @@ function weNeedCard(){ const N=S.next_run.filter(x=>x.status!=="done").sort((a,b
    what is due, plants to water, and the we need list, each done with one tap, without leaving the foyer. */
 let todayOpen=false, quickOpen=false, moreOpen=false;
 /* the phone bar's More (v0.27.0): a small card above the bar with the rest of the house */
-const MORE_VIEWS=["cart","office","today","close","letter"];
+const MORE_VIEWS=["cart","office","today","close","letter","help"];
 function moreMenuHTML(){ if(!moreOpen) return ""; const cur=route().v;
   const row=(h,ic,l,sub)=>`<a href="#${h}" data-act="moreclose"${cur===h?' aria-current="page"':""}>${kitImg(ic,30,"mmk").replace('loading="lazy"','loading="eager"')}<span><b>${l}</b><span class="micro">${sub}</span></span></a>`;
-  return `<div class="mm-veil" data-act="moreclose"></div><nav class="mm" aria-label="More">${row("cart","cart","Cart","What to buy")}${row("today","tasks","Today","Due and done")}${row("office","office","Office","Settings and the book")}${row("close","guide-sleep","Close the house","Wind down for the night")}</nav>`; }
+  return `<div class="mm-veil" data-act="moreclose"></div><nav class="mm" aria-label="More">${row("cart","cart","Cart","What to buy")}${row("today","tasks","Today","Due and done")}${row("office","office","Office","Settings and the book")}${row("close","guide-sleep","Close the house","Wind down for the night")}${row("help","guide-letter","Help","Questions and feedback")}</nav>`; }
 /* quick add (v0.26.0): on phones the centred + opens this sheet under the thumb. One line, a place for it, Send. The same
    filing as the foyer's drop box; the full find form is one tap further. */
 function quickSheetHTML(){ if(!quickOpen) return ""; const ai=!!(sampleFn||window.claude?.use);
@@ -3068,11 +3215,11 @@ function sceneHTML(fc,names){
   const A=agentRoster();
   const pets=A.slice(0,5).map(a=>`<div class="scpet"><button class="scpetbtn" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}" aria-label="${esc(a.name)}">${agentPet(a,48)}</button>${petOpen===a.key?`<div class="bubble small" role="status"><b>${esc(a.name)}</b><span>${esc(a.doing||AGENT_WORD[a.status])}</span>${a.at?`<span class="micro">${esc(fd(a.at))}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("");
   return `<section class="scene tod-${T0}" aria-label="The foyer">
-    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="scene-art">${(()=>{ try{ const u=fc&&String(fc.url).length<1500&&!/^data:/.test(fc.url)?fc.url:SURFACE.foyer; if(localStorage.getItem("hh-foyer-art")!==u) localStorage.setItem("hh-foyer-art",u); }catch(e){} return ""; })()}${fc?coverImg(fc,"scene-img").replace(' loading="lazy"',' fetchpriority="high"').replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="" fetchpriority="high">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span>${wxChip()}</div>
-    <a class="sc-board" id="scn-board" href="#today" data-act="todaysheet" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
+    <a class="sc-board" id="scn-board" href="#today" data-act="todaysheet" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due${due?"":" clear"}">${due?due+" due":"All clear"}</span></a>
     <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}<img class="art-hang" src="kit/basket-hanging.webp" alt="" onload="this.closest('.sc-drop').classList.add('painted')" onerror="this.remove()"></span><b>Add receipt</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
-    ${(L=>`<a class="sc-level" id="scn-level" href="#level" aria-label="House set up: ${L.pct} percent"><img class="art-plaque" src="kit/plaque.webp" alt="" onload="this.parentNode.classList.add('painted')" onerror="this.remove()"><span class="micro">Set up</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${Math.max(2,L.pct)}%"></i></div></a>`)(houseLevel())}
+    ${(L=>`<a class="sc-level${L.pct?"":" start"}" id="scn-level" href="#level" aria-label="${L.pct?`House set up: ${L.pct} percent`:"Start setting up your house"}"><img class="art-plaque" src="kit/plaque.webp" alt="" onload="this.parentNode.classList.add('painted')" onerror="this.remove()">${L.pct?`<span class="micro">Set up</span><b class="num">${L.pct}%</b><div class="fbar"><i style="width:${L.pct}%"></i></div>`:`<span class="micro">Your house</span><b>Start here</b>`}</a>`)(houseLevel())}
     ${guideHTML()}
     ${norenRow()}
   </section>`;}
@@ -3168,7 +3315,7 @@ const bankDetail=()=>{
   const mk=monthKey(); const B=CFO.budgets(mk); const bills=CFO.bills();
   const monthName=new Date(mk+"-15T12:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const refill=hub("vault")?.decision_note;
-  let h=`<section class="hero" style="min-height:220px"><img src="${SURFACE.bank}" alt=""><div class="hero-in"><span class="micro">Off the Foyer · read only, always</span><h1>Piggy Bank</h1></div></section>`;
+  let h=`<section class="hero" style="min-height:220px"><img src="${SURFACE.bank}" alt=""><div class="hero-in"><span class="micro">Off the Foyer · read only, always</span><h2 class="hero-h">Piggy Bank</h2></div></section>`;
   h+=`<section class="sec"><div class="sec-head"><h2>Savings vault</h2><span class="micro">${vault?esc(vault.label||"Savings account"):"No figure yet"}</span></div><div class="stubs">
    ${stub({bar:"Vault balance",bar2:vault?("as of "+fd(vault.as_of)):"unknown",label:"Saved",fig:bal==null?unknownFig:money(bal),note:vault?`Source: ${esc(vault.source)}`:`${esc(MoneyWho())} has not sent a savings figure${st.ok?"":" yet"}, so none is shown.`,stamp:bal==null?"Unknown":bal===0?"Empty":"Vault",tear:bal==null?"":`${pct}% funded`})}
    ${stub({bar:"Whole home",bar2:"Still needed",label:"Still needed",fig:bal==null?unknownFig:(needLo===needHi?money(needHi):`${money(needLo)}<small> to </small>${money(needHi)}`),note:`Against the whole home total of ${esc(moneyR(t.lo,t.hi))}${bal==null?", with the vault unknown":""}. Percent funded is figured against the high end.`,stamp:"Saving",tear:`${t.n} items`})}</div>
@@ -3593,8 +3740,8 @@ function addFlowHTML(){ const me=meId();
      <label class="qs-tile" for="aimg"><b>Add a photo of it</b><span class="micro">Optional. The product only, never people.</span></label><input type="file" id="aimg" class="sr" accept="image/*">`)}
    ${step(1,`${roomChips}<select id="aroom" class="sr" tabindex="-1" aria-hidden="true"><option value=""></option>${S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("")}</select>
      ${S.zones.length?`<label class="micro" for="azone">A part of the room (optional)</label><select id="azone" class="step-in">${zoneOpts}</select>`:`<select id="azone" class="sr" tabindex="-1" aria-hidden="true"><option value=""></option></select>`}`)}
-   ${step(2,`<div class="amt-in"><span aria-hidden="true">$</span><input id="alo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Leave blank if you do not know"></div>
-     <details class="micro"><summary>It comes in a range</summary><div class="amt-in sm"><span aria-hidden="true">up to $</span><input id="ahi" type="number" inputmode="decimal" step="0.01" min="0"></div></details>
+   ${step(2,`<div class="amt-in"><span aria-hidden="true">$</span><input id="alo" aria-label="Price in dollars" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Leave blank if you do not know"></div>
+     <details class="micro"><summary>It comes in a range</summary><div class="amt-in sm"><span aria-hidden="true">up to $</span><input id="ahi" aria-label="Highest price in dollars" type="number" inputmode="decimal" step="0.01" min="0"></div></details>
      <div class="qs-chips" role="radiogroup" aria-label="Paid from"><label class="qs-chip"><input type="radio" name="afundr" value="household" checked data-act="addfund"><span>Household money</span></label><label class="qs-chip"><input type="radio" name="afundr" value="gift_card" data-act="addfund"><span>A gift card</span></label></div>
      <input type="hidden" id="afund" value="household"><input type="hidden" id="apn" value="">`)}
    ${step(3,`<label class="micro" for="aurl">A shop link (optional)</label><input id="aurl" class="step-in" type="url" placeholder="https://">
@@ -4027,7 +4174,7 @@ V.agents=()=>{
   ${HOSTED?`<section class="panel"><h3>Connect your agent</h3><p class="small">Give an agent its own key in the Office. Its changes carry its name and a reason.</p><div class="btns"><a class="btn red" href="#office">Connect an agent</a></div></section>`:`<section class="panel"><h3>Teach your agent</h3><p class="small">Paste this to any agent you use so it knows how to keep the house up to date.</p><div class="field"><label for="teach">Note for your agent</label><textarea id="teach" readonly rows="7">${esc(TEACH_NOTE)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(TEACH_NOTE)}">Copy the note</button></div></section>`}`;
 };
 /* ---------- search and jump (t049), home from anywhere (t050) ---------- */
-const PAGES=[["foyer","The Foyer"],["today","Today"],["review","Weekly review"],["agents","Agents"],["owned","What we own"],["tasks","Household tasks"],["maintenance","Home maintenance"],["care","Care"],["rooms","Rooms"],["cart","Cart"],["cart-decisions","Decisions"],["bank","Piggy Bank"],["garden","Garden"],["pets","Pets"],["inspo","Ideas shelf"],["add","Add a want"],["refresh","Price refresh"],["paintings","Paintings"],["office","Office"],["parity","Parity check"]];
+const PAGES=[["foyer","The Foyer"],["today","Today"],["review","Weekly review"],["agents","Agents"],["owned","What we own"],["tasks","Household tasks"],["maintenance","Home maintenance"],["care","Care"],["rooms","Rooms"],["cart","Cart"],["cart-decisions","Decisions"],["bank","Piggy Bank"],["garden","Garden"],["pets","Pets"],["inspo","Ideas shelf"],["add","Add a want"],["refresh","Price refresh"],["paintings","Paintings"],["office","Office"],["help","Help and feedback"],["parity","Parity check"]].filter(([k])=>!(HOSTED&&k==="parity"));
 function findIndex(){const L=[]; const add=(name,kind,href)=>{name=cl(name||""); if(name) L.push({name,kind,href,k:name.toLowerCase()});};
   PAGES.forEach(([h,n])=>add(n,"Page","#"+h)); S.rooms.forEach(r=>add(r.name,"Room","#room-"+r.id));
   S.items.forEach(i=>add(i.name,(STAGE_NAME[i.status]||"Find")+(room(i.room_id)?" · "+cl(room(i.room_id).name):""),"#item-"+i.id));
@@ -4236,7 +4383,9 @@ function pathSteps(){
   if(joinedHouse()&&myUid()) S0.push({k:"me",ch:0,title:"Pick your name",done:S.members.some(x=>x.user_id===myUid()),
     say:"So the house knows it's you, pick your name from the list, or add yourself if you're not on it. Chores you tick and thanks you send then carry your name on every device.",
     body:whoForm()});
-  S0.push({k:"name",ch:0,title:"Give the house a name",done:!!hn||!!(me&&me.name&&me.name!=="You"),
+  /* v0.48.0: done once the person has a name. A hosted house starts as "Our home", so a house name alone used to mark this
+     done and the owner stayed "You" for good. People who joined a house pick their name in the step above. */
+  S0.push({k:"name",ch:0,title:"Your name, and the house's",done:joinedHouse()||!!(me&&me.name&&me.name!=="You"),
     say:"First things first. What do you call this place, and what should I call you? The name hangs over the front door, and I use yours when something is meant for you.",
     body:`<form class="pathform" data-form="pathname"><div class="field"><label for="phn">The house</label><input type="text" id="phn" maxlength="60" value="${esc(hn?cl(hn):"")}" placeholder="The Example home, Apartment 4B, Home"></div>
       <div class="field"><label for="pmn">Your name</label><input type="text" id="pmn" maxlength="40" value="${me&&me.name&&me.name!=="You"?esc(cl(me.name)):""}" placeholder="What I should call you"></div>
@@ -4275,8 +4424,8 @@ function pathSteps(){
     body:firstMsgBox()+`<button class="glink" type="button" data-act="pathmark" data-k="hello">I sent it</button>`});
   if(HOSTED) S0.push({k:"reach",ch:2,title:"Let me reach you",done:ls.get("hh-push")==="1",skip:"Not now",
     say:"Keep HomeHub on your home screen so it opens like any other app, then let me ring you when a chore is due or a plant is thirsty. I keep it quiet: only what is due, nothing else.",
-    body:`${standaloneApp()?"":`<p class="small">${ios?"In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open HomeHub from your home screen and come back to this step.":android?"Using the HomeHub app? You are set. In Chrome, open the menu and tap <b>Install app</b>.":"On your phone, open this page and add it to your home screen."}</p>`}
-      <div class="btns"><button class="btn red" type="button" data-act="pushon">Turn on rings</button><a class="btn" href="#office-bells" data-act="pathclose">Sign in with ${esc(faceWord())}</a></div>`});
+    body:`${standaloneApp()?"":`<p class="small">${ios?"In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open HomeHub from your home screen and come back to this step.":android?(installEvt?"Tap Install HomeHub below, and it opens like any other app.":"Using the HomeHub app? You are set. In Chrome, open the menu and tap <b>Install app</b>."):"On your phone, open this page and add it to your home screen."}</p>`}
+      <div class="btns">${standaloneApp()?"":installBtn()}<button class="btn red" type="button" data-act="pushon">Turn on rings</button><a class="btn" href="#office-bells" data-act="pathclose">Sign in with ${esc(faceWord())}</a></div>`});
   S0.push({k:"money",ch:2,title:"Meet the Piggy Bank",done:CFO.status().ok||!!R.mark.money,skip:"Later",
     say:"The Piggy Bank is your money picture. It fills in two ways. What you spend comes from receipts you add and from I spent money. Savings and bills come from a money keeper: an assistant connected with the Money job. It never touches your accounts and never moves a cent, and every number shows where it came from and when.",
     body:`<div class="btns"><a class="btn red" href="#bank" data-act="pathmark" data-k="money">Open the Piggy Bank</a><a class="btn" href="#spend" data-act="pathmark" data-k="money">I spent money</a></div>`});
@@ -4729,6 +4878,7 @@ V.actions=()=>{
   return `<section class="sec"><span class="eyebrow">For the operating agent</span><h1>Actions</h1><p class="muted">How Claude or Atlas drives this hub through its data store. The same guardrails apply as in the page.</p></section><section class="rows">${A.map(([a,t])=>`<div class="row"><span class="r-main"><b class="small" style="font-family:var(--f-mono)">${esc(a)}</b><span class="small muted">${esc(t)}</span></span></div>`).join("")}</section>`;
 };
 
+const devPages=()=>{ try{ return localStorage.getItem("hh-dev")==="1"; }catch(e){ return false; } };
 function notFound(){return `<div class="empty"><b>That page is not in the house.</b><a href="#foyer">Back to the Foyer</a></div>`;}
 
 /* ---------- router + render ---------- */
@@ -4746,16 +4896,19 @@ function nav(r){
     +(phone?`<a href="#more" class="more" data-act="moremenu" aria-haspopup="true" aria-expanded="${moreOpen}"${moreOn?' aria-current="page"':""}><span class="navk mdots" aria-hidden="true"><i></i><i></i><i></i></span><span>More</span></a>`:"")+`<a class="add" href="#add"${phone?' data-act="quickadd" aria-label="Add"':""}>+ Add</a>`;
 }
 try{matchMedia("(max-width:640px)").addEventListener("change",()=>nav(route()));}catch(e){}
+/* v0.51.0: while the house loads, a quiet stand in instead of the old italic loading line: the foyer shows its last painting */
+function waitShell(r){ let art=SURFACE.foyer; try{ art=localStorage.getItem("hh-foyer-art")||art; }catch(e){}
+  return r&&r.v==="foyer"?`<section class="scene scene-wait" aria-busy="true" aria-label="Loading your house"><div class="scene-art"><img class="scene-img" src="${esc(art)}" alt="" fetchpriority="high"></div></section>`:`<div class="hh-wait" aria-busy="true" aria-label="Loading"><i></i><i></i><i></i></div>`; }
 function render(){
   const view=document.getElementById("view"); const r=route(); setConn(); nav(r);
-  document.body.dataset.view=r.v; if(seen.items&&seen.rooms&&!SAMPLE) applyIdentity(); document.documentElement.style.setProperty("--sbw",(window.innerWidth-document.documentElement.clientWidth)+"px");
+  document.body.dataset.view=r.v; document.body.classList.toggle("calm",!motionOn()); if(seen.items&&seen.rooms&&!SAMPLE) applyIdentity(); document.documentElement.style.setProperty("--sbw",(window.innerWidth-document.documentElement.clientWidth)+"px");
   const ready=seen.items&&seen.rooms;
   if(!ready){
     view.innerHTML=dbState==="absent"?`<div class="empty"><b>The data store is not available in this view.</b><span>Open HomeHub from its claude.ai link while signed in.</span></div>`
       :dbState==="signedout"?`<div class="empty"><b>You are signed out.</b><span>Sign in to open your house, or look around a sample house first.</span><a class="btn ghost" href="demo" style="align-self:flex-start;margin-top:10px">See a sample house</a></div>`
       :dbState==="stale"?`<div class="empty"><b>The house data cannot be reached yet.</b><span>Still trying. A weak signal can take a moment.</span><button class="btn red" type="button" onclick="location.reload()" style="align-self:flex-start;margin-top:10px">Try again</button></div>`
       :dbState==="error"?`<div class="empty"><b>The house could not be opened.</b><span>Reload to try again.</span></div>`
-      :`<div class="loading">Opening the house</div>`;
+      :waitShell(r);
     return;
   }
   /* hosted first run (v0.7.2): a brand new household gets the same welcome and setup as the demo's new house, written to
@@ -4764,8 +4917,15 @@ function render(){
     if(!hostedSeeded&&!S.members.length&&db&&canWrite!==false){ hostedSeeded=true; db.doc("members/1").set({id:1,name:"You",relation:"You",sort_order:1,notes:"The first person in this household."}).catch(()=>{}); } }
   if(!SAMPLE&&!HOSTED&&seen.items&&S.items.length===0&&S.rooms.length===0){view.innerHTML=`<div class="empty"><b>The house is empty.</b><span>Add a room or drop in a receipt to begin.</span></div>`;return;}
   const keep={}; view.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{if(el.type==="file")return; keep[el.id]=el.type==="checkbox"?{c:el.checked}:{v:el.value}});
-  const fn=V[r.v]||V.foyer; let html;
+  /* v0.49.0: the studio's own pages (Actions, Parity check) are not part of a household's house. Hosted houses show them only
+     on a device where hh-dev is set to 1 in local storage. */
+  const fn=(HOSTED&&["actions","parity"].includes(r.v)&&!devPages())?notFound:(V[r.v]||V.foyer); let html;
   try{html=fn(r.a);}catch(e){console.error(e);html=`<div class="empty"><b>This view hit a snag.</b><span>${esc(e.message)}</span></div>`;}
+  /* v0.54.0: every page has one main heading for screen readers, and the browser tab names the page. */
+  { const mm=r.v==="member"?(r.a==="household"?"Household":cl(member(r.a)?.name||"")):"";
+    const hn=hub("household")?.name||(HOSTED&&(window.HOMEHUB_HOUSEHOLD||{}).name)||""; const pt=r.v==="foyer"?(hn?cl(hn):"The Foyer"):mm||(PAGES.find(([k])=>k===r.v)||[])[1]||({letter:"A letter from "+guideName(),spend:"I spent money",room:cl(room(r.a)?.name||"Room"),item:cl((S.items.find(i=>String(i.id)===String(r.a))||{}).name||"A want")})[r.v]||"HomeHub";
+    if(!/<h1[\s>]/.test(html)) html=`<h1 class="sr">${esc(pt)}</h1>`+html;
+    try{ document.title=r.v==="foyer"?"HomeHub":pt+" · HomeHub"; }catch(e){} }
   if(EMPTY_HOUSE||HOSTED){const fl=document.getElementById("floor"),hn=hub("household")?.name; if(fl) fl.textContent=hn?"HomeHub · "+cl(hn):"HomeHub";}
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
   if(r.v!=="foyer") html=pageHint(r)+html;
@@ -4821,7 +4981,10 @@ function dashScan(){
    Starts with the first tap (phones require it). On iPhone it plays as ambient audio: the silent switch mutes it and music
    keeps playing. It pauses when the app goes to the background. The settings live on this device only. ---------- */
 const SND=(()=>{
-  const KEY="hh-sound", DEF={on:true,amb:true,fx:true,vol:.6};
+  const KEY="hh-sound", DEF={on:true,amb:false,fx:true,vol:.6}; /* v0.54.0: room sound starts off everywhere; turn it on in Settings */
+  // v0.51.0: the room sound is made live, note by note, with reverb, which keeps a phone's processor busy for as long as the
+  // app is open. On a phone it now starts off (the small taps and chimes stay on); turn it on in the Office, Sound.
+  try{ if(matchMedia("(pointer: coarse)").matches) DEF.amb=false; }catch(e){}
   const P=Object.assign({},DEF); try{ Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
   const off=!!navigator.webdriver; // the render checks stay silent
   let ctx=null, started=false, bag=null, master=null, ambBus=null, fxBus=null, win=null, ambVerb=null, fxVerb=null, want=null, curKey="";
@@ -5028,10 +5191,14 @@ document.addEventListener("change",e=>{ const el=e.target, a=el&&el.dataset&&el.
 
 /* ---------- events ---------- */
 document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[role=button][data-act]')){e.preventDefault();t.click();}});
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickOpen||moreOpen)){ todayOpen=false; quickOpen=false; moreOpen=false; render(); } });
+/* v0.56.0: Escape also closes Tomo's card, a room photo and the tour, so a keyboard never gets stuck in one. */
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return;
+  if(todayOpen||quickOpen||moreOpen||guideOpen||photoSheet){ todayOpen=false; quickOpen=false; moreOpen=false; guideOpen=false; photoSheet=null; render(); return; }
+  if(gTour>=0&&!document.querySelector(".lantern")){ gTour=-1; try{markIntroSeen();}catch(x){} render(); } });
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
+  if(act==="install"){ if(!installEvt){ flash("In Chrome, open the menu and tap Install app."); return; } const ev=installEvt; installEvt=null; try{ ev.prompt(); const c=await ev.userChoice; flash(c&&c.outcome==="accepted"?"HomeHub is on your home screen.":"Not installed. The button comes back next time."); }catch(x){} render(); return; }
   if(act==="agentrecheck"){ agentKeys=null; loadAgentKeys(); flash("Checking for your assistant."); return; }
   if(act==="agentgo"){ const q=b.dataset.t||"", a=agentByName(b.dataset.n), app=AGENT_APPS.find(x=>x.k===(b.dataset.app||agentAppOf(a))); let copied=false;
     try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(q).catch(()=>{}); copied=true; } }catch(x){}
@@ -5059,7 +5226,7 @@ document.addEventListener("click",async e=>{
     rec.onend=()=>{ window.__rec=null; b.classList.remove("on"); if(inp.value.trim()) inp.focus(); }; try{ rec.start(); }catch(x){ window.__rec=null; b.classList.remove("on"); } return;}
   if(act==="icsout"){ exportCalendar(); return;}
   if(act==="wxoff"){ await W(async()=>{await db.doc("hub/place").set({name:null,lat:null,lon:null});},"Weather is off."); try{localStorage.removeItem("hh-wx");}catch(x){} return;}
-  if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":cl(e.message)); } return;}
+  if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":plainErr(e.message)); } return;}
   if(act==="vaultcode"){ if(!confirm("Show this house's recovery code? Anyone who sees it can open the house.")) return; const c=await window.HomeHubVault.recoveryCode((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(c) showRecovery(c,null); return;}
   if(act==="vaultlock"){ if(!confirm("Lock this device? You will need your passphrase or the recovery code to open the house here again.")) return; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; await window.HomeHubVault.forget(hid); try{await window.HomeHubHosted.forgetLocal(hid);}catch(x){} location.reload(); return;}
   if(act==="closehouse"){ const D=doneOn(today()); await W(async()=>{await db.doc("hub/evening").set({date:today(),at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null,done:D.length}); await log("hub",`Closed the house for the night${D.length?" after "+D.length+" done":""}`);},"Goodnight."); return;}
@@ -5103,7 +5270,7 @@ document.addEventListener("click",async e=>{
   if(act==="agseen"){ ls.set("hh-ag-seen",new Date().toISOString()); flash("Great."); render(); return;}
   if(act==="testertoggle"){ const v=b.checked; if(window.HHReport) HHReport.set(v); else { try{localStorage.setItem("hh-tester",v?"1":"0");}catch(e){} } flash(v?"Thank you. HomeHub will share what is confusing or broken.":"Turned off. Nothing more is shared."); render(); return;}
 
-  if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
+  if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(plainErr(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
   if(act==="otab"){ const t=b.dataset.t; ls.set("hh-office-tab",t); document.querySelectorAll(".book-toc .ribbon").forEach(x=>{const on=x.dataset.t===t; x.classList.toggle("on",on); x.setAttribute("aria-selected",on);}); document.querySelectorAll(".book-page .chapter").forEach(x=>x.hidden=x.id!=="ch-"+t); const pg=document.querySelector(".book-page"); if(pg&&pg.getBoundingClientRect().top<0) pg.scrollIntoView({behavior:"smooth",block:"start"}); return;}
   if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
   if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; markIntroSeen();} render(); return;}
@@ -5139,12 +5306,13 @@ document.addEventListener("click",async e=>{
   if(act==="gohouses"){ e.preventDefault(); location.hash="#office-house"; return;}
   if(act==="pkon"){ try{ await window.HomeHubSignIn.addPasskey(window.HOMEHUB_SB); const {data}=await window.HOMEHUB_SB.auth.getUser(); if(data&&data.user) window.HOMEHUB_USER=data.user; flash(cap(faceWord())+" is on."); render(); }catch(x){ flash(/cancel|abort|not allowed/i.test(String(x&&x.message))?"Not turned on.":"Could not turn it on: "+cl(String(x&&x.message||x))); } return; }
   if(act==="signout"){ if(!confirm("Sign out of HomeHub on this device? Its copy of the house on this device is cleared too.")) return; try{await window.HomeHubHosted.forgetLocal();}catch(x){} await window.HOMEHUB_SB.auth.signOut(); try{localStorage.removeItem("hh-house");localStorage.removeItem("hh-houses-cache");}catch(x){} location.hash="#foyer"; location.reload(); return; }
+  if(act==="whatsnewok"){ try{localStorage.setItem("hh-seen-ver",APP_VERSION);}catch(e){} render(); return; }
   if(act==="agentdone"){ newAgentKey=null; render(); return; }
-  if(act==="agentrevoke"){ if(!confirm(`Turn off ${b.dataset.n}'s key? It stops working at once.`)) return; const {error}=await window.HOMEHUB_SB.rpc("revoke_agent_key",{kid:b.dataset.k}); flash(error?"Could not turn it off: "+error.message:"Turned off."); agentKeys=null; render(); return; }
+  if(act==="agentrevoke"){ if(!confirm(`Turn off ${b.dataset.n}'s key? It stops working at once.`)) return; const {error}=await window.HOMEHUB_SB.rpc("revoke_agent_key",{kid:b.dataset.k}); flash(error?"Could not turn it off: "+plainErr(error.message):"Turned off."); agentKeys=null; render(); return; }
   if(act==="lessonforget"){ await W(async()=>{ await db.collection("agent_lessons").doc(b.dataset.k).delete(); },"Forgotten. Agents stop getting it on their next hello."); return; }
   if(act==="houseopen"){ window.HOMEHUB_SWITCH&&window.HOMEHUB_SWITCH(b.dataset.h); return;}
-  if(act==="housepin"){ const sb=window.HOMEHUB_SB; const {error}=await sb.rpc("set_default_house",{hid:b.dataset.h}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>h.is_default=h.household_id===b.dataset.h); flash("That house opens first now."); render(); return;}
-  if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+error.message);return;} inviteLink=location.origin+location.pathname+"?join="+data; if((window.HOMEHUB_HOUSEHOLD||{}).private&&window.HomeHubVault){ const fr=await window.HomeHubVault.inviteFragment((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(fr) inviteLink+="#"+fr; } render(); return;}
+  if(act==="housepin"){ const sb=window.HOMEHUB_SB; const {error}=await sb.rpc("set_default_house",{hid:b.dataset.h}); if(error){flash(plainErr(error.message));return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>h.is_default=h.household_id===b.dataset.h); flash("That house opens first now."); render(); return;}
+  if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+plainErr(error.message));return;} inviteLink=location.origin+location.pathname+"?join="+data; if((window.HOMEHUB_HOUSEHOLD||{}).private&&window.HomeHubVault){ const fr=await window.HomeHubVault.inviteFragment((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(fr) inviteLink+="#"+fr; } render(); return;}
   if(act==="checkupdate"){ flash("Checking."); const r=await (window.HomeHubUpdate?window.HomeHubUpdate.check(true):Promise.resolve("nocheck")); flash(r==="current"?"You have the newest version.":r==="nocheck"?"Updates are checked in the hosted app.":"A new version is ready."); return;}
   if(act==="shareinvite"){ if(!inviteLink) return; try{ if(navigator.share){ await navigator.share({title:"Join our HomeHub",text:"Come into our house on HomeHub. Open this and follow the steps, it takes about five minutes.",url:startLink()}); } else { await navigator.clipboard.writeText(startLink()); flash("Link copied."); } }catch(e){} return;}
   if(act==="savefile"){const dl=await getDownloads(); if(!dl){flash("Saving is not available here. Drag the picture into your painting app instead.");return;}
@@ -5235,6 +5403,7 @@ document.addEventListener("submit",async e=>{
     await W(async()=>{await db.doc("items/"+i._id).update({verdict_override:ov});await log("override",`Stamp: ${ov.stamp==="probable_buy"?"probable buy":"not probable buy"}. ${cl(ov.reason)}`,{item_id:i.id});},"Override recorded.");}
   if(kind==="pathname"){const hn=val("phn"), mn=val("pmn"); const me=S.members.find(m=>String(m.id)===String(meId()||"1"));
     if(!hn&&!mn){flash("Type a name for the house, or for you.");return;}
+    if(!mn&&(!me||!me.name||me.name==="You")){flash("And your name, so I know what to call you.");document.getElementById("pmn")?.focus();return;}
     if(HOSTED&&hn&&window.HOMEHUB_SB&&(window.HOMEHUB_HOUSEHOLD||{}).role==="owner"){ try{ await window.HOMEHUB_SB.rpc("rename_house",{hid:window.HOMEHUB_HOUSEHOLD.household_id,new_name:hn}); (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===window.HOMEHUB_HOUSEHOLD.household_id)h.name=hn;}); }catch(e){} }
     const ok=await W(async()=>{ if(hn) await db.doc("hub/household").set({name:hn}); if(me&&mn) await db.doc("members/"+me._id).update({name:mn}); },mn?"Nice to meet you, "+mn+".":"Saved.");
     if(ok) render(); return;}
@@ -5364,15 +5533,22 @@ document.addEventListener("submit",async e=>{
       await log("photo",`New photo of the ${cl(room(rid)?.name||"room")}${val("rpangle")?": "+cl(val("rpangle")):""}`);},"Photo added. It is this room's door until its painting comes back.");
     if(ok) f.reset();}
   if(kind==="erasehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}, nm=(document.getElementById("erasename")||{}).value||""; if(!nm.trim()){flash("Type the house name to confirm.");return;}
-    flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){}
+    flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(plainErr(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){}
     try{localStorage.removeItem("hh-house");}catch(x){} flash("The house is erased."); location.hash="#foyer"; location.reload(); return; }
+  if(kind==="feedback"){ const body=((document.getElementById("fbbody")||{}).value||"").trim(), k=(document.getElementById("fbkind")||{}).value||"other", ctx=!!(document.getElementById("fbctx")||{}).checked;
+    if(!body){flash("Write a line about what happened first.");document.getElementById("fbbody")?.focus();return;}
+    const sb=window.HOMEHUB_SB; if(!sb){flash("Sign in to send a note.");return;}
+    const row={kind:k,body:body.slice(0,4000)}; if(ctx){ row.page=String(helpFrom||"").slice(0,200)||null; row.app_version=APP_VERSION; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; if(hid) row.household_id=hid; }
+    const {error}=await sb.from("feedback").insert(row);
+    if(error){ flash(/does not exist|schema cache|PGRST205|42P01/i.test(error.message+" "+(error.code||""))?"The feedback box is not set up yet. Your note is still here, so copy it if you want to keep it.":/row-level security/i.test(error.message)?"That is a lot of notes today. Try again tomorrow; your note is still here.":"It did not send: "+plainErr(error.message)+". Your note is still here."); return; }
+    f.reset(); flash("Sent. Thank you, the team reads every note."); return; }
   if(kind==="testwipe"){ if(((document.getElementById("twipe")||{}).value||"").trim()!=="WIPE"){flash("Type WIPE to confirm.");return;}
     const sb=window.HOMEHUB_SB; const {data:plan,error:e0}=await sb.rpc("my_test_account"); if(e0){flash(cl(e0.message));return;} if(!plan){flash("This account is not a test account.");return;}
     const stuck=(plan.leave||[]).find(h=>h.blocked); if(stuck){flash("You are the only owner of "+cl(stuck.name||"a house")+", and others live there. Delete that house first, or ask them to leave it.");return;}
     flash("Wiping this test account."); for(const h of plan.remove||[]) await eraseHousePictures(h.id);
     try{ const tok=(await sb.auth.getSession()).data.session.access_token; await fetch("api/push/forget",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok},body:"{}"}); }catch(e){}
     try{ const reg=await pushReg(); const sub=reg&&await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
-    const {error}=await sb.rpc("wipe_test_account",{confirm:"WIPE"}); if(error){flash(cl(error.message));return;}
+    const {error}=await sb.rpc("wipe_test_account",{confirm:"WIPE"}); if(error){flash(plainErr(error.message));return;}
     await freshStart(); return; }
   if(kind==="eraseaccount"){ if(((document.getElementById("eraseacct")||{}).value||"").trim()!=="DELETE"){flash("Type DELETE to confirm.");return;}
     const sb=window.HOMEHUB_SB; flash("Erasing your account."); const {data:hs,error:e0}=await sb.rpc("my_houses"); if(e0){flash(cl(e0.message));return;}
@@ -5380,23 +5556,30 @@ document.addEventListener("submit",async e=>{
     if(blocked.length){flash("You started "+cl(blocked[0].name)+", and others live there. Delete that house first, or ask them to leave it.");return;}
     for(const h of mine) await eraseHousePictures(h.household_id);
     try{ const tok=(await sb.auth.getSession()).data.session.access_token; await fetch("api/push/forget",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok},body:"{}"}); }catch(e){}
-    const {error}=await sb.rpc("delete_my_account"); if(error){flash(cl(error.message));return;}
+    const {error}=await sb.rpc("delete_my_account"); if(error){flash(plainErr(error.message));return;}
     await afterErase("Your account and data are erased."); return; }
+  if(kind==="setemail"){ const ne=((document.getElementById("newemail")||{}).value||"").trim().toLowerCase(), cur=String(window.HOMEHUB_USER_EMAIL||"").toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){flash("Type the new email address first.");document.getElementById("newemail")?.focus();return;}
+    if(ne===cur){flash("That is already your sign in email.");return;}
+    const sb=window.HOMEHUB_SB; if(!sb){flash("Sign in first.");return;}
+    const {error}=await sb.auth.updateUser({email:ne},{emailRedirectTo:location.origin+"/"});
+    if(error){ flash(plainErr(error.message)); return; }
+    f.reset(); flash("Check "+ne+" for a link. Your email changes once you open it."); return; }
   if(kind==="setpass"){ const pw=(document.getElementById("newpass")||{}).value||""; if(pw.length<8){flash("Use at least 8 characters.");return;}
-    const {data,error}=await window.HOMEHUB_SB.auth.updateUser({password:pw,data:{has_password:true}}); if(error){flash("Could not save it: "+cl(error.message));return;}
+    const {data,error}=await window.HOMEHUB_SB.auth.updateUser({password:pw,data:{has_password:true}}); if(error){flash("Could not save it: "+plainErr(error.message));return;}
     if(data&&data.user) window.HOMEHUB_USER=data.user; flash("Password saved."); render(); return; }
   if(kind==="agentnew"){ const sb=window.HOMEHUB_SB; const nm=val("agname"), md=val("agmode")||"propose"; if(!nm){flash("Give the agent a name.");return;}
     const roles=[document.getElementById("agkeeper")?.checked&&"keeper",document.getElementById("agmoney")?.checked&&"money"].filter(Boolean); if(!roles.length){flash("Pick at least one job.");return;}
-    const {data,error}=await sb.rpc("create_agent_key",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id,key_name:nm,key_mode:md,key_roles:roles}); if(error){flash("Could not make the key: "+cl(error.message));return;}
+    const {data,error}=await sb.rpc("create_agent_key",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id,key_name:nm,key_mode:md,key_roles:roles}); if(error){flash("Could not make the key: "+plainErr(error.message));return;}
     newAgentKey=data; agentKeys=null; await log("agent",`Connected an agent: ${cl(data.name)} (${data.mode==="trusted"?"writes directly":"suggests changes"})`); render(); return; }
   if(kind==="agentdecide"){ const pid=f.dataset.p, acc=(e.submitter&&e.submitter.value)==="accept"; const why=val("why_"+pid), teach=!!document.getElementById("teach_"+pid)?.checked;
     await decideProposal(pid,acc,why,teach); return; }
   if(kind==="houseprivate"){ const sb=window.HOMEHUB_SB, n=val("pvname")||"Our private home", p1=(document.getElementById("pvp1")||{}).value||"", p2=(document.getElementById("pvp2")||{}).value||"";
     if(p1.length<10){flash("Use at least 10 characters for the passphrase.");return;} if(p1!==p2){flash("The two passphrases do not match.");return;} if(!(document.getElementById("pvok")||{}).checked){flash("Tick the box once you have read what it means.");return;}
-    flash("Making the key. This takes a second on purpose."); let r; try{ r=await window.HomeHubVault.create(sb,n,p1); }catch(e){ flash("Could not start it: "+cl(e.message)); return; }
+    flash("Making the key. This takes a second on purpose."); let r; try{ r=await window.HomeHubVault.create(sb,n,p1); }catch(e){ flash("Could not start it: "+plainErr(e.message)); return; }
     showRecovery(r.code,()=>window.HOMEHUB_SWITCH(r.hid)); return;}
   if(kind==="vaultpass"){ const p1=(document.getElementById("vpn1")||{}).value||"", p2=(document.getElementById("vpn2")||{}).value||""; if(p1.length<10){flash("Use at least 10 characters.");return;} if(p1!==p2){flash("The two do not match.");return;}
-    try{ await window.HomeHubVault.setPassphrase(window.HOMEHUB_SB,(window.HOMEHUB_HOUSEHOLD||{}).household_id,p1); flash("Passphrase saved."); render(); }catch(e){ flash(cl(e.message)); } return;}
+    try{ await window.HomeHubVault.setPassphrase(window.HOMEHUB_SB,(window.HOMEHUB_HOUSEHOLD||{}).household_id,p1); flash("Passphrase saved."); render(); }catch(e){ flash(plainErr(e.message)); } return;}
   if(kind==="readermode"){ const v=(document.querySelector('input[name="rmode"]:checked')||{}).value; if(v) ls.set("hh-reader",v); flash(v==="device"?"Receipts are read on this device.":"Receipts go to the cloud reader."); render(); return;}
   if(kind==="whoami"){ const u=myUid(), v=(document.getElementById("whosel")||{}).value; if(!u||!v) return; if(v==="new"&&!val("whonew")){flash("Type your name to add yourself.");return;}
     const ok=await W(async()=>{ for(const m of S.members.filter(x=>x.user_id===u&&x._id!==v)) await db.doc("members/"+m._id).update({user_id:null});
@@ -5408,8 +5591,8 @@ document.addEventListener("submit",async e=>{
     await W(async()=>{await db.doc("hub/place").set({name:[r.name,r.admin1].filter(Boolean).join(", "),lat:Math.round(r.latitude*100)/100,lon:Math.round(r.longitude*100)/100,set_at:new Date().toISOString()});},"The foyer shows "+r.name+"'s weather now."); return;}
   if(kind==="weneed"){ const name=val("wnin"); if(!name){ document.getElementById("wnin")?.focus(); return;} const nid=nextId("next_run");
     await W(async()=>{await db.doc("next_run/"+nid).set({id:nid,name,status:"open",at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null});},"On the list."); return;}
-  if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
-  if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
+  if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(plainErr(error.message));return;} window.HOMEHUB_SWITCH(data); return;}
+  if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(plainErr(error.message));return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
   if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set(Object.assign(guideRec(),{name:n||"Tomo",named_at:new Date().toISOString()}));},"Saved."); if(ok) render(); return;}
   if(kind==="plant"){const nid=nextId("plants"); const cad=Number(val("pcad"))||7; const t=today();
     const ok=await W(async()=>{await db.doc("plants/"+nid).set({id:nid,name:val("pname"),room_id:val("proom")?Number(val("proom")):null,zone_id:null,description:val("pdesc"),light:val("plight"),cadence_days:cad,date_added:t,next_due:localISO(new Date(d(t).getTime()+cad*864e5)),care_log:[],health:"healthy",photos:[]});await log("plant",`Plant added: ${cl(val("pname"))}`);},"Plant added.");
@@ -5422,7 +5605,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={testCard,get testAcct(){return testAcct;},set testAcct(v){testAcct=v;},noAgentBar,setupPrompt,askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={plainErr,testCard,get testAcct(){return testAcct;},set testAcct(v){testAcct=v;},noAgentBar,setupPrompt,askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
