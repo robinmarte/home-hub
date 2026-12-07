@@ -8,6 +8,27 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.51.0, Dec 7, 2026 (hosted; snappier, and no "Opening the house")
+
+Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my phone. check it all out
+and make it more snappy", and "the 'opening the house' screen when things load is very odd".
+
+- **The foyer stops working the phone's graphics chip every frame.** Before: the full screen painting slowly zoomed
+  forever under bars blurred 14 to 18px, so the blur was redone every frame; 26 string lights animated a filter, which
+  repaints them every frame; 8 blurred motes and Tomo's glow moved with them. Now the painting holds still, the lights
+  only fade (free for the chip), 4 plain motes drift, and phones use solid bars instead of live blur.
+- **Motion off stills everything.** Office, Motion off (or the phone's own Reduce motion) now stops the lights, motes,
+  weather and Tomo's idle sway, not only Tomo's walk.
+- **One request to open a house, not 35.** Each of the 35 kinds of record used to fetch on its own and keep its own live
+  connection, so every change in the house was announced 35 times. Now they share one fetch when the house opens and one
+  live connection (measured in a test of the data adapter: 35 requests and 35 connections before, 1 and 1 after; one
+  change is 1 message, was 35).
+- **Opens from the phone's own copy.** A house this phone has opened before now opens at once from its saved list, and the
+  list is checked behind it; if the house is gone or your role changed, it reloads once. Invites, private houses and first
+  visits still wait for the check.
+- **No "Opening the house".** While data loads, the foyer shows its painting straight away (the last one this phone saw),
+  and other pages show nothing for half a second, then three quiet dots. The foyer painting now loads first, not last.
+
 ## v0.50.0, Dec 7, 2026 (hosted; Help and Tell us)
 
 From the new user audit (docs/new-user-audit.md, missing M1).

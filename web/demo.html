@@ -1080,6 +1080,33 @@ img[data-tint="cream"]{filter:none}
 .noagent .r-main{flex:1 1 220px;display:flex;flex-direction:column;gap:2px}
 /* v0.48.0: on a computer the foyer's top bar floats over the scene, so the sample or new house note needs room under it */
 @media (min-width:900px){body[data-view="foyer"] .samplebar{margin-top:76px}}
+
+/* v0.51.0 snappier (Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my
+   phone"). The foyer kept the graphics chip busy every frame, forever: the full screen painting slowly zoomed under bars
+   blurred 14 to 18px (so the blur was redone every frame), 26 string lights animated a filter (a full repaint each frame),
+   and 8 blurred motes and Tomo's two glows moved with them. Now the painting holds still, the lights only fade (which the
+   chip does for free), 4 plain motes drift, phones use solid bars instead of live blur, and Motion off in the Office (or the
+   phone's Reduce motion) stills all of it. */
+.scene-art img{animation:none!important;transform:scale(1.02)}
+.scene-light::after{animation:none!important;opacity:.8}
+.motes i{filter:none;box-shadow:0 0 4px rgba(255,210,140,.5)}.motes i:nth-child(n+5){display:none}
+@keyframes twinkle{50%{opacity:.5}}
+.guide-img,.ln-tomo,.scpet img.pet,.ssn i,.motes i{will-change:transform,opacity}
+@media (max-width:899px){
+  .nav,.mm,.top,.housechip,.wxchip,.sc-find,.sc-drop,.sc-level,.psheet,.fill{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .nav{background:rgba(22,16,12,.96)!important}.mm{background:rgba(26,19,14,.98)!important}
+  .housechip,.wxchip,.sc-find{background:rgba(18,13,10,.78)}
+}
+body.calm .ssn i,body.calm .motes,body.calm .wx i,body.calm .wx-fog,body.calm .wx-storm::after,body.calm .scene-light::after{animation:none!important}
+body.calm .motes,body.calm .wx-rain,body.calm .wx-snow,body.calm .ssn-petals,body.calm .ssn-leaves,body.calm .ssn-flies{display:none}
+body.calm .guide-img,body.calm .ln-tomo,body.calm .scpet img.pet,body.calm img.pet.working,body.calm .pet.working{animation:none!important}
+@media (prefers-reduced-motion: reduce){.ssn i,.motes i,.guide-img,.ln-tomo,.scpet img.pet{animation:none!important}.motes{display:none}}
+/* waiting for the house: nothing for the first half second, then three quiet dots; the foyer shows its painting at once */
+.hh-wait{display:flex;justify-content:center;gap:9px;padding:30vh 0 0;opacity:0;animation:hhwaitin .3s ease .5s forwards}
+.hh-wait i{width:6px;height:6px;border-radius:50%;background:var(--lamp);opacity:.22;animation:hhdot 1.2s ease-in-out infinite}
+.hh-wait i:nth-child(2){animation-delay:.2s}.hh-wait i:nth-child(3){animation-delay:.4s}
+@keyframes hhwaitin{to{opacity:1}}@keyframes hhdot{50%{opacity:.75}}
+.scene-wait .scene-img{opacity:.7}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1096,7 +1123,7 @@ img[data-tint="cream"]{filter:none}
   <feGaussianBlur stdDeviation="0.7"/>
   <feComponentTransfer><feFuncR type="discrete" tableValues="0.03 0.11 0.2 0.29 0.38 0.47 0.56 0.65 0.74 0.83 0.92 1"/><feFuncG type="discrete" tableValues="0.03 0.1 0.18 0.27 0.36 0.45 0.54 0.63 0.72 0.81 0.9 0.97"/><feFuncB type="discrete" tableValues="0.02 0.08 0.15 0.23 0.31 0.4 0.49 0.58 0.67 0.76 0.85 0.92"/></feComponentTransfer>
 </filter></svg>
-<main id="view"><div class="loading">Opening the house</div></main>
+<main id="view"><div class="hh-wait" aria-busy="true" aria-label="Loading"><i></i><i></i><i></i></div></main>
 <footer class="floor" aria-hidden="true"><div class="floor-in" id="floor">HomeHub · the Example household</div></footer>
 
 <script>/* morphdom 2.7.4, MIT License, Copyright (c) Patrick Steele-Idem. Patches the page in place so pictures, scroll and typing survive an update (v0.21.0). */
@@ -1564,7 +1591,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.50.0";
+const APP_VERSION="0.51.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -3084,7 +3111,7 @@ function sceneHTML(fc,names){
   const A=agentRoster();
   const pets=A.slice(0,5).map(a=>`<div class="scpet"><button class="scpetbtn" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}" aria-label="${esc(a.name)}">${agentPet(a,48)}</button>${petOpen===a.key?`<div class="bubble small" role="status"><b>${esc(a.name)}</b><span>${esc(a.doing||AGENT_WORD[a.status])}</span>${a.at?`<span class="micro">${esc(fd(a.at))}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("");
   return `<section class="scene tod-${T0}" aria-label="The foyer">
-    <div class="scene-art">${fc?coverImg(fc,"scene-img").replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="scene-art">${(()=>{ try{ const u=fc&&String(fc.url).length<1500&&!/^data:/.test(fc.url)?fc.url:SURFACE.foyer; if(localStorage.getItem("hh-foyer-art")!==u) localStorage.setItem("hh-foyer-art",u); }catch(e){} return ""; })()}${fc?coverImg(fc,"scene-img").replace(' loading="lazy"',' fetchpriority="high"').replace("<img ",`<img onerror="this.onerror=null;this.src='${SURFACE.foyer}'" `):`<img class="scene-img" src="${SURFACE.foyer}" alt="" fetchpriority="high">`}</div><div class="scene-light" aria-hidden="true"></div>${wxLayer()}${seasonLayer()}<div class="motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="scene-top">${HOSTED&&(window.HOMEHUB_HOUSES||[]).length>1?`<a class="housechip" href="#office" data-act="gohouses">${esc((window.HOMEHUB_HOUSES.find(h=>h.household_id===(window.HOMEHUB_HOUSEHOLD||{}).household_id)||{}).name||"This house")} ▾</a>`:""}<span class="hello">${TOD_HELLO[T0]}${names?", "+esc(names):""}</span>${wxChip()}</div>
     <a class="sc-board" id="scn-board" href="#today" data-act="todaysheet" aria-label="Today's board: ${due} due"><span class="pin" aria-hidden="true"></span><span class="sb-m">${esc(dd.toLocaleDateString("en-US",{month:"short"}))}</span><span class="sb-d num">${dd.getDate()}</span><span class="sb-w">${esc(dd.toLocaleDateString("en-US",{weekday:"long"}))}</span><span class="sb-due">${due?due+" due":"All clear"}</span></a>
     <a class="sc-drop" id="scn-drop" href="#drop" data-act="godrop"><span class="basket-art" aria-hidden="true">${kitImg("basket",56)}<img class="art-hang" src="kit/basket-hanging.webp" alt="" onload="this.closest('.sc-drop').classList.add('painted')" onerror="this.remove()"></span><b>Add receipt</b>${R?`<span class="sb-due">${R} to review</span>`:""}</a>
@@ -4765,16 +4792,19 @@ function nav(r){
     +(phone?`<a href="#more" class="more" data-act="moremenu" aria-haspopup="true" aria-expanded="${moreOpen}"${moreOn?' aria-current="page"':""}><span class="navk mdots" aria-hidden="true"><i></i><i></i><i></i></span><span>More</span></a>`:"")+`<a class="add" href="#add"${phone?' data-act="quickadd" aria-label="Add"':""}>+ Add</a>`;
 }
 try{matchMedia("(max-width:640px)").addEventListener("change",()=>nav(route()));}catch(e){}
+/* v0.51.0: while the house loads, a quiet stand in instead of the old italic loading line: the foyer shows its last painting */
+function waitShell(r){ let art=SURFACE.foyer; try{ art=localStorage.getItem("hh-foyer-art")||art; }catch(e){}
+  return r&&r.v==="foyer"?`<section class="scene scene-wait" aria-busy="true" aria-label="Loading your house"><div class="scene-art"><img class="scene-img" src="${esc(art)}" alt="" fetchpriority="high"></div></section>`:`<div class="hh-wait" aria-busy="true" aria-label="Loading"><i></i><i></i><i></i></div>`; }
 function render(){
   const view=document.getElementById("view"); const r=route(); setConn(); nav(r);
-  document.body.dataset.view=r.v; if(seen.items&&seen.rooms&&!SAMPLE) applyIdentity(); document.documentElement.style.setProperty("--sbw",(window.innerWidth-document.documentElement.clientWidth)+"px");
+  document.body.dataset.view=r.v; document.body.classList.toggle("calm",!motionOn()); if(seen.items&&seen.rooms&&!SAMPLE) applyIdentity(); document.documentElement.style.setProperty("--sbw",(window.innerWidth-document.documentElement.clientWidth)+"px");
   const ready=seen.items&&seen.rooms;
   if(!ready){
     view.innerHTML=dbState==="absent"?`<div class="empty"><b>The data store is not available in this view.</b><span>Open HomeHub from its claude.ai link while signed in.</span></div>`
       :dbState==="signedout"?`<div class="empty"><b>You are signed out.</b><span>Sign in to open your house, or look around a sample house first.</span><a class="btn ghost" href="demo" style="align-self:flex-start;margin-top:10px">See a sample house</a></div>`
       :dbState==="stale"?`<div class="empty"><b>The house data cannot be reached yet.</b><span>Still trying. A weak signal can take a moment.</span><button class="btn red" type="button" onclick="location.reload()" style="align-self:flex-start;margin-top:10px">Try again</button></div>`
       :dbState==="error"?`<div class="empty"><b>The house could not be opened.</b><span>Reload to try again.</span></div>`
-      :`<div class="loading">Opening the house</div>`;
+      :waitShell(r);
     return;
   }
   /* hosted first run (v0.7.2): a brand new household gets the same welcome and setup as the demo's new house, written to

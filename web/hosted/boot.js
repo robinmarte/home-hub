@@ -53,6 +53,18 @@
     try { localStorage.setItem("hh-house", m.household_id); } catch (x) {}
     return m;
   }
+  // v0.51.0 (Robin, Dec 7: the "opening the house" screen is odd and the app feels slow): a house this device has opened
+  // before opens straight from its saved list, while the list is checked in the background. A change there (the house is
+  // gone, or your role in it changed) reloads once. An invite, a private house or a first visit still waits for the check.
+  function savedHouse() {
+    try {
+      if (new URLSearchParams(location.search).get("join") || localStorage.getItem("hh-join")) return null;
+      const c = JSON.parse(localStorage.getItem("hh-houses-cache") || "null"); if (!c || !c.length) return null;
+      const pick = localStorage.getItem("hh-house");
+      const m = c.find((h) => h.household_id === pick) || c.find((h) => h.is_default) || c[0];
+      return m && m.private === false ? { houses: c, m } : null;
+    } catch (x) { return null; }
+  }
   window.HOMEHUB_SWITCH = (hid) => { try { localStorage.setItem("hh-house", hid); } catch (x) {} location.hash = "#foyer"; location.reload(); };
   // an invite to a private house carries its key after the #, which no server ever sees; keep it for this visit, then clear it
   { const vm = (location.hash || "").match(/vk=([A-Za-z0-9_-]{40,})/); if (vm) { try { sessionStorage.setItem("hh-vk", vm[1]); } catch (x) {} history.replaceState(null, "", location.pathname + location.search + "#foyer"); } }
@@ -68,6 +80,14 @@
       window.HOMEHUB_SIGNED_OUT = false; dispatchEvent(new Event("homehub:signedin"));
     }
     if (recovering && window.HomeHubSignIn && window.HomeHubSignIn.newPassword) { ungate(); await window.HomeHubSignIn.newPassword(sb); recovering = false; }
+    const quick = savedHouse();
+    if (quick) {
+      const m = quick.m; window.HOMEHUB_HOUSES = quick.houses; window.HOMEHUB_HOUSEHOLD = m;
+      window.HOMEHUB_USER = session.user || {}; window.HOMEHUB_USER_EMAIL = (session.user && session.user.email) || "";
+      ungate(); release(window.HomeHubHosted.makeClaude(sb, m.household_id, { role: m.role }));
+      household().then((n) => { if (!n || n.household_id !== m.household_id || n.role !== m.role) location.reload(); }).catch(() => {});
+      return;
+    }
     try {
       const m = await household(); ungate();
       window.HOMEHUB_HOUSEHOLD = m; window.HOMEHUB_USER = session.user || {}; window.HOMEHUB_USER_EMAIL = (session.user && session.user.email) || "";
