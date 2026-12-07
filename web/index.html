@@ -14,7 +14,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.42.0",built:"2026-12-07T04:13:08Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.43.0",built:"2026-12-07T04:57:31Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script src="hosted/tester.js"></script>
@@ -1039,10 +1039,10 @@ html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 .stepflow textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;min-height:120px}
 /* v0.42.0: Tomo's lantern tints. The paintings are cream paper; a tint is a gentle filter on every picture of him, so no new
    art is needed. The picker previews each one. */
-:root[data-lantern="persimmon"] img[src*="kit/guide-"],img[data-tint="persimmon"]{filter:sepia(.6) saturate(2.6) hue-rotate(-28deg) brightness(.96)}
-:root[data-lantern="moss"] img[src*="kit/guide-"],img[data-tint="moss"]{filter:sepia(.55) saturate(1.15) hue-rotate(38deg) brightness(.93)}
-:root[data-lantern="plum"] img[src*="kit/guide-"],img[data-tint="plum"]{filter:sepia(.35) saturate(1.5) hue-rotate(245deg) brightness(.95)}
-:root[data-lantern="amber"] img[src*="kit/guide-"],img[data-tint="amber"]{filter:sepia(.75) saturate(2.1) hue-rotate(-6deg)}
+:root[data-lantern="persimmon"] img[src*="kit/guide-"]:not([data-tint]),:root[data-dress-tint][data-lantern="persimmon"] img[src^="blob:"],img[data-tint="persimmon"]{filter:sepia(.6) saturate(2.6) hue-rotate(-28deg) brightness(.96)}
+:root[data-lantern="moss"] img[src*="kit/guide-"]:not([data-tint]),:root[data-dress-tint][data-lantern="moss"] img[src^="blob:"],img[data-tint="moss"]{filter:sepia(.55) saturate(1.15) hue-rotate(38deg) brightness(.93)}
+:root[data-lantern="plum"] img[src*="kit/guide-"]:not([data-tint]),:root[data-dress-tint][data-lantern="plum"] img[src^="blob:"],img[data-tint="plum"]{filter:sepia(.35) saturate(1.5) hue-rotate(245deg) brightness(.95)}
+:root[data-lantern="amber"] img[src*="kit/guide-"]:not([data-tint]),:root[data-dress-tint][data-lantern="amber"] img[src^="blob:"],img[data-tint="amber"]{filter:sepia(.75) saturate(2.1) hue-rotate(-6deg)}
 img[data-tint="cream"]{filter:none}
 .tm-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}
 .tm-opt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--rule);background:transparent;color:var(--fg);cursor:pointer;font:inherit;min-height:44px}
@@ -1051,6 +1051,14 @@ img[data-tint="cream"]{filter:none}
 .tm-lan{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;border:1px solid var(--rule);background:transparent;color:var(--fg);cursor:pointer;font:inherit}
 .tm-lan img{width:44px;height:44px}.tm-lan .micro{font-size:11.5px}
 .tm-rest{margin-top:8px}
+/* v0.43.0: Tomo's wardrobe. Found pieces only, no outlines of the rest. */
+.tm-wardrobe{display:flex;gap:14px;align-items:flex-start;margin-top:10px;flex-wrap:wrap}
+.tm-dressed{flex:0 0 auto;width:104px;height:104px;filter:drop-shadow(0 0 14px rgba(255,205,130,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.tm-wears{flex:1 1 220px;margin-top:0;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.tm-wear{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border-radius:14px;border:1px solid var(--rule)}
+.tm-wear.on{border-color:var(--lamp);background:color-mix(in srgb,var(--lamp) 10%,transparent)}
+.tm-wear .tm-piece{display:block;align-self:center;margin:4px 0 6px;max-width:100%;height:auto}
+.tm-wear .btn{margin-top:auto;min-height:40px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1535,7 +1543,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.42.0";
+const APP_VERSION="0.43.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1741,13 +1749,135 @@ function tomoMakeCard(){ const g=guideName(), lt=lanternOf(), tone=tomoTone(), r
    <div class="panel"><b class="small">How ${esc(g)} talks to you</b><span class="micro">Just for you. Warnings and money always read plainly.</span>
     <div class="tm-row">${TONES.map(([v,l,sub])=>chip("tmtone",v,tone===v,l,sub)).join("")}</div></div>
    <div class="panel"><b class="small">${esc(g)}'s lantern</b><span class="micro">The whole house sees the same one.</span>
-    <div class="tm-row tm-lanterns">${LANTERNS.map(([v,l])=>`<button type="button" class="tm-lan${lt===v?" on":""}" data-act="tmlantern" data-v="${v}" aria-pressed="${lt===v}" aria-label="${l}"${ro?" disabled":""}><img src="${kitSrc("guide-wave")}" width="56" height="56" alt="" data-tint="${v}"><span class="micro">${l}</span></button>`).join("")}</div></div>
+    <div class="tm-row tm-lanterns">${LANTERNS.map(([v,l])=>`<button type="button" class="tm-lan${lt===v?" on":""}" data-act="tmlantern" data-v="${v}" aria-pressed="${lt===v}" aria-label="${l}"${ro?" disabled":""}><img src="kit/guide-wave.webp" width="56" height="56" alt="" data-tint="${v}"><span class="micro">${l}</span></button>`).join("")}</div></div>
    <div class="panel"><b class="small">Where ${esc(g)} rests</b><span class="micro">When the house is closed for the night, this is where he dozes.</span>
     <div class="qs-chips tm-rest">${[["","By the door"]].concat(S.rooms.map(r=>[String(r.id),cl(r.name)])).map(([v,l])=>`<button type="button" class="ai-chip${String(rr?rr.id:"")===v?" on":""}" data-act="tmrest" data-v="${esc(v)}" aria-pressed="${String(rr?rr.id:"")===v}"${ro?" disabled":""}>${esc(l)}</button>`).join("")}</div></div>
-   <p class="micro">More is on its way: hats, scarves and little things he carries, earned by keeping the house and arriving with the seasons. Never bought.</p></section>`; }
+   ${wardrobePanel()}</section>`; }
 function restBanner(id){ const rr=restRoomOf(); if(!rr||String(rr.id)!==String(id)) return "";
-  return `<aside class="hint tm-restnote" role="note"><img src="${kitSrc(closedTonight()?"guide-sleep":"guide-idle")}" width="48" height="48" alt="" data-tint="${lanternOf()}"><div><b>${esc(guideName())} rests here</b><p class="small">${esc(closedTonight()?"The house is closed for the night, so he is asleep in this room.":"When the house closes for the night, this is where he dozes.")}</p></div></aside>`; }
+  return `<aside class="hint tm-restnote" role="note"><img src="${kitSrc(closedTonight()?"guide-sleep":"guide-idle")}" width="48" height="48" alt=""><div><b>${esc(guideName())} rests here</b><p class="small">${esc(closedTonight()?"The house is closed for the night, so he is asleep in this room.":"When the house closes for the night, this is where he dozes.")}</p></div></aside>`; }
 function guideCard(){ return `<section class="sec"><div class="sec-head"><h2>Your house guide</h2><span class="micro">The little lantern in the foyer</span></div><form class="panel" data-form="guidename" style="flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap"><img src="${kitSrc("guide-wave")}" width="64" height="64" alt=""><div class="field" style="flex:1 1 180px"><label for="gname">Name</label><input type="text" id="gname" maxlength="24" value="${esc(guideName())}"></div><button class="btn red" type="submit">Save</button></form></section>`; }
+/* ---------- Tomo's wardrobe (v0.43.0, t119 steps two and three; the brief Robin approved Dec 6, 2026: option C, no
+   outlines of unfound pieces, never paid). Hats and scarves arrive two ways, both from what really happened: earned by
+   keeping the house (a week with every chore kept, then four such weeks), or with the season the house is in. A found
+   piece is kept in hub/guide.wardrobe.found and never taken away, even if the chores behind it are later deleted. What he
+   wears is the house's, shared by everyone in it, logged with Undo like his lantern. The pieces are drawn in code over his
+   paintings until Gemini paints them; a tint is baked under them so the lantern colour never stains the cloth. ---------- */
+const WEAR=[
+  {id:"kasa",kind:"hat",name:"Woven hat",earn:1,say:"You kept every chore for a whole week. Somebody left this woven hat by the door."},
+  {id:"keeper",kind:"scarf",name:"Keeper's scarf",earn:4,say:"Four weeks with every chore kept. This deep green scarf turned up by the door."},
+  {id:"winter",kind:"scarf",name:"Winter scarf",season:"winter",say:"Winter came, and somebody knitted me a red scarf."},
+  {id:"spring",kind:"scarf",name:"Spring scarf",season:"spring",say:"Spring is here. I found a blossom scarf by the door."},
+  {id:"straw",kind:"hat",name:"Straw hat",season:"summer",say:"Summer is here. I found a straw hat for the sun."},
+  {id:"autumn",kind:"scarf",name:"Autumn scarf",season:"autumn",say:"Autumn came, and with it a persimmon scarf."}];
+const wearPiece=id=>WEAR.find(w=>w.id===id)||null;
+/* seasons by the month in the house's time zone: winter is December to February */
+const seasonOf=iso=>{ const m=Number(String(iso||today()).slice(5,7)); return m===12||m<=2?"winter":m<=5?"spring":m<=8?"summer":"autumn"; };
+const mondayOf=iso=>addDays(iso,-((d(iso).getDay()+6)%7));
+/* a kept week: a finished Monday to Sunday week with three or more chores due in it, every one ticked off by that Sunday */
+function keptWeeks(){ const t=today(), W={};
+  S.tasks.forEach(x=>{ if(!x.due||!/^\d{4}-\d{2}-\d{2}$/.test(x.due)||!(SAMPLE||!x.example)) return; const mon=mondayOf(x.due), sun=addDays(mon,6); if(sun>=t) return;
+    const w=W[mon]||(W[mon]={mon,sun,n:0,kept:0}); w.n++; const dn=x.status==="done"&&x.done_at&&d(x.done_at)?localISO(d(x.done_at)):null; if(dn&&dn<=sun) w.kept++; });
+  return Object.values(W).filter(w=>w.n>=3&&w.kept===w.n).sort((a,b)=>a.mon.localeCompare(b.mon)); }
+const wardRec=()=>{ const w=guideRec().wardrobe||{}; return {found:Object.assign({},w.found||{}),wear:Object.assign({hat:null,scarf:null},w.wear||{})}; };
+/* what the house has earned by now, worked out from its own records */
+function wardEarned(){ const out={}, K=keptWeeks(), s=seasonOf(today());
+  WEAR.forEach(p=>{ if(p.earn&&K.length>=p.earn){ const w=K[p.earn-1]; out[p.id]={at:w.sun+"T20:00:00",got:new Date().toISOString(),why:p.earn===1?`Every chore kept, the week of ${fd(w.mon).replace(/, \d{4}$/,"")}`:`${p.earn} weeks with every chore kept, the last ending ${fd(w.sun).replace(/, \d{4}$/,"")}`}; }
+    if(p.season&&p.season===s) out[p.id]={at:new Date().toISOString(),got:new Date().toISOString(),why:`Arrived with ${s}, ${today().slice(0,4)}`}; });
+  return out; }
+/* found pieces: everything kept, plus anything earned that is not written down yet */
+function wardFound(){ const R=wardRec(), E=wardEarned(), F=Object.assign({},E,R.found);
+  return WEAR.filter(p=>F[p.id]).map(p=>Object.assign({},p,F[p.id])); }
+function wearNow(){ const R=wardRec(), F=wardFound(), has=id=>F.some(p=>p.id===id);
+  return {hat:R.wear.hat&&has(R.wear.hat)?R.wear.hat:null,scarf:R.wear.scarf&&has(R.wear.scarf)?R.wear.scarf:null}; }
+/* writes newly earned pieces down once, after a render, so they are kept for good and show in the house's activity */
+let wardSyncing=false;
+function wardrobeSync(){ if(wardSyncing||canWrite===false||!db||!seen.hub||!seen.tasks) return; if(!(S.tasks.length||S.items.length||S.rooms.length)) return;
+  const R=wardRec(), E=wardEarned(), add=Object.keys(E).filter(id=>!R.found[id]); if(!add.length) return;
+  wardSyncing=true; const g=guideName(), wr=guideRec().wardrobe||{}, found=Object.assign({},R.found); add.forEach(id=>found[id]=E[id]);
+  setTimeout(async()=>{ try{ const ok=await W(async()=>{ await db.doc("hub/guide").set(Object.assign(guideRec(),{wardrobe:Object.assign({},wr,{found})}));
+      for(const id of add){ const p=wearPiece(id); await log("guide",`A ${p.name.toLowerCase()} arrived for ${g}: ${E[id].why.replace(/^./,c=>c.toLowerCase())}`); } });
+    if(ok) render(); } finally { wardSyncing=false; } },0); }
+async function wearSet(kind,id){ const p=id?wearPiece(id):null, cur=wearNow(); if(cur[kind]===(id||null)) return;
+  const wr=Object.assign({},guideRec().wardrobe||{}), wear=Object.assign({hat:null,scarf:null},wr.wear||{}); wear[kind]=id||null;
+  const found=Object.assign({},wr.found||{}); if(p&&!found[p.id]){ const E=wardEarned(); if(E[p.id]) found[p.id]=E[p.id]; else return; }
+  const old=cur[kind]?wearPiece(cur[kind]):null, g=guideName(), who=meName()||"Someone";
+  await guideSave({wardrobe:Object.assign(wr,{found,wear})},p?`${who} gave ${g} the ${p.name.toLowerCase()}`:`${who} took off ${g}'s ${old?old.name.toLowerCase():kind}`,true); }
+
+/* the drawing: each piece is a few painted shapes in a frame tied to the pose (hat on his rim, scarf around his middle) */
+const POSE_ANCHOR={wave:[180,55,69,257],idle:[160,49,68,257],sleep:[165,61,79,251],point:[136,53,73,256],hop:[160,54,73,258],bell:[160,49,68,259],letter:[160,48,67,258],paint:[176,63,81,262]};
+const NO_SCARF=new Set(["bell","letter"]); /* he holds the bell and the letter at his middle, where a scarf would cover them */
+const WEAR_ART={
+ kasa:{ops:[
+  {d:"M-80 12 Q-44 -6 -7 -31 L7 -31 Q44 -6 80 12 Q0 24 -80 12Z",fill:"#a9844f",stroke:"#5a3e22",w:2.2},
+  {d:"M-80 12 Q0 24 80 12 Q0 30 -80 12Z",fill:"#6b4c2a"},
+  {d:"M-6 -29 L-60 10 M6 -29 L60 10 M-3 -30 L-30 15 M3 -30 L30 15 M0 -30 L0 18 M-5 -30 L-80 12 M5 -30 L80 12",stroke:"#7a5730",w:1.3,a:.75},
+  {d:"M-26 -14 Q0 -19 26 -14 M-46 -2 Q0 -9 46 -2 M-64 7 Q0 1 64 7",stroke:"#d2b07a",w:1.2,a:.55}]},
+ straw:{ops:[
+  {d:"M-74 7 A74 15 0 1 0 74 7 A74 15 0 1 0 -74 7Z",fill:"#d6ba7f",stroke:"#6b4e2e",w:2},
+  {d:"M-62 7 A62 11 0 1 0 62 7 A62 11 0 1 0 -62 7Z",stroke:"#b39558",w:1.1,a:.6},
+  {d:"M-34 7 C-37 -17 -24 -31 0 -31 C24 -31 37 -17 34 7 Q0 15 -34 7Z",fill:"#e3ca92",stroke:"#6b4e2e",w:2},
+  {d:"M-35 -3 Q0 5 35 -3 L35 4 Q0 13 -35 4Z",fill:"#8e2a22",stroke:"#5c1914",w:1},
+  {d:"M-22 -22 Q-8 -27 6 -25",stroke:"#fff3d6",w:2,a:.55}]},
+ winter:{c:["#922c24","#5f1a14","#b8473b"],rib:1,fringe:"#e9dcc0"},
+ spring:{c:["#b98a8c","#7c5658","#d8b0ad"],dots:"#f3e6d2"},
+ autumn:{c:["#c0632f","#7d3a17","#de8a4f"],stripe:"#6a3a1d"},
+ keeper:{c:["#2f5a3e","#183524","#4f7d5a"],stripe:"#e9dcc0",fringe:"#e9dcc0"}};
+function scarfOps(a){ const [base,dark,lite]=a.c, o=[
+  {d:"M-84 -15 Q0 12 84 -15 Q86 -3 80 11 Q0 38 -80 11 Q-86 -3 -84 -15Z",fill:base,stroke:dark,w:2},
+  {d:"M-80 11 Q0 38 80 11 L81 5 Q0 30 -81 5Z",fill:dark,a:.4},
+  {d:"M-60 -2 Q0 18 60 -2 M-70 -9 Q0 13 70 -9",stroke:dark,w:1.1,a:.35},
+  {d:"M-76 -10 Q0 13 76 -10",stroke:lite,w:2.2,a:.5}];
+  if(a.rib) o.push({d:Array.from({length:15},(_,i)=>{ const x=-70+i*10; return `M${x} ${-(x*x)/6400*9} l0 13`; }).join(" "),stroke:dark,w:1.2,a:.5});
+  if(a.dots) o.push({d:Array.from({length:9},(_,i)=>{ const x=-64+i*16, y=(1-x*x/6400)*9; return `M${x-1.6} ${y} a1.6 1.6 0 1 0 3.2 0 a1.6 1.6 0 1 0 -3.2 0`; }).join(" "),fill:a.dots,a:.9});
+  if(a.stripe) o.push({d:"M-80 -2 Q0 18 80 -2 L80 2 Q0 22 -80 2Z",fill:a.stripe,a:.8});
+  o.push({d:"M38 16 Q30 40 32 64 L48 66 Q46 42 52 18Z",fill:base,stroke:dark,w:2},{d:"M50 13 Q62 34 64 58 L79 53 Q74 30 61 9Z",fill:base,stroke:dark,w:2},
+    {d:"M33 58 L47 60 M64 52 L78 47 M40 24 Q36 42 38 56",stroke:dark,w:1.3,a:.5});
+  if(a.stripe) o.push({d:"M32 50 L47 52 L47 56 L32 54Z M62 44 L76 39 L77 43 L63 48Z",fill:a.stripe,a:.8});
+  if(a.fringe) o.push({d:"M33 65 l-1 6 M37 65 l0 6 M42 66 l0 6 M47 66 l1 6 M66 58 l1 6 M71 56 l2 6 M76 54 l2 5",stroke:a.fringe,w:1.6});
+  o.push({d:"M35 6 Q44 -5 57 5 Q61 17 46 21 Q33 19 35 6Z",fill:base,stroke:dark,w:2},{d:"M40 6 Q46 1 52 6",stroke:lite,w:1.5,a:.6});
+  return o; }
+const wearOps=id=>{ const a=WEAR_ART[id]; return a?(a.ops||scarfOps(a)):[]; };
+function wearFrame(pose,kind){ const A=POSE_ANCHOR[pose]; if(!A) return null; const [cx,rt,rb,bt]=A;
+  if(kind==="hat") return {x:cx,y:rt,s:(rb-rt+60)/80};
+  const top=rb-6, r=(bt-top)/2, c=top+r; return {x:cx,y:c+r*.66,s:r/97}; }
+/* a piece on its own, for the wardrobe's tiles */
+function wearSVG(id,size){ const p=wearPiece(id); if(!p) return ""; const vb=p.kind==="hat"?"-84 -36 168 64":"-88 -22 176 96";
+  return `<svg class="tm-piece" viewBox="${vb}" width="${size}" height="${Math.round(size*(p.kind==="hat"?64/168:96/176))}" aria-hidden="true">${wearOps(id).map(o=>`<path d="${o.d}" fill="${o.fill||"none"}" stroke="${o.stroke||"none"}" stroke-width="${o.w||0}" opacity="${o.a==null?1:o.a}" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`; }
+const TINT_FILTER={persimmon:"sepia(.6) saturate(2.6) hue-rotate(-28deg) brightness(.96)",moss:"sepia(.55) saturate(1.15) hue-rotate(38deg) brightness(.93)",plum:"sepia(.35) saturate(1.5) hue-rotate(245deg) brightness(.95)",amber:"sepia(.75) saturate(2.1) hue-rotate(-6deg)"};
+/* dressed pictures of him, one per pose, made once per outfit and lantern; kitSrc hands them out */
+const DRESS={key:"",urls:{},busy:"",css:false};
+function canvasFilterOK(){ try{ const c=document.createElement("canvas").getContext("2d"); if(!c||!("filter" in c)) return false; c.filter="sepia(1)"; return c.filter==="sepia(1)"; }catch(e){ return false; } }
+function loadImg(src){ return new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=no; im.src=src; }); }
+async function dressPose(pose,w,lt,filt){ const base=await loadImg("kit/guide-"+pose+".webp"), cv=document.createElement("canvas"); cv.width=base.naturalWidth||320; cv.height=base.naturalHeight||320;
+  const ctx=cv.getContext("2d"); if(!ctx) throw new Error("no canvas"); const k=cv.width/320, tint=filt&&TINT_FILTER[lt];
+  const drawBase=()=>{ if(tint) ctx.filter=tint; ctx.drawImage(base,0,0,cv.width,cv.height); if(tint) ctx.filter="none"; };
+  drawBase();
+  const put=(id,kind)=>{ const f=wearFrame(pose,kind); if(!id||!f) return; ctx.save(); ctx.setTransform(k*f.s,0,0,k*f.s,k*f.x,k*f.y);
+    if(pose==="sleep"){ if(filt) ctx.filter="brightness(.62) saturate(.75)"; else ctx.globalAlpha=.8; }
+    ctx.lineCap="round"; ctx.lineJoin="round";
+    wearOps(id).forEach(o=>{ const P=new Path2D(o.d); ctx.globalAlpha=(pose==="sleep"&&!filt?.8:1)*(o.a==null?1:o.a); if(o.fill){ ctx.fillStyle=o.fill; ctx.fill(P); } if(o.stroke){ ctx.strokeStyle=o.stroke; ctx.lineWidth=o.w||1; ctx.stroke(P); } });
+    ctx.restore(); };
+  if(!NO_SCARF.has(pose)) put(w.scarf,"scarf"); put(w.hat,"hat");
+  if(w.hat){ const f=wearFrame(pose,"hat"), top=(f.y-31*f.s-1)*k; ctx.save(); ctx.beginPath(); ctx.rect(0,0,cv.width,top); ctx.clip(); drawBase(); ctx.restore(); } /* his sprout pokes out of the hat */
+  const blob=await new Promise((ok,no)=>{ try{ cv.toBlob(b=>b?ok(b):no(new Error("no blob")),"image/png"); }catch(e){ no(e); } });
+  return URL.createObjectURL(blob); }
+async function dressTomo(){ let w, lt; try{ w=wearNow(); lt=lanternOf(); }catch(e){ return; }
+  const key=[w.hat||"",w.scarf||"",lt].join("|"); if(key===DRESS.key||key===DRESS.busy) return;
+  const clear=()=>{ Object.values(DRESS.urls).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(e){} }); DRESS.urls={}; };
+  if(!w.hat&&!w.scarf){ const had=Object.keys(DRESS.urls).length; clear(); DRESS.key=key; document.documentElement.removeAttribute("data-dress-tint"); if(had) render(); return; }
+  DRESS.busy=key; const filt=canvasFilterOK(), next={};
+  try{ for(const pose of Object.keys(POSE_ANCHOR)) next["guide-"+pose]=await dressPose(pose,w,lt,filt); }
+  catch(e){ Object.values(next).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(x){} }); DRESS.busy=""; DRESS.key=key; clear(); render(); return; } /* no canvas here: he stays as painted */
+  if(DRESS.busy!==key){ Object.values(next).forEach(u=>URL.revokeObjectURL(u)); return; }
+  clear(); DRESS.urls=next; DRESS.key=key; DRESS.busy="";
+  if(filt) document.documentElement.removeAttribute("data-dress-tint"); else document.documentElement.setAttribute("data-dress-tint","css"); /* old browsers tint the whole picture */
+  render(); }
+function wardrobePanel(){ const g=guideName(), F=wardFound().sort((a,b)=>String(a.at).localeCompare(String(b.at))), on=wearNow(), ro=canWrite===false;
+  const tile=p=>{ const wearing=on[p.kind]===p.id; return `<div class="tm-wear${wearing?" on":""}">${wearSVG(p.id,96)}<b class="small">${esc(p.name)}</b><span class="micro">${esc(p.why||"")}</span>
+    <button type="button" class="btn${wearing?" ghost":" red"}" data-act="${wearing?"wearoff":"wearput"}" data-v="${p.id}" aria-pressed="${wearing}"${ro?" disabled":""}>${wearing?"Take off":"Put on"}</button></div>`; };
+  return `<div class="panel"><b class="small">${esc(g)}'s wardrobe</b><span class="micro">Shared by the house. Nothing here can be bought, and nothing found is ever taken away.</span>
+    ${F.length?`<div class="tm-wardrobe"><img class="tm-dressed" src="${kitSrc("guide-wave")}" width="104" height="104" alt="${esc(g)}${on.hat||on.scarf?" wearing the "+[on.hat,on.scarf].filter(Boolean).map(id=>wearPiece(id).name.toLowerCase()).join(" and the "):""}"><div class="tm-row tm-wears">${F.map(tile).join("")}</div></div>`:`<p class="small muted">Nothing in it yet.</p>`}
+    <p class="micro">More arrives with the seasons and the keeping.</p></div>`; }
 function moveCard(){ return `<section class="sec"><div class="sec-head"><h2>${HOSTED?"Bring a house in":"Move this house"}</h2><span class="micro">${HOSTED?"From a HomeHub house file":"To another HomeHub"}</span></div><div class="panel">${HOSTED?`<p class="small">Save a copy from your other HomeHub, then pick that file here. Everything comes along.</p><label class="btn red" style="align-self:flex-start;cursor:pointer">Choose the house file<input type="file" accept="application/json,.json" data-act="importhouse" hidden></label>`:`<p class="small">Saves the whole house into one file on this device. Keep it to yourself.</p><button class="btn red" type="button" data-act="exporthouse" style="align-self:flex-start">Save a copy of the house</button>`}</div></section>`; }
 /* The Office as an archaeologist's study (v0.13.0, Robin, Dec 3, 2026: "make the office and this whole thing feel like you're
    opening a master book on the main desk of the office in a archeologist vibe office with wooden accents and grand globes and
@@ -2469,7 +2599,7 @@ const TOD_HELLO={morning:"Good morning",day:"Good afternoon",evening:"Good eveni
    hold no household data and ship in the product pack. Each is a small cream medallion. */
 const KIT_ICON={lab:"room-lab",living:"room-living",gym:"room-gym",kitchen:"room-kitchen",garden:"room-plant",bank:"obj-piggy",pets:"pet-gold",tasks:"obj-notebook",owned:"room-blanket",agents:"pet-blue",office:"room-books",bedroom:"room-blanket",door:"obj-lantern",home:"obj-lantern",rooms:"room-living",cart:"obj-groceries",basket:"obj-basket"};
 const KIT_PETS=["pet-red","pet-green","pet-gold","pet-blue"];
-const kitSrc=n=>"kit/"+n+".webp";
+const kitSrc=n=>DRESS.urls[n]||"kit/"+n+".webp"; /* v0.43.0: a dressed picture of Tomo when he wears something */
 function kitImg(k,size,cls){const n=KIT_ICON[k]||k; return `<img class="kit ${cls||""}" src="${kitSrc(n)}" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;}
 const ROOM_ICON={kitchen:'<path d="M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z M3 11h18 M9 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4"/>',bathroom:'<path d="M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M6 12V6a2 2 0 0 1 4 0 M8 19l-1 2 M16 19l1 2"/>',gym:'<path d="M3 10v4 M6 8v8 M18 8v8 M21 10v4 M6 12h12"/>',bedroom:'<path d="M15 4a7 7 0 1 0 5 12A8 8 0 0 1 15 4z"/>',living:'<path d="M4 13v-2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2 M3 13h18v4H3z M5 17v2 M19 17v2"/>',office:'<path d="M4 6h16v10H4z M9 20h6 M12 16v4"/>',lab:'<path d="M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',bank:'<path d="M5 11a7 6 0 0 1 14 0v4H5z M8 15v3 M16 15v3 M12 7V5"/>',garden:'<path d="M12 21V11 M12 11c-4 0-6-3-6-7 4 0 6 3 6 7z M12 14c3 0 5-2 5-5-3 0-5 2-5 5z"/>',pets:'<path d="M7 14c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5z M7 9a1.5 2 0 1 0 0 .1 M17 9a1.5 2 0 1 0 0 .1 M10 6a1.5 2 0 1 0 0 .1 M14 6a1.5 2 0 1 0 0 .1"/>',tasks:'<path d="M5 5h14v14H5z M8 12l3 3 5-6"/>',door:'<path d="M6 21V4h12v17 M15 12h.01 M3 21h18"/>',care:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',agents:'<path d="M6 14a6 6 0 0 1 12 0v3H6z M9 12h.01 M15 12h.01 M8 8 6 5 M16 8l2-3"/>',owned:'<path d="M4 8l8-4 8 4v10l-8 4-8-4z M4 8l8 4 8-4 M12 12v10"/>',maint:'<path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"/>'};
 const NOREN_COLORS=["#2f3f5c","#6b2b22","#3f5a3c","#5a3d2a","#3b3050","#6a5122","#2d4a4a"];
@@ -2773,6 +2903,7 @@ function guideNews(){
   if(myUid()&&S.members.length&&!S.members.some(x=>x.user_id===myUid())) P({k:"nag:whoami",nag:1,pose:"point",text:"Which one is you?",href:"#office-house",go:"Choose"});
   const need=roomsNeedingArt()[0];
   if(need&&!SAMPLE&&!pathOn) P({k:"nag:photo:"+need.id,nag:1,pose:"point",text:`Show me your ${cl(need.name)}?`,act:"photoask",rid:need.id,go:"Photo"});
+  { const on=wearNow(); wardFound().filter(p=>on[p.kind]!==p.id&&Date.now()-new Date(p.got||p.at).getTime()<14*864e5).slice(0,1).forEach(p=>P({k:"wear:"+p.id,pose:"hop",text:tomoSay(p.say),act:"wearput",rid:p.id,go:"Put it on"})); }
   const G=gDone();
   return L.filter(n=>!G[n.k]||(n.nag&&Date.now()-G[n.k]>14*864e5));
 }
@@ -3369,6 +3500,8 @@ async function pbClick(act,b,e){ const k=b.dataset.k, val=v=>{ const n=Number(v)
   case "tmtone": { const by=Object.assign({},guideRec().tone_by||{}); by[pathKey()]=b.dataset.v; await guideSave({tone_by:by},null,false); flash(`${guideName()} will sound ${b.dataset.v} for you.`); return true; }
   case "tmlantern": { const l=LANTERNS.find(x=>x[0]===b.dataset.v); if(!l||l[0]===lanternOf()) return true; await guideSave({lantern:l[0]},`${meName()||"Someone"} gave ${guideName()} the ${l[1].toLowerCase()} lantern`,true); return true; }
   case "tmrest": { const v=b.dataset.v, r=S.rooms.find(x=>String(x.id)===v); await guideSave({rest_room:r?r.id:null},`${guideName()} now rests ${r?"in the "+cl(r.name).replace(/^the /i,""):"by the door"}`,true); return true; }
+  case "wearput": { const p=wearPiece(b.dataset.v||b.dataset.rid); if(b.dataset.gk) gDismiss(b.dataset.gk); if(p) await wearSet(p.kind,p.id); else render(); return true; }
+  case "wearoff": { const p=wearPiece(b.dataset.v); if(p) await wearSet(p.kind,null); return true; }
   case "aimode": case "aiapp": { const cur=plainOf(hub("assistant")||{}); delete cur._id; const nx=Object.assign(cur,act==="aimode"?{mode:b.dataset.v}:{mode:"agent",app:b.dataset.v},{by:meId(),at:new Date().toISOString()});
     const ok=await W(()=>db.doc("hub/assistant").set(nx)); if(!ok) return true;
     if(act==="aimode"&&nx.mode==="none") showChanges("No assistant needed",[{t:(window.HOMEHUB_HOUSEHOLD||{}).private?"Receipts are read right on this phone":"Receipts are read for free",sub:"Snap one with Add receipt on the home screen."},{t:"Your budget makes itself",sub:"From what you spend, after your first full month. Change it by typing.",href:"#bank"},{t:"Today's list, chores and reminders all work",href:"#today"},{t:"Connect an assistant any time",sub:"In the Office, under Agents."}]);
@@ -4440,6 +4573,7 @@ function render(){
   if(r.v==="foyer"&&!lanternOn&&!navigator.webdriver&&ready&&seen.hub&&seen.activity&&introDue()) setTimeout(()=>{ if(route().v==="foyer"&&!lanternOn&&introDue()) lanternIntro(); },900);
   if(r.v==="parity") dashScan();
   if(HOSTED&&ready) pushReplan();
+  if(ready&&seen.hub){ dressTomo(); wardrobeSync(); }
 }
 let lastView={}, viewTx=false;
 /* drag and drop onto the screenshot drop zone */
@@ -5056,7 +5190,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();

@@ -8,6 +8,25 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.43.0, Dec 7, 2026 (hosted; Tomo's wardrobe, earned and seasonal)
+
+- **Tomo gets a wardrobe.** In the Office, under The guide, Make Tomo yours now has his wardrobe: the hats and scarves the
+  house has found, each saying how it arrived, with Put on and Take off. What he wears is the house's, shared by everyone in
+  it, and every change shows in the activity with Undo ("Robin gave Tomo the winter scarf"). He wears it everywhere he
+  appears: the foyer, his glimpses, the tour, the rest note. Only found pieces show, with one line that more arrives with
+  the seasons and the keeping. Nothing can be bought, and nothing found is ever taken away.
+- **Earned by keeping the house.** A kept week is a finished Monday to Sunday week with three or more chores due, every one
+  ticked off by that Sunday. The first kept week brings a woven hat; four kept weeks, any four, bring a deep green keeper's
+  scarf. Missing a week takes nothing away, and it counts weeks already on record.
+- **Arriving with the seasons.** A red knit scarf in winter (December to February), a blossom scarf in spring, a straw hat in
+  summer and a persimmon scarf in autumn, by the month in the house's time zone. Each stays once it has come.
+- **He says so once.** A new piece shows in Tomo's bubble for two weeks, in each person's tone, with Put it on.
+- **Drawn for now.** The pieces are drawn in code over his paintings, on every pose but the night cap one; he holds the bell
+  and the letter where a scarf would sit, so those two poses show the hat only. His lantern colour is baked under the cloth,
+  so a moss lantern never turns a red scarf brown. Gemini's paintings can replace the drawings later.
+- Fixed: with a coloured lantern chosen, the lantern picker showed every choice in the current colour instead of its own.
+- Data: found pieces and what he wears live in hub/guide (wardrobe.found, wardrobe.wear). No database change.
+
 ## Database lockdown, Dec 7, 2026 (Supabase only; nothing changes in the app)
 
 - **House functions need a signed in person.** Starting a house, inviting, joining, listing, renaming and picking the
