@@ -8,6 +8,18 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## Database lockdown, Dec 7, 2026 (Supabase only; nothing changes in the app)
+
+- **House functions need a signed in person.** Starting a house, inviting, joining, listing, renaming and picking the
+  default house could be called by anyone who was not signed in. Each already said no inside, but now the database says no
+  first. Signed in people, the home connector setup and the Connect page work exactly as before.
+- **The private house guards can't be called from outside.** They still run on every write, so a private house still only
+  takes sealed records and no agent keys.
+- **The agent helpers have a fixed search path.** Nothing a caller sets can stand in for HomeHub's own tables.
+- **Kept open on purpose:** agent hello, read and write (an agent's key is its password), the tester log, and the digest's
+  read (it has its own read key). Tables with no policies stay closed to everyone; only HomeHub's own functions reach them.
+- The change is `setup/supabase-lockdown.sql`, run once in the Supabase SQL editor; it is safe to run twice.
+
 ## v0.42.0, Dec 6, 2026 (hosted; any assistant at all, sentences for the budget, and Tomo made yours)
 
 - **Any assistant works, even a plain chat app.** Picking an assistant now gives its own setup, checked Dec 6, 2026: Claude
