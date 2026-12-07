@@ -1,4 +1,4 @@
-const C="homehub-0.46.0";
+const C="homehub-0.47.0";
 /* v0.30.1 (Robin, Dec 4: Gio's Android app went to a "site may be down or moved" page after tapping Terms, then every open
    failed). Cause: Cloudflare answers /index.html with a redirect to /, the helper saved that redirect and handed it back for
    every page load, and browsers refuse a redirected answer to a page load. Now: the app page is saved as "./" and any

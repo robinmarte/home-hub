@@ -8,6 +8,24 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.47.0, Dec 7, 2026 (hosted; a test account you can wipe and start over)
+
+Robin, Dec 7, 2026: "Make a way for me to use the account associated with the robinmarte4 email address as a true test
+account and be able to fully wipe it and restart as a brand new user and such".
+
+- **Wipe and start over, for test accounts only.** Office, Houses and people. A test account sees what a wipe would delete
+  and what it would only leave, types WIPE, and lands back on day one: a fresh "Our home" and the first run, still signed in
+  with the same email. Nobody else sees the panel.
+- **What a wipe deletes.** Every house where the test account is the only member, with everything in it (records, pictures,
+  invites, agent keys, private house keys), its phone notifications, and what this device kept for HomeHub (the saved
+  houses, the tour, the guide's progress and the rest).
+- **What it keeps.** The account itself and its sign in. Any house other people live in stays exactly as it is: the test
+  account only leaves it, taking its own membership, its keys there, the agent keys it made there and its unused invite
+  links. If it is the only owner of a house others live in, the wipe stops before changing anything and names that house.
+- **Database (setup/test-accounts.sql, run by hand in the SQL editor).** A test_accounts list nobody can read or change from
+  the app, and two signed-in-only functions: my_test_account (null for everyone else) and wipe_test_account (refuses anyone
+  not on the list, and anything but WIPE). Accounts go on the list only by running the flag step in the SQL editor.
+
 ## v0.46.0, Dec 7, 2026 (hosted; a way in for people with no agent)
 
 Robin, Dec 7, 2026, on v0.45: there was no way to start as someone with no agent, and no Ask buttons showed, for example on
