@@ -1558,7 +1558,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.46.0";
+const APP_VERSION="0.47.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1731,6 +1731,27 @@ function dataCard(){ if(!HOSTED) return ""; const H=window.HOMEHUB_HOUSEHOLD||{}
    <form class="panel" data-form="eraseaccount" autocomplete="off"><b class="small">Delete my account</b><p class="small">Erases your sign in and every house only you live in. Shared houses stay for the others.</p>
      <div class="field"><label for="eraseacct">Type DELETE to confirm</label><input type="text" id="eraseacct" autocomplete="off" placeholder="DELETE"></div><div class="btns"><button class="btn" type="submit">Delete my account</button></div></form></section>`; }
 async function eraseHousePictures(hid){ const sb=window.HOMEHUB_SB; try{ for(let i=0;i<50;i++){ const {data}=await sb.storage.from("paintings").list(hid,{limit:100}); if(!data||!data.length) break; const {error}=await sb.storage.from("paintings").remove(data.map(f=>hid+"/"+f.name)); if(error) break; } }catch(e){} }
+/* test accounts (v0.47.0; Robin, Dec 7, 2026: "Make a way for me to use the account associated with the robinmarte4
+   email address as a true test account and be able to fully wipe it and restart as a brand new user"). Only accounts on
+   the test_accounts list see this. That list is set by hand in the SQL editor (setup/test-accounts.sql); there is no switch
+   for it in the app, and my_test_account() returns null for everyone else. */
+let testAcct; /* undefined: not asked yet; null: not a test account */
+async function loadTestAcct(){ const sb=window.HOMEHUB_SB; if(!sb||testAcct!==undefined) return; testAcct=null;
+  try{ const {data,error}=await sb.rpc("my_test_account"); testAcct=(!error&&data&&typeof data==="object"&&!Array.isArray(data))?data:null; }catch(e){ testAcct=null; } if(testAcct) schedule(); }
+function testCard(){ if(!HOSTED) return ""; if(testAcct===undefined){ loadTestAcct(); return ""; } if(!testAcct) return "";
+  const R=testAcct.remove||[], L=testAcct.leave||[], stuck=L.find(h=>h.blocked), names=a=>a.map(h=>esc(cl(h.name||"A house"))).join(", ");
+  return `<section class="sec" id="testwipe"><div class="sec-head"><h2>Test account</h2><span class="micro">Only test accounts see this</span></div>
+   <form class="panel" data-form="testwipe" autocomplete="off"><b class="small">Wipe and start over</b>
+    <p class="small">Puts this account back to day one, as if it had just signed up. You stay signed in with the same email, and HomeHub starts a fresh house.</p>
+    ${R.length?`<p class="small">Deletes ${R.length===1?"this house and everything in it":"these houses and everything in them"}: ${names(R)}.</p>`:""}
+    ${L.length?`<p class="small">Only leaves ${names(L)}. ${L.length===1?"It stays as it is":"They stay as they are"} for the people there.</p>`:""}
+    ${stuck?`<p class="small">You are the only owner of ${esc(cl(stuck.name||"a house"))}, and others live there. Delete that house first, or ask them to leave it.</p>`
+    :`<div class="field"><label for="twipe">Type WIPE to confirm</label><input type="text" id="twipe" autocomplete="off" placeholder="WIPE"></div><div class="btns"><button class="btn" type="submit">Wipe and start over</button></div>`}
+   </form></section>`; }
+async function freshStart(){ try{ await window.HomeHubHosted.forgetLocal(); }catch(e){}
+  try{ Object.keys(localStorage).filter(k=>k.startsWith("hh-")).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ Object.keys(sessionStorage).filter(k=>k.startsWith("hh-")).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
+  testAcct=undefined; location.hash=""; location.reload(); }
 async function afterErase(msg){ try{ await window.HomeHubHosted.forgetLocal(); }catch(e){} try{ await window.HOMEHUB_SB.auth.signOut(); }catch(e){} try{ ["hh-house","hh-houses-cache","hh-first","hh-first-done","hh-first-hide","hh-push","hh-push-plan","hh-passkey","hh-email"].forEach(k=>localStorage.removeItem(k)); }catch(e){} alert(msg); location.hash="#foyer"; location.reload(); }
 function showRecovery(code,next){ const el=document.createElement("div"); el.className="rc-veil"; el.innerHTML=`<div class="rc-card" role="dialog" aria-label="Recovery code"><img src="${kitSrc("guide-letter")}" width="64" height="64" alt=""><h2>Your recovery code</h2><p class="small">Save it somewhere safe, away from this device. It opens the house if every passphrase is lost.</p><code class="rc-code">${esc(code)}</code><div class="btns"><button class="btn" type="button" data-rc="copy">Copy</button><button class="btn" type="button" data-rc="save">Save as a file</button><button class="btn red" type="button" data-rc="done">I saved it</button></div></div>`;
   document.body.appendChild(el); el.addEventListener("click",async e=>{ const k=e.target.closest("[data-rc]"); if(!k) return; const w=k.dataset.rc;
@@ -1935,7 +1956,7 @@ function vaultCard(){ const pv=(window.HOMEHUB_HOUSEHOLD||{}).private, rm=(()=>{
   <p class="small"><b>Want it locked down?</b> Start a private house in Houses and people. It is locked with a key only your household holds, and receipts are read right on your phone.</p></div>${reader}</section>`; }
 const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"waiting",n:"I",t:"Needs your OK",sub:"What your assistant did, and this week's letter",badge:aw+agentUnseen().length,html:assistantCard()+letterTeaser()+proposalsCard()},
-  {k:"house",n:"II",t:"Houses and people",sub:"Your houses, and who lives in them",html:whoCard()+housesCard()+inviteCard()},
+  {k:"house",n:"II",t:"Houses and people",sub:"Your houses, and who lives in them",html:whoCard()+housesCard()+inviteCard()+testCard()},
   {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
   {k:"bells",n:"IV",t:"Reminders and sign in",sub:"The house's habits, rings and signing in",html:rhythmCard()+pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
@@ -5325,6 +5346,14 @@ document.addEventListener("submit",async e=>{
   if(kind==="erasehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}, nm=(document.getElementById("erasename")||{}).value||""; if(!nm.trim()){flash("Type the house name to confirm.");return;}
     flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){}
     try{localStorage.removeItem("hh-house");}catch(x){} flash("The house is erased."); location.hash="#foyer"; location.reload(); return; }
+  if(kind==="testwipe"){ if(((document.getElementById("twipe")||{}).value||"").trim()!=="WIPE"){flash("Type WIPE to confirm.");return;}
+    const sb=window.HOMEHUB_SB; const {data:plan,error:e0}=await sb.rpc("my_test_account"); if(e0){flash(cl(e0.message));return;} if(!plan){flash("This account is not a test account.");return;}
+    const stuck=(plan.leave||[]).find(h=>h.blocked); if(stuck){flash("You are the only owner of "+cl(stuck.name||"a house")+", and others live there. Delete that house first, or ask them to leave it.");return;}
+    flash("Wiping this test account."); for(const h of plan.remove||[]) await eraseHousePictures(h.id);
+    try{ const tok=(await sb.auth.getSession()).data.session.access_token; await fetch("api/push/forget",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok},body:"{}"}); }catch(e){}
+    try{ const reg=await pushReg(); const sub=reg&&await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
+    const {error}=await sb.rpc("wipe_test_account",{confirm:"WIPE"}); if(error){flash(cl(error.message));return;}
+    await freshStart(); return; }
   if(kind==="eraseaccount"){ if(((document.getElementById("eraseacct")||{}).value||"").trim()!=="DELETE"){flash("Type DELETE to confirm.");return;}
     const sb=window.HOMEHUB_SB; flash("Erasing your account."); const {data:hs,error:e0}=await sb.rpc("my_houses"); if(e0){flash(cl(e0.message));return;}
     const mine=(hs||[]).filter(h=>h.role==="owner"&&h.people<=1); const blocked=(hs||[]).filter(h=>h.role==="owner"&&h.people>1);
@@ -5373,7 +5402,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={noAgentBar,setupPrompt,askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={testCard,get testAcct(){return testAcct;},set testAcct(v){testAcct=v;},noAgentBar,setupPrompt,askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
