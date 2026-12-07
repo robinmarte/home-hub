@@ -8,6 +8,16 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.53.0, Dec 7, 2026 (hosted; change your email, one tap install on Android)
+
+From the new user audit (docs/new-user-audit.md, missing M3 and M4).
+
+- **Change your email.** Office, Signing in now has "Change your email". A link goes to the new address and the sign in
+  email changes once it is opened. Until custom email sending is set up in Supabase, this only reaches the project's own
+  team addresses, and the form says plainly that it cannot email that address yet.
+- **One tap install on Android.** When Chrome offers to install HomeHub, an Install HomeHub button appears in the setup
+  step about the home screen and on the Help card, instead of sending people into Chrome's menu.
+
 ## v0.52.0, Dec 7, 2026 (hosted; calmer curtains, one red, warm lights)
 
 Robin, Dec 7: "fixing how the app looks overall on websites but also making the phone version better too. i think the

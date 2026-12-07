@@ -1413,6 +1413,10 @@ async function boot(){
   if(window.HOMEHUB_SUPABASE) ["agent_proposals","agent_lessons","agent_changes"].forEach(c=>{ S[c]=S[c]||[];
     db.collection(c).onSnapshot(snap=>{ S[c]=snap.docs.map(x=>Object.assign({},x.data(),{_id:x.id})); schedule(); },()=>{}); });
 }
+/* v0.53.0: one tap install on Android. Chrome offers the page its own install prompt; HomeHub keeps it and shows an
+   Install button where it tells people how to add it, instead of sending them into Chrome's menu. */
+let installEvt=null; try{ addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; schedule(); }); addEventListener("appinstalled",()=>{ installEvt=null; schedule(); }); }catch(e){}
+const installBtn=(cls)=>installEvt?`<button class="btn${cls?" "+cls:""}" type="button" data-act="install">Install HomeHub</button>`:"";
 let rq=null; function schedule(){ if(rq) return; rq=requestAnimationFrame(()=>{rq=null;render();}); }
 
 /* a short note with one action, such as Undo (v0.22.0) */
@@ -1617,7 +1621,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.52.0";
+const APP_VERSION="0.53.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1774,7 +1778,10 @@ function securityCard(){ if(!HOSTED) return ""; const m=userMeta(), pk=!!(window
    ${pk?`<button class="btn red" type="button" data-act="pkon" style="align-self:flex-start">${m.has_passkey?"Add this phone too":"Turn on "+esc(faceWord())}</button>`:""}</div>
    <form class="panel" data-form="setpass" autocomplete="on"><input type="email" autocomplete="username" value="${esc(window.HOMEHUB_USER_EMAIL||"")}" readonly hidden>
    <div class="field"><label for="newpass">${m.has_password?"Change your password":"Save a password, so you never need an emailed link"}</label><input type="password" id="newpass" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
-   <div class="btns"><button class="btn" type="submit">Save password</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form></section>`; }
+   <div class="btns"><button class="btn" type="submit">Save password</button><button class="btn ghost" type="button" data-act="signout">Sign out</button></div></form>
+   <form class="panel" data-form="setemail" autocomplete="off"><div class="field"><label for="newemail">Change your email</label><input type="email" id="newemail" autocomplete="email" placeholder="Your new email address"></div>
+   <p class="micro">A link goes to the new address. Your sign in email changes once you open it; until then, keep using this one.</p>
+   <div class="btns"><button class="btn" type="submit">Send the link</button></div></form></section>`; }
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* Your data (v0.12.0, Robin, Dec 3, 2026: legal pages and delete my data before a public publish). Save a copy, leave a house,
@@ -2051,7 +2058,7 @@ V.help=()=>`<section class="sec"><span class="eyebrow">Help</span><h1>How can I 
  <section class="sec"><div class="sec-head"><h2>Still stuck?</h2></div>${feedbackForm()}
  ${SUPPORT_EMAIL?`<p class="small">Or email <a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>.</p>`:""}
  <p class="small muted"><a href="trust.html">What the house never does</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p></section>`;
-function helpCard(){ return `<div class="panel"><b class="small">Help and feedback</b><p class="small">Common questions, and a note to the team when something is broken or confusing.</p><div class="btns"><a class="btn" href="#help">Open help</a></div></div>`; }
+function helpCard(){ return `<div class="panel"><b class="small">Help and feedback</b><p class="small">Common questions, and a note to the team when something is broken or confusing.</p><div class="btns"><a class="btn" href="#help">Open help</a>${installBtn()}</div></div>`; }
 function workshopGrid(){ return `<section class="office">${[["#paintings","Studio desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting to be painted.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","Checks the house against its own rules.","--accent:var(--green)"],["#actions","Actions","How a connected assistant works with the house.","--accent:var(--oxblood)"],["#inspo","Ideas shelf","Photos saved before they become items.","--accent:var(--rose)"]].filter(([h])=>!HOSTED||h==="#refresh"||h==="#inspo").map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
 function officeTab(a,CH){ const want=a||ls.get("hh-office-tab")||(CH[0]&&CH[0].badge?"waiting":""); return (CH.find(c=>c.k===want)||CH[0]).k; }
 V.office=(a)=>{ const CH=OFFICE_CH(), cur=officeTab(a,CH), hn=(window.HOMEHUB_HOUSEHOLD||{}).name||hub("household")?.name;
@@ -4347,8 +4354,8 @@ function pathSteps(){
     body:firstMsgBox()+`<button class="glink" type="button" data-act="pathmark" data-k="hello">I sent it</button>`});
   if(HOSTED) S0.push({k:"reach",ch:2,title:"Let me reach you",done:ls.get("hh-push")==="1",skip:"Not now",
     say:"Keep HomeHub on your home screen so it opens like any other app, then let me ring you when a chore is due or a plant is thirsty. I keep it quiet: only what is due, nothing else.",
-    body:`${standaloneApp()?"":`<p class="small">${ios?"In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open HomeHub from your home screen and come back to this step.":android?"Using the HomeHub app? You are set. In Chrome, open the menu and tap <b>Install app</b>.":"On your phone, open this page and add it to your home screen."}</p>`}
-      <div class="btns"><button class="btn red" type="button" data-act="pushon">Turn on rings</button><a class="btn" href="#office-bells" data-act="pathclose">Sign in with ${esc(faceWord())}</a></div>`});
+    body:`${standaloneApp()?"":`<p class="small">${ios?"In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open HomeHub from your home screen and come back to this step.":android?(installEvt?"Tap Install HomeHub below, and it opens like any other app.":"Using the HomeHub app? You are set. In Chrome, open the menu and tap <b>Install app</b>."):"On your phone, open this page and add it to your home screen."}</p>`}
+      <div class="btns">${standaloneApp()?"":installBtn()}<button class="btn red" type="button" data-act="pushon">Turn on rings</button><a class="btn" href="#office-bells" data-act="pathclose">Sign in with ${esc(faceWord())}</a></div>`});
   S0.push({k:"money",ch:2,title:"Meet the Piggy Bank",done:CFO.status().ok||!!R.mark.money,skip:"Later",
     say:"The Piggy Bank is your money picture. It fills in two ways. What you spend comes from receipts you add and from I spent money. Savings and bills come from a money keeper: an assistant connected with the Money job. It never touches your accounts and never moves a cent, and every number shows where it came from and when.",
     body:`<div class="btns"><a class="btn red" href="#bank" data-act="pathmark" data-k="money">Open the Piggy Bank</a><a class="btn" href="#spend" data-act="pathmark" data-k="money">I spent money</a></div>`});
@@ -5113,6 +5120,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickO
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
+  if(act==="install"){ if(!installEvt){ flash("In Chrome, open the menu and tap Install app."); return; } const ev=installEvt; installEvt=null; try{ ev.prompt(); const c=await ev.userChoice; flash(c&&c.outcome==="accepted"?"HomeHub is on your home screen.":"Not installed. The button comes back next time."); }catch(x){} render(); return; }
   if(act==="agentrecheck"){ agentKeys=null; loadAgentKeys(); flash("Checking for your assistant."); return; }
   if(act==="agentgo"){ const q=b.dataset.t||"", a=agentByName(b.dataset.n), app=AGENT_APPS.find(x=>x.k===(b.dataset.app||agentAppOf(a))); let copied=false;
     try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(q).catch(()=>{}); copied=true; } }catch(x){}
@@ -5471,6 +5479,13 @@ document.addEventListener("submit",async e=>{
     try{ const tok=(await sb.auth.getSession()).data.session.access_token; await fetch("api/push/forget",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok},body:"{}"}); }catch(e){}
     const {error}=await sb.rpc("delete_my_account"); if(error){flash(cl(error.message));return;}
     await afterErase("Your account and data are erased."); return; }
+  if(kind==="setemail"){ const ne=((document.getElementById("newemail")||{}).value||"").trim().toLowerCase(), cur=String(window.HOMEHUB_USER_EMAIL||"").toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){flash("Type the new email address first.");document.getElementById("newemail")?.focus();return;}
+    if(ne===cur){flash("That is already your sign in email.");return;}
+    const sb=window.HOMEHUB_SB; if(!sb){flash("Sign in first.");return;}
+    const {error}=await sb.auth.updateUser({email:ne},{emailRedirectTo:location.origin+"/"});
+    if(error){ const me=window.HomeHubSignIn&&window.HomeHubSignIn.mailErr; flash(me?me(error.message):cl(error.message)); return; }
+    f.reset(); flash("Check "+ne+" for a link. Your email changes once you open it."); return; }
   if(kind==="setpass"){ const pw=(document.getElementById("newpass")||{}).value||""; if(pw.length<8){flash("Use at least 8 characters.");return;}
     const {data,error}=await window.HOMEHUB_SB.auth.updateUser({password:pw,data:{has_password:true}}); if(error){flash("Could not save it: "+cl(error.message));return;}
     if(data&&data.user) window.HOMEHUB_USER=data.user; flash("Password saved."); render(); return; }
