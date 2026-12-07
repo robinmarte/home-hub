@@ -4873,6 +4873,9 @@ function dashScan(){
    keeps playing. It pauses when the app goes to the background. The settings live on this device only. ---------- */
 const SND=(()=>{
   const KEY="hh-sound", DEF={on:true,amb:true,fx:true,vol:.6};
+  // v0.51.0: the room sound is made live, note by note, with reverb, which keeps a phone's processor busy for as long as the
+  // app is open. On a phone it now starts off (the small taps and chimes stay on); turn it on in the Office, Sound.
+  try{ if(matchMedia("(pointer: coarse)").matches) DEF.amb=false; }catch(e){}
   const P=Object.assign({},DEF); try{ Object.assign(P,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
   const off=!!navigator.webdriver; // the render checks stay silent
   let ctx=null, started=false, bag=null, master=null, ambBus=null, fxBus=null, win=null, ambVerb=null, fxVerb=null, want=null, curKey="";

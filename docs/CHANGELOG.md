@@ -26,6 +26,9 @@ and make it more snappy", and "the 'opening the house' screen when things load i
 - **Opens from the phone's own copy.** A house this phone has opened before now opens at once from its saved list, and the
   list is checked behind it; if the house is gone or your role changed, it reloads once. Invites, private houses and first
   visits still wait for the check.
+- **Room sound starts off on phones.** The room sound is made live, note by note with reverb, which kept a phone's
+  processor busy for as long as the app was open. On a phone it now starts off; taps and chimes stay on, and Office, Sound
+  turns the room sound back on. A phone that already chose a setting keeps it.
 - **No "Opening the house".** While data loads, the foyer shows its painting straight away (the last one this phone saw),
   and other pages show nothing for half a second, then three quiet dots. The foyer painting now loads first, not last.
 
