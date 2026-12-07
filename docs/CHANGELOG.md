@@ -8,6 +8,25 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.46.0, Dec 7, 2026 (hosted; a way in for people with no agent)
+
+Robin, Dec 7, 2026, on v0.45: there was no way to start as someone with no agent, and no Ask buttons showed, for example on
+the Piggy Bank. Cause: the Ask buttons only appeared for a person whose own agent was already connected, and only one agent
+was connected in the whole service, so for everyone else they never showed. The Piggy Bank also showed only a line, not a
+button, when the agent lacked the Money job.
+
+- **Set up an agent, from anywhere.** A new page, Set up your agent: pick your app (Claude, ChatGPT, Gemini, Muse or another
+  one), connect it to HomeHub with the connector address and Client ID, then open it with a first message. ChatGPT, which
+  most plans can't connect, gets the copy and paste starter message and the Paste page instead. I connected it checks again
+  for the new agent; once it is there, the page hands over to its Open button. Fill it in by hand is one tap away throughout.
+- **Where it shows.** The foyer and the top of Agents say No agent yet with Set up an agent, for anyone who can change the
+  house and has no agent of their own (hidden while the first day path is already on that step). Every section with an Ask
+  button shows Set up an agent to (do that) instead, and the Piggy Bank's start card offers it too. The setup page also
+  remembers which section sent you, so the first message is about that section.
+- **The Money job.** For an owner whose agent lacks it, the Piggy Bank now has a button, Give an agent the Money job, which
+  opens the same page with how to connect again and tick Money helper. Members still see who can turn it on.
+- No database change. The app choice is the same answer the first day path keeps (hub/assistant).
+
 ## v0.45.0, Dec 7, 2026 (hosted; ask your agent from any empty page, and quieter buttons)
 
 Robin, Dec 7, 2026: anything that needs data from an agent and has not been filled in or updated yet should be one tap away,
