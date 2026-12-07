@@ -20,6 +20,8 @@ Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel lik
 - **Smoother scrolling on phones.** The faint paper grain was a full screen blended layer drawn over everything and
   redrawn on every scroll. Phones skip it; computers keep it.
 - Long words and pasted links wrap instead of pushing the page sideways.
+- On a computer, the foyer curtains are centred under the painting instead of sitting to the left with empty floor
+  beside them.
 
 ## v0.54.0, Dec 7, 2026 (hosted; what's new note, plain error words, invite preview, easier to read)
 

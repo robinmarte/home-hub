@@ -1157,6 +1157,9 @@ input[type=email]:focus,input[type=password]:focus,input[type=search]:focus,inpu
 @media (pointer:coarse){ :where(input,select,textarea){font-size:16px} .usetab select,.row select{font-size:16px} }
 @media (max-width:899px){ body::after{display:none} }
 body{overflow-wrap:break-word}
+/* on a computer the foyer curtains sat to the left with empty floor on the right; they are centred under the painting when
+   they fit, and still scroll from the left edge when they do not */
+@media (min-width:900px){ body[data-view="foyer"] .norens{justify-content:safe center} }
 </style>
 
 <header class="top"><div class="top-in">
