@@ -8,6 +8,38 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.38.0, Dec 6, 2026 (hosted; batch b015, A house that keeps itself)
+
+- **The foyer answers what needs you today, and why.** Next up became the daily answer: chores on or past their day, lines
+  waiting in To check, an assistant's changes still inside their seven day Undo window, plants past their own watering
+  day, care rounds and cabinet counts that are due, and bills from the money picture, each with its reason in one plain
+  line. A bill the money keeper marks as not covered is raised early, even weeks out. When nothing needs anyone, the foyer
+  says the house is kept and names what was kept last. Nothing is invented: an empty house says nothing needs you. (t114)
+- **Two habits the house keeps, once you say yes.** The evening note (after 7 PM the foyer shows what tomorrow holds, and
+  one ring at 9 PM when it holds something) and the Sunday reset (a page for the week's receipts that closes the week and
+  opens the letter, with a ring Sunday at 10 AM). Offered once in a house with records. Each is one tap on or off in the
+  Office, Reminders, and off means off: the 9 PM ring now goes only to houses that said yes. (t114)
+- **The Piggy Bank reads ahead.** The next two weeks of bills in date order, checking after each one lands, and the one
+  warning that matters, named with the bill, the date and the gap, all from the money picture with its source and date.
+  Checking after is plain subtraction of those figures, labeled as such. A missing figure is named, with who sends it. (t115)
+- **The kitchen loop closes.** A receipt that brings something home takes it off the list. Cooked asks how much you used and
+  takes only that off the stock; what runs out goes on the list with its reason, and so does anything you mark Running low.
+  The list shows the last price paid where a receipt carries one. Stock never moves on its own. Every move can be undone
+  under What the kitchen did. (t116)
+- **Care loops.** Watering moves a plant on by its own rhythm; a plant with none learns one only from a plain pattern in its
+  own log, named, with Undo. Pets get care rounds (grooming, a flea treatment) on the days you set. Cabinet items can keep a
+  count with a low mark you choose; crossing it raises one notice and offers the list, never advice. (t117)
+- **Tomo at work.** The foyer shows a small glimpse of Tomo at the work the house really did today: carrying a receipt to
+  the kitchen, sweeping after chores, watering in the garden, sitting with the Piggy Bank before a bill, taking what an
+  assistant brought, asleep once the house is closed. Tap him for the cause and the time. A quiet day, he rests by the
+  door. A new Motion switch in the Office hides the glimpses. (t118)
+- **The house becomes yours.** Over weeks of keeping, the house learns its strongest taste from what is inside it (a garden
+  house or a workshop house, for now) and dresses for it: first the accents and the foyer's light, then a room that fills
+  with its kind of thing. Tomo says why the first time. Office, The guide, What the house has learned lists each taste and
+  the records it came from, with Remove, Pause and Reset to the plain house. Once the house is sure, Tomo offers a name that
+  fits, once. Nothing is read from outside the house and nothing joins the tester log. (t120)
+- Fixed: the bill line in the morning ring never showed its amount.
+
 ## v0.37.0, Dec 5, 2026 (hosted, and the home connector)
 
 - **Private houses now match: changes go straight in, with Undo.** Robin's call, the same rule as v0.35.0. An assistant

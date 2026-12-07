@@ -416,6 +416,25 @@ a.row:hover{background:var(--panel2)}
 .nextup>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.nextup img{flex:none;filter:drop-shadow(0 0 10px rgba(255,205,130,.3))}
 .nextup .say{margin:0;font-size:17px;line-height:1.5}.nextup .more{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--rule)}
 .nextup .glink,.path-do .glink{text-align:left;align-self:flex-start}
+.nextup .say+.micro{margin-top:-6px}.da-list{list-style:none;margin:0;padding:6px 0 0;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
+.ck-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ck-row input[type=number]{max-width:9em}
+.callout.warn{border-color:#c0634a;background:color-mix(in srgb,#c0634a 14%,var(--panel))}
+.glimpse{display:flex;margin:0 0 12px}.gl-btn{display:flex;gap:10px;align-items:center;background:none;border:0;padding:4px 10px 4px 4px;border-radius:16px;color:inherit;text-align:left;cursor:pointer;max-width:100%}
+.gl-btn:hover,.gl-btn[aria-expanded=true]{background:color-mix(in srgb,var(--panel) 80%,transparent)}.gl-btn img{flex:none;filter:drop-shadow(0 0 10px rgba(255,205,130,.35));animation:glin .9s ease-out both}
+.gl-cap{display:flex;flex-direction:column;gap:3px;min-width:0}.glimpse.rest .gl-btn img{opacity:.85}
+@keyframes glin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.gl-btn img{animation:none}}
+:root[data-taste="garden"]:not([data-theme="light"]){--burgundy:#a3bd82;--burgundy-hi:#b5cc96;--lamp:#e8c27a;--panel:#1b1912}
+:root[data-taste="garden"][data-theme="light"]{--burgundy:#4f6b3a;--burgundy-hi:#5f7f46}
+:root[data-taste="workshop"]:not([data-theme="light"]){--burgundy:#dc9a5a;--burgundy-hi:#e8ab6c;--lamp:#f0b866;--panel:#1c1713}
+:root[data-taste="workshop"][data-theme="light"]{--burgundy:#8a5222;--burgundy-hi:#a0622c}
+/* stage one mood: the foyer painting takes a soft wash of the taste, and the main buttons take its colour */
+:root[data-taste="garden"] .scene-light{box-shadow:inset 0 0 140px 36px rgba(112,150,78,.30)}
+:root[data-taste="workshop"] .scene-light{box-shadow:inset 0 0 140px 36px rgba(196,118,48,.30)}
+:root[data-taste="garden"] .btn.red{background:#3f5a2f}:root[data-taste="workshop"] .btn.red{background:#7a4a22}
+.hero.room-garden{box-shadow:inset 0 -6px 0 #6f8f55,var(--shadow)}.hero.room-workshop{box-shadow:inset 0 -6px 0 #b37a3e,var(--shadow)}
+.da-row{display:flex;gap:10px;align-items:center;justify-content:space-between}.da-t{display:flex;flex-direction:column;gap:2px;min-width:0}.da-row .btn{flex:none}
+@media (max-width:520px){.da-row{flex-direction:column;align-items:flex-start}}
 .firstmsg{display:flex;flex-direction:column;gap:10px}
 .say-box{padding:12px 14px;border-radius:12px;border:1.5px dashed var(--rule);font-size:15px;line-height:1.5;user-select:all}
 @keyframes dropPulse{0%{box-shadow:0 0 0 0 rgba(243,185,96,.7);border-radius:18px}100%{box-shadow:0 0 0 22px rgba(243,185,96,0);border-radius:18px}}
@@ -913,7 +932,7 @@ html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 (function(){
 "use strict";
 /* ---------- state ---------- */
-const COLS=["cfo","pets","medicines","maintenance","meals","meallog","agents","agent_updates","owned","item_notes","next_run","reviews","tasks","members","rooms","zones","items","verdicts","mockups","inspo","pools","budgets","plants","receipts","workouts","gymweeks","checkins","hub","activity","room_photos"];
+const COLS=["kitchen_loop","cfo","pets","medicines","maintenance","meals","meallog","agents","agent_updates","owned","item_notes","next_run","reviews","tasks","members","rooms","zones","items","verdicts","mockups","inspo","pools","budgets","plants","receipts","workouts","gymweeks","checkins","hub","activity","room_photos"];
 const S={}; COLS.forEach(c=>S[c]=[]);
 const seen={}; let db=null, assets=null, canWrite=null, dbState="connecting", flashT=null;
 
@@ -1280,7 +1299,7 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${nextUp()}${pathHTML()}${awayCard()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${glimpseHTML()}${nextUp()}${pathHTML()}${awayCard()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   if(realOf(S.items).length||CFO.vault()||lr) html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
@@ -1344,12 +1363,14 @@ function pushAlerts(){ const L=[], now=Date.now(), g=guideName(), days={};
   openTasks().forEach(x=>put(x.due,cl(x.title||x.name||"a chore")));
   openMaint().forEach(x=>put(x.due,cl(x.title||x.name||"house care")));
   S.plants.forEach(p=>put(p.next_due,"water "+cl(p.name)));
-  if(CFO.status().ok) CFO.bills().forEach(b=>{ const w=d(b.date); if(w){ w.setDate(w.getDate()-2); put(localISO(w),`bill in two days: ${cl(b.bill)}${b.amount_cents!=null?", "+money(b.amount_cents):""} (${MoneyWho()}, as of ${fd(b.as_of)})`); } });
+  if(CFO.status().ok) CFO.bills().forEach(b=>{ const w=d(b.date); if(w){ w.setDate(w.getDate()-2); put(localISO(w),`bill in two days: ${cl(b.bill)}${b.cents!=null?", "+money(b.cents):""} (${MoneyWho()}, as of ${fd(b.as_of)})`); } });
   Object.keys(days).sort().forEach(iso=>{ const when=at9(iso), t=when&&when.getTime(); if(!t||t<=now-36e5||t>=now+30*864e5) return;
     const l=days[iso], n=l.length, cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
     const body=(window.HOMEHUB_HOUSEHOLD||{}).private?`${n} thing${n===1?"":"s"} due today.`:n===1?"Today: "+l[0]:cap(l.slice(0,3).join(", "))+(n>3?`, and ${n-3} more`:"");
     L.push({id:"day-"+iso,at:when.toISOString(),title:n===1?g+" from HomeHub":g+": "+n+" things today",body,url:"./#today"}); });
-  Object.keys(days).forEach(iso=>{ const eve=d(iso); eve.setDate(eve.getDate()-1); const w=at9(localISO(eve)); if(!w) return; w.setHours(21,0,0,0); if(w.getTime()>now&&w.getTime()<now+14*864e5) L.push({id:"eve-"+iso,at:w.toISOString(),title:"Close the house?",body:`Tomorrow: ${days[iso].length} thing${days[iso].length===1?"":"s"}.`,url:"./#close"}); });
+  const RH=rhythms();
+  if(RH.evening) Object.keys(days).forEach(iso=>{ const eve=d(iso); eve.setDate(eve.getDate()-1); const w=at9(localISO(eve)); if(!w) return; w.setHours(21,0,0,0); if(w.getTime()>now&&w.getTime()<now+14*864e5) L.push({id:"eve-"+iso,at:w.toISOString(),title:"Your evening note",body:(window.HOMEHUB_HOUSEHOLD||{}).private?`Tomorrow: ${days[iso].length} thing${days[iso].length===1?"":"s"}.`:"Tomorrow: "+days[iso].slice(0,3).join(", ")+(days[iso].length>3?`, and ${days[iso].length-3} more`:"")+".",url:"./#close"}); });
+  if(RH.sunday) for(let i=0;i<28;i++){ const x=new Date(); x.setDate(x.getDate()+i); if(x.toLocaleDateString("en-US",{weekday:"short",timeZone:TZ})!=="Sun") continue; const w=at9(localISO(x)); if(!w) continue; w.setHours(10,0,0,0); if(w.getTime()>now) L.push({id:"reset-"+localISO(x),at:w.toISOString(),title:"The Sunday reset",body:"Bring in the week's receipts, then close the week.",url:"./#reset"}); }
   for(let i=0;i<28;i++){ const x=new Date(); x.setDate(x.getDate()+i); if(x.toLocaleDateString("en-US",{weekday:"short",timeZone:TZ})!=="Sun") continue; const w=at9(localISO(x)); if(!w) continue; w.setHours(18,0,0,0); if(w.getTime()>now) L.push({id:"letter-"+localISO(x),at:w.toISOString(),title:g+" wrote you a letter",body:"Your week at home, and the one ahead.",url:"./#letter"}); }
   return L.slice(0,40); }
 async function pushToken(){ const {data}=await window.HOMEHUB_SB.auth.getSession(); return data&&data.session&&data.session.access_token; }
@@ -1359,7 +1380,7 @@ async function pushOn(){ const reg=await pushReg(); if(!reg){ flash("This phone 
   const {key}=await fetch("api/push/key").then(r=>r.json()); const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"==".slice(0,(4-key.length%4)%4)),c=>c.charCodeAt(0))});
   const j=sub.toJSON(); await pushPost("plan",{subscription:j,alerts:pushAlerts()}); await pushPost("test",{subscription:j,title:guideName()+" from HomeHub",body:"I will ring here when something in the house needs you."});
   ls.set("hh-push","1"); ls.set("hh-push-plan",String(Date.now())); flash("Notifications are on."); render(); }
-async function pushReplan(){ if(!HOSTED||ls.get("hh-push")!=="1") return; if(Date.now()-Number(ls.get("hh-push-plan")||0)<30*60e3) return; ls.set("hh-push-plan",String(Date.now()));
+async function pushReplan(force){ if(!HOSTED||ls.get("hh-push")!=="1") return; if(!force&&Date.now()-Number(ls.get("hh-push-plan")||0)<30*60e3) return; ls.set("hh-push-plan",String(Date.now()));
   try{ const reg=await pushReg(); const sub=reg&&await reg.pushManager.getSubscription(); if(sub) await pushPost("plan",{subscription:sub.toJSON(),alerts:pushAlerts()}); }catch(e){} }
 function pushCard(){ if(!HOSTED) return ""; const on=ls.get("hh-push")==="1", installed=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
   return `<section class="sec"><div class="sec-head"><h2>Notifications</h2><span class="micro">${on?"On for this phone":"Off"}</span></div><div class="panel"><p class="small">${guideName()} rings this phone once at 9 AM on a day something is due, with the whole day in one line: chores, plants, and a bill two days before it is due. ${installed?"":"On an iPhone, add HomeHub to the home screen first (Share, then Add to Home Screen) and open it from there."}</p><button class="btn red" type="button" data-act="pushon" style="align-self:flex-start">${on?"Send a test and refresh the plan":"Let "+esc(guideName())+" ring my phone"}</button></div></section>`; }
@@ -1369,7 +1390,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.37.0";
+const APP_VERSION="0.38.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1587,9 +1608,9 @@ const OFFICE_CH=()=>{ const aw=HOSTED?agentWaiting().length:0; return [
   {k:"waiting",n:"I",t:"Needs your OK",sub:"What your assistant did, and this week's letter",badge:aw+agentUnseen().length,html:assistantCard()+letterTeaser()+proposalsCard()},
   {k:"house",n:"II",t:"Houses and people",sub:"Your houses, and who lives in them",html:whoCard()+housesCard()+inviteCard()},
   {k:"agents",n:"III",t:"Agents",sub:"Who helps, and what they may do",html:agentKeysCard()},
-  {k:"bells",n:"IV",t:"Reminders and sign in",sub:"Notifications and signing in",html:pushCard()+securityCard()},
+  {k:"bells",n:"IV",t:"Reminders and sign in",sub:"The house's habits, rings and signing in",html:rhythmCard()+pushCard()+securityCard()},
   {k:"vault",n:"V",t:"The vault",sub:"Your data: keep it, move it, erase it",html:vaultCard()+dataCard()+moveCard()},
-  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+weatherCard()+soundCard()+improveCard()+versionCard()},
+  {k:"guide",n:"VI",t:"The guide",sub:guideName()+", the weather, sound, and which version this is",html:guideCard()+(SAMPLE?"":learnedCard())+weatherCard()+soundCard()+motionCard()+improveCard()+versionCard()},
   {k:"workshop",n:"VII",t:"The workshop",sub:HOSTED?"Prices and saved ideas":"Prices, saved ideas and studio tools",html:workshopGrid()}
  ].filter(c=>c.html&&c.html.replace(/<[^>]+>/g,"").trim()); };
 function workshopGrid(){ return `<section class="office">${[["#paintings","Studio desk",`${S.room_photos.filter(x=>x.kind!=="painting"&&(x.painting==="requested"||x.painting==="sent")).length} rooms and ${S.items.filter(i=>i.mockup_requested&&i.room_id!=null&&!["cut","bought"].includes(i.status)&&!S.mockups.some(m=>String(m.item_id)===String(i.id))).length} mockups waiting to be painted.`,"--accent:var(--red)"],["#refresh","Prices","When every price was last checked, and what is still unchecked.","--accent:var(--brass)"],["#parity","Parity check","Checks the house against its own rules.","--accent:var(--green)"],["#actions","Actions","How a connected assistant works with the house.","--accent:var(--oxblood)"],["#inspo","Ideas shelf","Photos saved before they become items.","--accent:var(--rose)"]].filter(([h])=>!HOSTED||h==="#refresh"||h==="#inspo").map(([h,t,d,s])=>`<a class="gcard" href="${h}" style="${s}"><span class="big" style="font-size:24px">${t}</span><span class="small muted">${d}</span></a>`).join("")}</section>`; }
@@ -1623,7 +1644,8 @@ V.room=(id)=>{
   const L=items().filter(i=>String(i.room_id)===String(r.id));
   const Z=S.zones.filter(z=>String(z.room_id)===String(r.id)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
   const cv=cover(r.id);
-  let html=`<section class="hero ${cv&&cv.kind!=="painting"?"lit":""}" style="min-height:320px">${cv?coverImg(cv).replace("<img ",`<img style="view-transition-name:room-art-${r.id}" `):calmPlate(roomIcon(r),"No picture yet","hero-plate")}${cv?"":`<button class="btn red" type="button" data-act="photoask" data-rid="${r.id}" style="align-self:flex-start;margin:10px 12px 0">Take a photo of this room</button>`}<h1 class="mark">${esc(cl(r.name).replace(/ \/ .*/,""))}</h1><div class="hero-in"><span class="micro">Room ${r.id}${r.kind!=="room"&&r.kind!=="lab"?" · "+esc(r.kind):""}</span></div></section>
+  const rt=SAMPLE?null:roomTaste(r.id);
+  let html=`<section class="hero ${cv&&cv.kind!=="painting"?"lit":""}${rt?" room-"+rt:""}" style="min-height:320px">${cv?coverImg(cv).replace("<img ",`<img style="view-transition-name:room-art-${r.id}" `):calmPlate(roomIcon(r),"No picture yet","hero-plate")}${cv?"":`<button class="btn red" type="button" data-act="photoask" data-rid="${r.id}" style="align-self:flex-start;margin:10px 12px 0">Take a photo of this room</button>`}<h1 class="mark">${esc(cl(r.name).replace(/ \/ .*/,""))}</h1><div class="hero-in"><span class="micro">Room ${r.id}${r.kind!=="room"&&r.kind!=="lab"?" · "+esc(r.kind):""}</span></div></section>
   <section class="sec"><p class="muted">${T(r.notes)}</p></section>`;
   if(r.kind==="kitchen") html+=kitchenBlock(r);
   if(isBath(r)) html+=cabinetBlock(r);
@@ -1769,7 +1791,7 @@ function cabinetBlock(r){
   const M=S.medicines.filter(x=>String(x.room_id)===String(r.id)), med=M.filter(x=>x.kind==="medicine"||!x.kind), care=M.filter(x=>x.kind==="care");
   const bought=S.items.filter(i=>i.status==="bought"&&String(i.room_id)===String(r.id));
   const fld=(l,v)=>v?`<span class="micro">${esc(l)}: ${T(v)}</span>`:"";
-  const row=m=>`<div class="row"><span class="r-main"><b class="small">${T(m.name||"Unnamed")}</b>${m.expires&&m.expires<today()?`<span class="micro check-bad">Past its expiry date</span>`:""}${fld("For",m.purpose)}${fld("Directions",m.directions)}${fld("Expires",m.expires?fd(m.expires):"")}${fld("Note",m.note)}${m.source?`<span class="micro">From ${T(m.source)}</span>`:""}</span><button class="btn ghost" data-act="medgone" data-tid="${esc(m._id)}">Finished</button></div>`;
+  const row=m=>`<div class="row"><span class="r-main"><b class="small">${T(m.name||"Unnamed")}</b>${m.expires&&m.expires<today()?`<span class="micro check-bad">Past its expiry date</span>`:""}${fld("For",m.purpose)}${fld("Directions",m.directions)}${fld("Expires",m.expires?fd(m.expires):"")}${fld("Note",m.note)}${m.source?`<span class="micro">From ${T(m.source)}</span>`:""}${medCountHTML(m)}</span>${Number(m.count)>0&&canWrite!==false?`<button class="btn ghost" data-act="medone" data-tid="${esc(m._id)}">Used one</button>`:""}<button class="btn ghost" data-act="medgone" data-tid="${esc(m._id)}">Finished</button></div>`;
   const part=(t,L,e)=>`<div class="sec"><h3>${t}</h3>${L.length?`<div class="rows">${L.map(row).join("")}</div>`:`<p class="micro">${e}</p>`}</div>`;
   const n=M.length+bought.length;
   return `<section class="sec"><div class="sec-head"><h2>The Medicine Cabinet</h2><span class="micro">${n?n+" on hand":"Empty"}</span></div>
@@ -1786,18 +1808,207 @@ function cabinetBlock(r){
 }
 /* ---------- meals from the fridge (t026): meals a household files, checked against receipt stock; cooking is logged, stock is not changed ---------- */
 const foodKey=n=>cl(String(n||"")).trim().toLowerCase();
+/* ---------- the kitchen loop (t116, b015, Dec 6, 2026). One motion instead of pieces: a receipt filed puts its food in
+   stock and ticks off anything on the list it brings home; a meal logged as cooked takes stock down by the amounts a person
+   confirms (prefilled only from amounts written in the meal itself, such as "2 eggs"); a food that runs out, or that a person
+   says is running low, goes onto the list the household shops from, with its reason, and the last price paid shows only
+   where a receipt carries one. Lines the reader was unsure of wait in To check and move nothing. Stock never moves on its
+   own: only a logged meal or a person saying so. Every move is one kitchen_loop record holding what each touched record
+   was before, so Undo puts all of it back. ---------- */
+const ingSplit=s=>{ const m=String(s||"").trim().match(/^(\d+(?:\.\d+)?)\s*(?:x\s+)?(.+)$/i)||String(s||"").trim().match(/^(.+?)\s*x\s*(\d+(?:\.\d+)?)$/i);
+  if(!m) return {n:null,name:cl(String(s||"").trim())}; return /^\d/.test(m[1])?{n:Number(m[1]),name:cl(m[2])}:{n:Number(m[2]),name:cl(m[1])}; };
+const ingKey=s=>foodKey(ingSplit(s).name);
+const stockFor=key=>fridgeLines().filter(l=>!l.used&&foodKey(l.name)===key).sort((a,b)=>String(a._date).localeCompare(String(b._date)));
+const onList=key=>S.next_run.find(x=>x.status!=="done"&&foodKey(x.name)===key)||null;
+function lastPaid(key){ const L=fridgeLines().filter(l=>foodKey(l.name)===key&&unitPrice(l)!=null).sort((a,b)=>String(b._date).localeCompare(String(a._date))); const l=L[0];
+  return l?`${money(unitPrice(l))} per ${cl(l.unit||"unit")} at ${cl(l._store||"the store")}, ${fd(l._date)}`:null; }
+/* apply a set of document changes as one kitchen move: [{path, next}] where next null removes the record */
+async function kmove(kind,text,changes){ const now=new Date().toISOString(), ops=[];
+  for(const c of changes){ const [col,id]=c.path.split("/"), cur=(S[col]||[]).find(x=>x._id===String(id)); let before=null; if(cur){ before=Object.assign({},cur); delete before._id; } ops.push({path:c.path,before}); }
+  for(const c of changes){ if(c.next===null) await db.doc(c.path).delete(); else await db.doc(c.path).set(c.next); }
+  const kid=now.replace(/[^0-9]/g,"")+Math.random().toString(36).slice(2,6);
+  await db.doc("kitchen_loop/"+kid).set({at:now,kind,text,ops,status:"applied",by_member_id:meId()?Number(meId()):null});
+  await log("kitchen",text); }
+const plainOf=x=>{ const o=Object.assign({},x); delete o._id; return o; };
+function listAdd(changes,name,why,from){ const key=foodKey(name); if(!key||onList(key)||changes.some(c=>c.path.startsWith("next_run/")&&c.next&&foodKey(c.next.name)===key)) return;
+  const id=nextId("next_run")+changes.filter(c=>c.path.startsWith("next_run/")&&c.add).length;
+  changes.push({path:"next_run/"+id,add:1,next:{id,name:cl(name),status:"open",at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null,from,why}}); }
+/* after receipt lines reach stock: whatever on the list they bring home comes off it, in the same move */
+function boughtOff(changes,lines,store,date){ const seen=new Set();
+  (lines||[]).forEach(l=>{ const k=foodKey(l.name), x=k&&onList(k); if(!x||seen.has(x._id)) return; seen.add(x._id);
+    changes.push({path:"next_run/"+x._id,next:Object.assign(plainOf(x),{status:"done",done_at:new Date().toISOString(),done_why:`Bought at ${cl(store||"the store")}${date?", "+fd(date):""}`})}); }); }
+async function listOffAfter(lines,store,date){ const ch=[]; boughtOff(ch,lines,store,date); if(!ch.length) return 0;
+  await kmove("bought",`Brought home ${ch.map(c=>cl(c.next.name)).join(", ")}: off the list`,ch); return ch.length; }
+async function undoKitchen(kid){ const x=(S.kitchen_loop||[]).find(k=>k._id===kid); if(!x||x.status!=="applied") return;
+  await W(async()=>{ for(const o of (x.ops||[]).slice().reverse()){ if(o.before) await db.doc(o.path).set(o.before); else await db.doc(o.path).delete(); }
+    await db.doc("kitchen_loop/"+kid).update({status:"undone",undone_at:new Date().toISOString()}); await log("kitchen",`Undid: ${cl(x.text)}`); },"Put back the way it was."); }
+function kitchenLoopCard(kinds,title){ const since=Date.now()-7*864e5, K=(S.kitchen_loop||[]).filter(x=>x.status==="applied"&&Date.parse(x.at)>since&&(kinds?kinds.includes(x.kind):x.kind!=="care")).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,8), ro=canWrite===false;
+  if(!K.length) return "";
+  return `<div class="sec"><div class="sec-head"><h2>${title||"What the kitchen did"}</h2><span class="micro">The last 7 days · each can be undone</span></div><div class="rows">${K.map(x=>`<div class="row"><span class="r-main"><span class="small">${esc(cl(x.text))}</span><span class="micro">${esc(fdt(x.at))}${doerName(x.by_member_id)?" · "+esc(doerName(x.by_member_id)):""}</span></span>${ro?"":`<button class="btn ghost" type="button" data-act="kundo" data-k="${esc(x._id)}">Undo</button>`}</div>`).join("")}</div></div>`; }
+/* cooking: one small form per meal, an amount per ingredient found in stock; a blank amount leaves that stock alone */
+let cookOpen=null;
+function cookForm(m){ const ing=(m.ingredients||[]).map(ingSplit).filter(x=>x.name);
+  const rows=ing.map((g,i)=>{ const L=stockFor(foodKey(g.name)), have=L.reduce((n,l)=>n+(Number(l.qty)||0),0), unit=cl((L[0]||{}).unit||"");
+    return L.length?`<div class="field"><label for="ck${i}">${esc(g.name)} <span class="micro">${have} ${esc(unit)} in stock</span></label><div class="ck-row"><input type="number" id="ck${i}" min="0" step="any" inputmode="decimal" value="${g.n!=null?esc(g.n):""}" placeholder="How much"><label class="small"><input type="checkbox" id="cka${i}"> All of it</label></div></div>`
+      :`<p class="micro">${esc(g.name)}: none in stock on record, so nothing to take down.</p>`; }).join("");
+  return `<form class="panel cook" data-form="cook" data-mid="${esc(m._id)}"><b class="small">Cooked ${esc(cl(m.name))}</b><p class="micro">Say how much you used and I take it off the stock. Leave one blank and that food stays as it is. Anything that runs out goes on the list.</p>${rows}<div class="btns"><button class="btn red" type="submit">Log it</button><button class="btn ghost" type="button" data-act="cookclose">Cancel</button></div></form>`; }
+async function cookSubmit(f){ const m=S.meals.find(z=>z._id===f.dataset.mid); if(!m) return; const ing=(m.ingredients||[]).map(ingSplit).filter(x=>x.name);
+  const byR={}, took=[], ch=[], ran=[];
+  const rec=rid=>byR[rid]||(byR[rid]=JSON.parse(JSON.stringify(plainOf(S.receipts.find(x=>x._id===rid)))));
+  ing.forEach((g,i)=>{ const L=stockFor(foodKey(g.name)); if(!L.length) return; const all=document.getElementById("cka"+i)?.checked; let n=Number(document.getElementById("ck"+i)?.value);
+    if(!all&&!(n>0)) return; let left=all?Infinity:n;
+    for(const l of L){ if(left<=0) break; const r=rec(l._rid), line=r.lines[l._ix], q=Number(line.qty)||0, use=Math.min(q,left);
+      left-=use; line.qty=Math.round((q-use)*1000)/1000; if(line.qty<=0||all){ line.used=true; line.used_at=new Date().toISOString(); }
+      took.push({name:g.name,amount:all?q:use,unit:line.unit||null}); }
+    if(L.every(l=>{const line=rec(l._rid).lines[l._ix]; return line.used;})) ran.push(g.name); });
+  Object.keys(byR).forEach(rid=>ch.push({path:"receipts/"+rid,next:byR[rid]}));
+  ran.forEach(nm=>listAdd(ch,nm,`Ran out cooking ${cl(m.name)}`,"meal"));
+  const lid=nextId("meallog"); ch.push({path:"meallog/"+lid,next:{id:lid,meal_id:m.id,name:m.name,at:new Date().toISOString(),took}});
+  const text=`Cooked ${cl(m.name)}${took.length?": took "+took.map(t=>`${t.amount} ${t.unit||""} ${t.name}`.replace(/\s+/g," ").trim()).join(", "):", stock unchanged"}${ran.length?"; "+ran.join(", ")+" on the list":""}`;
+  const ok=await W(()=>kmove("meal",text,ch),ran.length?`Logged. ${ran.join(", ")} went on the list.`:"Logged."); if(ok){ cookOpen=null; render(); } }
+/* ---------- care loops the house keeps (t117, b015, Dec 6, 2026). Plants, pets and the cabinet already know their own
+   rhythms; the house keeps them. A rhythm comes only from the record or from a person: a plant's own watering days, a pet
+   round a person set (grooming every 30 days), or a plain pattern in the log itself (three or more gaps that agree within a
+   day), which the house then schedules straight in, named, with Undo. A cabinet count is noticed only when it crosses the
+   low mark the person set, once, and the notice never says anything about the medicine itself. Empty places stay silent.
+   Every care move is a kitchen_loop record of kind "care" with what it replaced, so Undo puts it back. ---------- */
+function plainEvery(dates){ const D=[...new Set((dates||[]).map(x=>{ const y=d(x); return y?localISO(y):null; }).filter(Boolean))].sort();
+  if(D.length<4) return null; const gaps=D.slice(1).map((x,i)=>Math.round((d(x)-d(D[i]))/864e5)).slice(-5);
+  const m=gaps.slice().sort((a,b)=>a-b)[Math.floor(gaps.length/2)]; return m>=1&&gaps.every(g=>Math.abs(g-m)<=1)?m:null; }
+const addDays=(iso,n)=>localISO(new Date(d(iso).getTime()+n*864e5));
+async function careMove(text,changes){ return kmove("care",text,changes); }
+/* pets: rounds a person sets (or a plain pattern sets), each with its own log */
+function petRounds(p){ return Array.isArray(p.rounds)?p.rounds:[]; }
+function roundDue(r){ return r.next_due||null; }
+function petRoundsHTML(p){ const R=petRounds(p), t=today(), ro=canWrite===false;
+  const row=r=>{ const last=(r.log||[]).slice().sort().pop(), due=roundDue(r);
+    return `<div class="row"><span class="r-main"><b class="small">${esc(cl(r.label))}</b><span class="micro">${r.every?`Every ${r.every} day${r.every===1?"":"s"}${r.learned?", learned from the log":""}`:"No rhythm set"}${last?" · last "+esc(fd(last)):" · not logged yet"}${due?" · next "+esc(fd(due)):""}</span></span>${ro?"":`<button class="btn ${due&&due<=t?"red":"ghost"}" type="button" data-act="rounddone" data-pid="${esc(p._id)}" data-k="${esc(r.k)}">Done</button>`}</div>`; };
+  return `<div class="sec" style="gap:6px"><h4 class="small">Care rounds</h4>${R.length?`<div class="rows">${R.map(row).join("")}</div>`:`<p class="micro">No rounds yet. Add one, like grooming or a flea treatment, and how often it comes round if you know.</p>`}
+   ${ro?"":`<form class="pathform" data-form="round" data-pid="${esc(p._id)}"><div class="form"><div class="field"><label for="rl_${esc(p._id)}">A round</label><input type="text" id="rl_${esc(p._id)}" maxlength="40" placeholder="Grooming" required></div><div class="field"><label for="re_${esc(p._id)}">Every how many days (optional)</label><input type="number" id="re_${esc(p._id)}" min="1" max="400" inputmode="numeric"></div></div><div class="btns"><button class="btn ghost" type="submit">Add the round</button></div></form>`}</div>`; }
+async function roundDone(pid,k){ const p=S.pets.find(x=>x._id===pid); if(!p) return; const x=plainOf(p), now=new Date().toISOString();
+  x.rounds=petRounds(p).map(r=>{ if(r.k!==k) return r; const log=(r.log||[]).concat([now]); let every=r.every||null, learned=!!r.learned;
+    if(!every){ const pe=plainEvery(log); if(pe){ every=pe; learned=true; } }
+    return Object.assign({},r,{log,every,learned,next_due:every?addDays(today(),every):null}); });
+  const r=x.rounds.find(z=>z.k===k), newly=r.learned&&!(petRounds(p).find(z=>z.k===k)||{}).every;
+  await W(()=>careMove(`${cl(r.label)} for ${cl(p.name)}${newly?`; the log shows every ${r.every} days, so the next is ${fd(r.next_due)}`:r.next_due?`; next ${fd(r.next_due)}`:""}`,[{path:"pets/"+pid,next:x}]),newly?`Logged. I will keep it every ${r.every} days.`:"Logged."); }
+/* plants: watering moves the day on by the plant's own rhythm, or a plain pattern in its log; never a made up default */
+async function waterPlant(pid){ const p=S.plants.find(x=>x._id===pid); if(!p) return; const x=plainOf(p), now=new Date().toISOString();
+  x.care_log=(p.care_log||[]).concat([{at:now,kind:"watered",by_member_id:meId()?Number(meId()):null}]);
+  let cad=Number(p.cadence_days)||null, learned=false; if(!cad){ const pe=plainEvery(x.care_log.map(c=>c.at)); if(pe){ cad=pe; learned=true; x.cadence_days=pe; x.cadence_learned=true; } }
+  x.next_due=cad?addDays(today(),cad):null;
+  await W(()=>careMove(`Watered ${cl(p.name)}${learned?`; the log shows every ${cad} days, so the next is ${fd(x.next_due)}`:""}`,[{path:"plants/"+pid,next:x}]),learned?`Watered. I will keep it every ${cad} days.`:"Watered."); }
+/* the cabinet: a count left and a low mark, both the person's own; one tap uses one */
+const medLow=m=>Number.isFinite(Number(m.count))&&m.count!==null&&m.count!==""&&Number.isFinite(Number(m.low_at))&&m.low_at!==null&&m.low_at!==""&&Number(m.count)<=Number(m.low_at);
+function medCountHTML(m){ const has=m.count!=null&&m.count!=="", ro=canWrite===false;
+  return `${has?`<span class="micro${medLow(m)?" check-bad":""}">${esc(m.count)} left${m.low_at!=null&&m.low_at!==""?` · low mark ${esc(m.low_at)}`:""}</span>`:""}
+   ${ro?"":`<details class="medcount"><summary class="micro">${has?"Change the count":"Keep a count"}</summary><form class="ck-row" data-form="medcount" data-tid="${esc(m._id)}"><label class="small">Left <input type="number" min="0" step="1" inputmode="numeric" name="c" value="${has?esc(m.count):""}" style="max-width:6em"></label><label class="small">Low at <input type="number" min="0" step="1" inputmode="numeric" name="l" value="${m.low_at!=null?esc(m.low_at):""}" style="max-width:6em"></label><button class="btn ghost" type="submit">Save</button></form></details>`}`; }
+function careNeeds(){ const t=today(), L=[];
+  S.pets.forEach(p=>petRounds(p).filter(r=>r.next_due&&r.next_due<=t).forEach(r=>{ const last=(r.log||[]).slice().sort().pop();
+    L.push({k:"round:"+p._id+":"+r.k+":"+r.next_due,rank:r.next_due<t?3:4,pose:"bell",text:`${cl(r.label)} for ${cl(p.name)} ${r.next_due<t?"is past its day":"is due today"}.`,why:`${r.learned?"The log shows":"You set"} every ${r.every} days${last?`; last done ${ago(last)}`:""}.`,href:"#pets",go:"See it"}); }));
+  S.medicines.filter(m=>medLow(m)&&!onList(foodKey(m.name))).forEach(m=>L.push({k:"medlow:"+m._id+":"+m.low_at,rank:4,pose:"letter",text:`${cl(m.name)} is down to ${m.count}.`,why:`That is at or under the low mark you set, ${m.low_at}.`,act:"medlist",rid:m._id,go:"Put it on the list"}));
+  return L; }
+/* ---------- Tomo at work (t118, b015, Robin's idea, Dec 6, 2026). The household catches glimpses of the guide doing the
+   housekeeping the house really did today, read from the same records as the daily answer, so picture and words agree:
+   a receipt filed (he carries it toward the kitchen), chores ticked (he sweeps the foyer), a plant watered (he is in the
+   garden with the little can), a bill near its date from the CFO snapshot (he sits with the Piggy Bank, lantern low), the
+   house closed (he sleeps), an assistant's change (it hands him what it carried). Each glimpse, tapped, says its cause in
+   one plain line. Never on a timer, never claiming work nobody did; on a day when nothing happened he rests by the door.
+   It is a quiet moment on the foyer, never a popup or a sound. The phone's reduce motion keeps him
+   still, and Motion off in the Office hides the glimpses on that device. New poses fall back to painted ones. */
+const GLIMPSE_ART={carry:["guide-carry","guide-letter"],sweep:["guide-sweep","guide-hop"],water:["guide-water","guide-point"],ledger:["guide-ledger","guide-letter"],sleep:["guide-sleep","guide-idle"],handed:["guide-handed","guide-letter"],rest:["guide-idle","guide-idle"]};
+const motionOn=()=>ls.get("hh-motion")!=="0";
+/* which kit paintings exist, learned once per name by loading it; until a painting is known to exist its fallback shows */
+const KIT_SEEN={};
+function kitOr(name,fb){ const k=KIT_SEEN[name]; if(k===true) return kitSrc(name); if(k===undefined){ KIT_SEEN[name]="wait"; const im=new Image(); im.onload=()=>{ KIT_SEEN[name]=true; render(); }; im.onerror=()=>{ KIT_SEEN[name]=false; }; im.src=kitSrc(name); } return kitSrc(fb); }
+const onToday=v=>{ const x=d(v); return !!x&&localISO(x)===today(); };
+const hm=v=>{ try{ return new Date(v).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:TZ}); }catch(e){ return ""; } };
+function glimpses(){ const L=[], g=guideName(), t=today();
+  const R=S.receipts.filter(r=>!r.example&&onToday(r.created_at)).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  if(R.length) L.push({pose:"carry",at:R[0].created_at,place:"the kitchen",line:`${R.length===1?`The ${cl(R[0].store||"new")} receipt was filed`:`${R.length} receipts were filed`} at ${hm(R[0].created_at)}, so I carried ${R.length===1?"it":"them"} to the kitchen.`});
+  const C=[...S.tasks,...S.maintenance].filter(x=>x.status==="done"&&!x.example&&onToday(x.done_at)).sort((a,b)=>String(b.done_at).localeCompare(String(a.done_at)));
+  if(C.length){ const w=doerName(C[0].done_by_member_id); L.push({pose:"sweep",at:C[0].done_at,place:"the foyer",line:`${C.length===1?`${cl(C[0].title)} was ticked off`:`${C.length} chores were ticked off`}${w?" by "+w:""}, the last at ${hm(C[0].done_at)}, so I swept up after.`}); }
+  const Wt=[]; S.plants.forEach(p=>(p.care_log||[]).filter(c=>onToday(c.at)).forEach(c=>Wt.push({p,at:c.at})));
+  if(Wt.length){ Wt.sort((a,b)=>String(b.at).localeCompare(String(a.at))); L.push({pose:"water",at:Wt[0].at,place:"the garden",line:`${cl(Wt[0].p.name)} was watered at ${hm(Wt[0].at)}${Wt.length>1?`, with ${Wt.length-1} more`:""}. I went along with the little can.`}); }
+  const A=(S.agent_changes||[]).filter(x=>x.status==="applied"&&onToday(x.at)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  if(A.length) L.push({pose:"handed",at:A[0].at,place:"the front door",line:`${cl(A[0].agent||"Your assistant")} brought ${A.length===1?"one change":A.length+" changes"} at ${hm(A[0].at)} and handed ${A.length===1?"it":"them"} to me.`});
+  if(!SAMPLE&&CFO.status().ok){ const soon=localISO(new Date(d(t).getTime()+3*864e5)), B=CFO.bills().filter(b=>b.date>=t&&b.date<=soon);
+    if(B.length) L.push({pose:"ledger",at:null,place:"the Piggy Bank",line:`${cl(B[0].bill)} is due ${fd(B[0].date).replace(/, \d{4}$/,"")}, from ${moneyWho()} as of ${fd(B[0].as_of)}, so I am sitting with the Piggy Bank a while.`}); }
+  if(closedTonight()){ const e=hub("evening"); L.push({pose:"sleep",at:e&&e.at,place:"by the door",line:`The house was closed${e&&e.at?" at "+hm(e.at):""}, so I am asleep.`}); }
+  L.sort((a,b)=>(a.pose==="sleep"?-1:b.pose==="sleep"?1:0)||String(b.at||"").localeCompare(String(a.at||"")));
+  return L; }
+let glimpseOpen=false;
+function glimpseHTML(){ if(SAMPLE&&!EMPTY_HOUSE) return ""; if(!S.rooms.length&&!hasRecords()) return "";
+  const L=glimpses(), g=guideName(), top=L[0]||{pose:"rest",place:"by the door",line:`Nothing happened in the house yet today, so I am resting by the door.`};
+  if(!motionOn()) return "";
+  const [art,fb]=GLIMPSE_ART[top.pose]||GLIMPSE_ART.rest;
+  return `<section class="glimpse${top.pose==="rest"?" rest":""}" aria-label="${esc(g)} at work"><button class="gl-btn" type="button" data-act="glimpse" aria-expanded="${glimpseOpen}"><img src="${kitOr(art,fb)}" width="64" height="64" alt=""><span class="gl-cap"><span class="micro">${esc(g)}, ${esc(top.place)}</span>${glimpseOpen?`<span class="small">${esc(top.line)}</span>${L.length>1?`<span class="micro">${L.slice(1,3).map(x=>esc(x.line)).join(" ")}</span>`:""}`:""}</span></button></section>`; }
+function motionCard(){ const on=motionOn(), g=guideName();
+  return `<section class="sec" id="motion"><div class="sec-head"><h2>Motion</h2><span class="micro">${on?"On":"Off"} on this device</span></div><label class="sndrow"><input type="checkbox" data-act="motionset" ${on?"checked":""}><span><b class="small">Glimpses of ${esc(g)} at work</b><span class="micro">He shows up at the work the house really did today. Off keeps the foyer still.</span></span></label></section>`; }
+/* ---------- the house becomes yours (t120, b015, Robin's direction, Dec 6, 2026). The house learns its people only from
+   what is already inside it, in counts: the rooms a household makes, the things it keeps and wants, the plants it tends.
+   Nothing is read from outside the app, nothing joins the tester log, and in a private house the counts are made on the
+   device from records that stay behind the same lock. The only stored state is hub/identity (paused, removed tastes, a
+   reset point, the one name offer). A taste is earned over weeks (enough records spread across at least two weeks in the
+   last sixty days, well ahead of any other taste) and fades on its own when the keeping stops, because older records
+   drop out of the window. Stage one dresses the accents; stage two dresses a room that fills with its kind of thing;
+   the deep interface stage waits for a later build behind the same page. Office, The guide: What the house has learned,
+   with the records behind each taste, Remove, Pause, and Reset to the plain house. ---------- */
+const TASTES={
+  garden:{name:"the garden",look:"garden",tomo:"Moss",say:"You keep bringing the garden home, so the house is dressing for it.",
+    words:/\b(plants?|pots?|planters?|soil|seeds?|garden(ing)?|ferns?|succulents?|cact(us|i)|monsteras?|orchids?|herbs?|terrariums?|moss|flowers?|vases?|watering|trellis|bonsai|botanical|leaf|leaves|greenhouse|compost)\b/i},
+  workshop:{name:"the workshop",look:"workshop",tomo:"Bolt",say:"You keep bringing devices home, so the house is turning into a workshop.",
+    words:/\b(cables?|chargers?|monitors?|keyboards?|mouse|laptops?|pc|gpu|cpu|ssd|routers?|raspberry pi|arduino|solder(ing)?|multimeter|consoles?|controllers?|headphones?|speakers?|cameras?|drones?|3d printer|printers?|usb|hdmi|server|nas|tablets?|soldering|screwdrivers?|drill|workbench|led strips?|webcam|mic(rophone)?)\b/i}};
+const IDENT_DAYS=60, IDENT_MIN=8, IDENT_ROOM=5;
+function identRec(){ const h=hub("identity")||{}; return {paused:h.paused_at||null,frozen:h.frozen||null,removed:h.removed||{},reset:h.reset_at||null,offered:h.name_offered_at||null,explained:h.explained||{}}; }
+function tasteSignals(){ const I=identRec(), since=new Date(Date.now()-IDENT_DAYS*864e5).toISOString(), from=I.reset&&I.reset>since?I.reset:since, out={};
+  Object.keys(TASTES).forEach(k=>out[k]=[]);
+  const put=(k,at,what,room_id)=>{ if(!at||String(at)<from) return; out[k].push({at:String(at),what:cl(what),room_id:room_id??null}); };
+  const match=(name,at,label,room_id)=>Object.entries(TASTES).forEach(([k,t])=>{ if(t.words.test(String(name||""))) put(k,at,label+": "+cl(name),room_id); });
+  realOf(S.plants).forEach(p=>{ put("garden",p.date_added?p.date_added+"T12:00:00Z":p.created_at,"Plant: "+cl(p.name),p.room_id); (p.care_log||[]).forEach(c=>put("garden",c.at,"Watered "+cl(p.name),p.room_id)); });
+  realOf(S.items).forEach(i=>match(i.name,i.created_at,i.status==="bought"?"Brought home":"Wanted",i.room_id));
+  realOf(S.owned).forEach(o=>match(o.name,o.created_at||(o.acquired?o.acquired+"T12:00:00Z":null),"Owned",o.room_id));
+  S.rooms.forEach(r=>match(r.name,r.created_at,"Room",r.id));
+  return out; }
+function tastes(){ const I=identRec();
+  if(I.paused&&I.frozen) return I.frozen;
+  const Sg=tasteSignals(), L=Object.entries(Sg).map(([k,ev])=>{ const days=[...new Set(ev.map(e=>e.at.slice(0,10)))].sort(), span=days.length?Math.round((d(days[days.length-1])-d(days[0]))/864e5):0;
+    const rooms={}; ev.forEach(e=>{ if(e.room_id!=null) (rooms[e.room_id]=rooms[e.room_id]||[]).push(e); });
+    const roomSpan=A=>{ const ds=A.map(e=>e.at.slice(0,10)).sort(); return ds.length?Math.round((d(ds[ds.length-1])-d(ds[0]))/864e5):0; };
+    return {k,n:ev.length,span,ev:ev.sort((a,b)=>b.at.localeCompare(a.at)),rooms:Object.entries(rooms).filter(([rid,A])=>S.rooms.some(r=>String(r.id)===String(rid))&&A.length>=IDENT_ROOM&&roomSpan(A)>=14).map(([rid])=>rid),removed:!!I.removed[k]}; })
+    .sort((a,b)=>b.n-a.n);
+  const live=L.filter(t=>!t.removed), top=live[0], next=live[1];
+  const earned=top&&top.n>=IDENT_MIN&&top.span>=14&&(!next||top.n>=next.n*1.5)?top.k:null;
+  return {list:L,lead:earned,stage:earned?(L.find(t=>t.k===earned).rooms.length?2:1):0}; }
+function applyIdentity(){ let T={lead:null}; try{ T=tastes(); }catch(e){} const el=document.documentElement;
+  if(T.lead) el.dataset.taste=TASTES[T.lead].look; else delete el.dataset.taste; return T; }
+function roomTaste(rid){ const T=tastes(); if(!T.lead||T.stage<2) return null; const t=T.list.find(x=>x.k===T.lead); return t&&t.rooms.includes(String(rid))?TASTES[T.lead].look:null; }
+function identityNotes(){ const T=tastes(), I=identRec(), L=[]; if(!T.lead||I.paused) return L; const t=TASTES[T.lead];
+  if(!I.explained[T.lead]) L.push({k:"taste:"+T.lead,rank:7,pose:"point",info:1,text:t.say,why:`Counted from ${T.list.find(x=>x.k===T.lead).n} things in the house over the last weeks. You can see them, or put the house back, in the Office.`,href:"#office-guide",go:"See what I learned",taste:T.lead});
+  else if(T.stage>=2&&!I.offered&&guideName()==="Tomo") L.push({k:"name:"+T.lead,rank:7,pose:"point",offer:1,text:`I have come to know this house. Would you like to call me ${t.tomo}?`,why:"Just once. Tomo is a fine name too, and nothing changes unless you say so.",act:"nameyes",go:`Call me ${t.tomo}`,alt:"nameno"});
+  return L; }
+function learnedCard(){ const T=tastes(), I=identRec(), ro=canWrite===false;
+  const rows=T.list.filter(t=>t.n>0).map(t=>{ const look=TASTES[t.k], lead=T.lead===t.k;
+    return `<div class="panel"><b class="small">${esc(cap(look.name))}${lead?` · ${T.stage>=2?"dressing the house and "+t.rooms.length+" room"+(t.rooms.length===1?"":"s"):"dressing the house"}`:t.removed?" · removed":" · not earned yet"}</b>
+      <span class="micro">${t.n} thing${t.n===1?"":"s"} over ${t.span} day${t.span===1?"":"s"} in the last ${IDENT_DAYS} days${lead?"":`. It needs ${IDENT_MIN} or more across at least two weeks, well ahead of any other taste.`}</span>
+      <details><summary class="micro">The records it was counted from</summary><ul class="small">${t.ev.slice(0,12).map(e=>`<li>${esc(e.what)} <span class="micro">${esc(fd(e.at))}</span></li>`).join("")}${t.ev.length>12?`<li class="micro">and ${t.ev.length-12} more</li>`:""}</ul></details>
+      ${ro?"":`<div class="btns">${t.removed?`<button class="btn ghost" type="button" data-act="tastekeep" data-k="${t.k}">Let it count again</button>`:`<button class="btn ghost" type="button" data-act="tasteremove" data-k="${t.k}">Remove this taste</button>`}</div>`}</div>`; }).join("");
+  return `<section class="sec" id="learned"><div class="sec-head"><h2>What the house has learned</h2><span class="micro">${I.paused?"Paused":"From what is inside it only"}</span></div>
+   <p class="small">The house dresses itself for what you keep in it. It counts your rooms, the things you want and own, and the plants you tend, nothing from outside the app, and the counts stay in this house.</p>
+   ${rows||`<div class="empty"><b>Nothing learned yet.</b><span>A taste is earned over weeks of keeping the house.</span></div>`}
+   ${ro?"":`<div class="btns">${I.paused?`<button class="btn" type="button" data-act="identresume">Let it keep learning</button>`:`<button class="btn" type="button" data-act="identpause">Pause learning</button>`}<button class="btn ghost" type="button" data-act="identreset">Reset to the plain house</button></div>`}</section>`; }
+async function identSave(patch,msg){ const h=Object.assign({},hub("identity")||{}); delete h._id; return W(async()=>{ await db.doc("hub/identity").set(Object.assign(h,patch)); },msg); }
 function mealsBlock(){
   const stock=new Set(fridgeLines().filter(l=>!l.used).map(l=>foodKey(l.name)));
   const M=S.meals.slice().sort((a,b)=>Number(a.id)-Number(b.id));
-  const rows=M.map(m=>{const ing=(m.ingredients||[]).map(cl).filter(Boolean), miss=ing.filter(n=>!stock.has(foodKey(n)));
+  const rows=M.map(m=>{const ing=(m.ingredients||[]).map(cl).filter(Boolean), miss=ing.filter(n=>!stock.has(ingKey(n)));
     const ok=ing.length>0&&!miss.length;
-    return `<div class="row"><span class="r-main"><b class="small">${T(m.name)}</b><span class="micro">${esc(ing.join(", ")||"No ingredients filed")}</span><span class="micro">${!ing.length?"Nothing to check yet.":ok?"Makeable from the stock on record.":"Missing: "+esc(miss.join(", "))+"."}${m.example?" · example":""}</span></span><span class="btns"><span class="stamp flat ${ok?"green":""}">${ok?"Makeable":"Not yet"}</span>${ok?`<button class="btn ghost" data-act="cooked" data-mid="${esc(m._id)}">Cooked</button>`:""}</span></div>`}).join("");
+    return `<div class="row"><span class="r-main"><b class="small">${T(m.name)}</b><span class="micro">${esc(ing.join(", ")||"No ingredients filed")}</span><span class="micro">${!ing.length?"Nothing to check yet.":ok?"Makeable from the stock on record.":"Missing: "+esc(miss.join(", "))+"."}${m.example?" · example":""}</span></span><span class="btns"><span class="stamp flat ${ok?"green":""}">${ok?"Makeable":"Not yet"}</span>${ing.length&&canWrite!==false?`<button class="btn ghost" data-act="cooked" data-mid="${esc(m._id)}">Cooked</button>`:""}</span></div>${cookOpen===m._id?cookForm(m):""}`}).join("");
   const L=S.meallog.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,5);
   return `<section class="sec"><div class="sec-head"><h2>Meals from the fridge</h2><span class="micro">${M.length?M.length+" filed":"None filed"}</span></div>
-   <p class="micro">A meal is makeable when every ingredient name matches a food in stock on the receipts. Cooked is logged with its date and does not change stock: use the Used up buttons on The Fridge for that.</p>
+   <p class="micro">A meal is makeable when every ingredient matches a food in stock on the receipts. Cooked asks how much you used and takes only that off the stock; what runs out goes on the list.</p>
    ${M.length?`<div class="rows">${rows}</div>`:`<div class="empty"><b>No meals are filed yet.</b><span>File a meal below, with its ingredients in your own words. Nothing is made up for you.</span></div>`}
    <form class="panel" data-form="meal"><h3>Add a meal</h3><div class="form"><div class="field"><label for="mlname">Meal name</label><input type="text" id="mlname" maxlength="80" required></div>
-   <div class="field wide"><label for="mling">Ingredients, one per line</label><textarea id="mling" placeholder="Eggs"></textarea></div></div><div class="btns"><button class="btn red" type="submit">File meal</button></div></form>
+   <div class="field wide"><label for="mling">Ingredients, one per line, with an amount if you like</label><textarea id="mling" placeholder="2 eggs"></textarea></div></div><div class="btns"><button class="btn red" type="submit">File meal</button></div></form>
    ${L.length?`<div class="sec-head"><h3>Cooked lately</h3></div><div class="rows">${L.map(x=>`<div class="row"><span class="r-main"><span class="small">${T(x.name)}</span><span class="micro">Cooked ${esc(fd(x.at))}</span></span></div>`).join("")}</div>`:""}</section>`;
 }
 function kitchenBlock(r){
@@ -1860,12 +2071,13 @@ function receiptIntake(){
 /* restock (t044): foods this household bought before and has now used up, from its own receipts only */
 function restockList(){
   const g={}; fridgeLines().forEach(l=>{const k=foodKey(l.name); if(!k) return; const x=g[k]||(g[k]={name:cl(l.name),n:0,left:0,last:null,store:""}); x.n++; if(!l.used) x.left++; if(!x.last||String(l._date)>x.last){x.last=String(l._date);x.store=cl(l._store);}});
-  const R=Object.values(g).filter(x=>x.left===0).sort((a,b)=>b.n-a.n||String(b.last).localeCompare(String(a.last)));
-  const txt=R.map(x=>x.name).join("\n");
-  return `<div class="sec"><div class="sec-head"><h2>For the next run</h2><span class="micro">Used up, from your own receipts</span></div>
-   ${R.length?`<div class="rows">${R.map(x=>`<div class="row"><span class="r-main"><b class="small">${esc(x.name)}</b><span class="micro">Bought ${x.n} time${x.n===1?"":"s"} · last ${esc(fd(x.last))} at ${esc(x.store)}</span></span></div>`).join("")}</div><div class="btns"><button class="btn ghost" data-act="copy" data-t="${esc(txt)}">Copy the list</button></div>`
-   :`<div class="empty"><b>Nothing to restock yet.</b><span>A food shows here once everything bought of it is marked Used up on The Fridge.</span></div>`}
-   ${(N=>N.length?`<h3>Asked for</h3><div class="rows">${N.map(x=>`<div class="row"><span class="r-main"><span class="small">${T(x.name)}</span><span class="micro">Added ${esc(fd(x.at))}</span></span><button class="btn ghost" data-act="nrdone" data-tid="${esc(x._id)}">Got it</button></div>`).join("")}</div>`:"")(S.next_run.filter(x=>x.status!=="done"))}</div>`;
+  const N=S.next_run.filter(x=>x.status!=="done").sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+  const R=Object.entries(g).filter(([k,x])=>x.left===0&&!onList(k)).map(([,x])=>x).sort((a,b)=>b.n-a.n||String(b.last).localeCompare(String(a.last)));
+  const txt=N.map(x=>cl(x.name)).join("\n"), ro=canWrite===false;
+  return `<div class="sec"><div class="sec-head"><h2>The list</h2><span class="micro">What the household shops from</span></div>
+   ${N.length?`<div class="rows">${N.map(x=>{ const lp=lastPaid(foodKey(x.name)); return `<div class="row"><span class="r-main"><b class="small">${T(x.name)}</b><span class="micro">${esc(cl(x.why||(doerName(x.by_member_id)?"Added by "+doerName(x.by_member_id):"Added by hand")))} · ${esc(fd(x.at))}${lp?" · last paid "+esc(lp):""}</span></span>${ro?"":`<button class="btn ghost" data-act="nrdone" data-tid="${esc(x._id)}">Got it</button>`}</div>`; }).join("")}</div><div class="btns"><button class="btn ghost" data-act="copy" data-t="${esc(txt)}">Copy the list</button></div>`
+   :`<div class="empty"><b>Nothing on the list.</b><span>Foods land here when they run out, when you say one is running low, or when anyone adds one. A receipt that brings one home takes it off.</span></div>`}
+   ${R.length?`<h3>Ran out earlier</h3><div class="rows">${R.map(x=>`<div class="row"><span class="r-main"><b class="small">${esc(x.name)}</b><span class="micro">Bought ${x.n} time${x.n===1?"":"s"} · last ${esc(fd(x.last))} at ${esc(x.store)}</span></span>${ro?"":`<button class="btn ghost" data-act="lowadd" data-n="${esc(x.name)}" data-why="Ran out earlier">Put it on the list</button>`}</div>`).join("")}</div>`:""}</div>`+kitchenLoopCard();
 }
 function fridgeLines(){const out=[];S.receipts.forEach(x=>(x.lines||[]).forEach((l,ix)=>out.push(Object.assign({},l,{_rid:x._id,_ix:ix,_store:x.store,_date:x.date}))));return out;}
 function unitPrice(l){if(l.price_cents==null) return null; const q=Number(l.qty)||0;return q>0?Math.round((Number(l.price_cents)||0)/q):null;}
@@ -1873,7 +2085,7 @@ function fridge(){
   const L=fridgeLines().filter(l=>!l.used);
   if(!L.length) return `<div class="empty"><b>The Fridge is empty on paper.</b><span>Stock arrives with receipts. Meals from your fridge appear once there is stock to cook from.</span></div>`;
   return ["Fridge","Freezer","Pantry"].map(sh=>{const X=L.filter(l=>(l.shelf||"Fridge")===sh); if(!X.length) return "";
-    return `<div class="sec" style="gap:6px"><h3>${sh}</h3><div class="rows">${X.map(l=>`<div class="row"><span class="r-main"><span class="small"><b>${T(l.name)}</b> · ${esc(l.qty)} ${T(l.unit||"")}</span><span class="micro">${unitPrice(l)==null?"Price not on the receipt":esc(money(unitPrice(l)))+" per "+T(l.unit||"unit")} · ${T(l._store)} ${esc(fd(l._date))}${l.kcal_est?` · about ${esc(l.kcal_est)} kcal, estimate`:""}</span></span><button class="btn ghost" data-act="useup" data-rid="${esc(l._rid)}" data-ix="${l._ix}">Used up</button></div>`).join("")}</div></div>`}).join("");
+    return `<div class="sec" style="gap:6px"><h3>${sh}</h3><div class="rows">${X.map(l=>`<div class="row"><span class="r-main"><span class="small"><b>${T(l.name)}</b> · ${esc(l.qty)} ${T(l.unit||"")}</span><span class="micro">${unitPrice(l)==null?"Price not on the receipt":esc(money(unitPrice(l)))+" per "+T(l.unit||"unit")} · ${T(l._store)} ${esc(fd(l._date))}${l.kcal_est?` · about ${esc(l.kcal_est)} kcal, estimate`:""}</span></span><span class="btns">${onList(foodKey(l.name))?`<span class="micro">On the list</span>`:`<button class="btn ghost" data-act="lowadd" data-n="${esc(cl(l.name))}">Running low</button>`}<button class="btn ghost" data-act="useup" data-rid="${esc(l._rid)}" data-ix="${l._ix}">Used up</button></span></div>`).join("")}</div></div>`}).join("");
 }
 function bestBuys(){
   const L=fridgeLines(); if(!L.length) return `<div class="empty"><b>No comparisons yet.</b><span>Best buys compare only stores you have bought from, from your own receipts. No outside prices.</span></div>`;
@@ -1947,7 +2159,7 @@ V.garden=()=>{
 function careRow(label,v){ return `<div class="row"><span class="r-main"><span class="small">${esc(label)}</span></span><span class="micro ${v?"":"unk"}">${v?T(v):"Not provided yet"}</span></div>`; }
 function petCard(p){ const c=p.care||{};
   return `<div class="panel"><div class="sec-head"><h3>${T(p.name||"Unnamed pet")}</h3><span class="micro">${T([p.kind,p.status].filter(Boolean).join(" · ")||"Details not provided yet")}</span></div>
-  ${p.notes?`<p class="small">${T(p.notes)}</p>`:""}<div class="rows">${careRow("Feeding",c.feeding)}${careRow("Vet",c.vet)}${careRow("Medicine",c.medicine)}${careRow("Care notes",c.notes)}</div>
+  ${p.notes?`<p class="small">${T(p.notes)}</p>`:""}<div class="rows">${careRow("Feeding",c.feeding)}${careRow("Vet",c.vet)}${careRow("Medicine",c.medicine)}${careRow("Care notes",c.notes)}</div>${p.example&&SAMPLE&&!EMPTY_HOUSE?"":petRoundsHTML(p)}
   ${p.source?`<p class="micro">Source: ${T(p.source)}${p.updated_at?", "+esc(fd(p.updated_at)):""}</p>`:""}</div>`; }
 V.pets=()=>{
   const petItems=S.items.filter(i=>i.pet_id!=null);
@@ -2323,6 +2535,15 @@ V.close=()=>{ const t=today(), tm=tomorrowISO(), D=doneOn(t), g=guideName();
    ${open.length||plants.length?`<section class="sec"><div class="sec-head"><h2>Still open</h2><span class="micro">Tick it, or move it to tomorrow</span></div><div class="rows">${open.map(({col,x})=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(x.title))}</b><span class="micro">${x.due<t?"was due "+esc(fd(x.due)):"due today"}</span></span><span class="btns"><button class="btn red" type="button" data-act="${col==="tasks"?"taskdone":"maintdone"}" data-tid="${x._id}">Done</button><button class="btn ghost" type="button" data-act="totomorrow" data-col="${col}" data-tid="${x._id}">Tomorrow</button></span></div>`).join("")}${plants.map(p=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(p.name))}</b><span class="micro">wants water</span></span><button class="btn red" type="button" data-act="water" data-pid="${p._id}">Watered</button></div>`).join("")}</div></section>`:""}
    <section class="sec"><div class="sec-head"><h2>Tomorrow</h2><span class="micro">${esc(fd(tm))}</span></div>${next.length||nextP.length?`<div class="rows">${next.map(x=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(x.title))}</b>${doerName(x.assignee_member_id)?`<span class="micro">for ${esc(doerName(x.assignee_member_id))}</span>`:""}</span></div>`).join("")}${nextP.map(p=>`<div class="row"><span class="r-main"><b class="small">Water ${esc(cl(p.name))}</b></span></div>`).join("")}</div>`:`<p class="small muted">A clear day so far.</p>`}</section>
    <div class="btns" style="justify-content:center">${closedTonight()?`<a class="btn ghost" href="#foyer">Back to the foyer</a>`:`<button class="btn red bigbtn" type="button" data-act="closehouse">Close the house</button><a class="btn ghost" href="#foyer">Not yet</a>`}</div></section>`; };
+/* the Sunday reset (t114): the week's receipts, what still waits in To check, and one tap to close the week. Closing
+   writes hub/week for this week only; the letter for the week opens next. Built from records only. */
+V.reset=()=>{ const w=weekSpan(), g=guideName(), rc=S.receipts.filter(r=>inSpan(r.date||r.created_at,w)), rv=S.reviews.filter(x=>!x.reviewed), L=weekLetter(), done=weekClosed();
+  return `<section class="close-wrap"><header class="close-head"><img src="${kitSrc("guide-letter")}" width="88" height="88" alt=""><div><span class="eyebrow">The week of ${esc(fd(w.from))} to ${esc(fd(w.to))}</span><h1>${done?"The week is closed":"The Sunday reset"}</h1><p class="small muted">${done?`${esc(g)} filed it. A clean week starts tomorrow.`:"A few minutes to put the week away."}</p></div></header>
+   <section class="sec"><div class="sec-head"><h2>Receipts this week</h2><span class="micro">${rc.length}</span></div>${rc.length?`<div class="rows">${rc.slice(0,8).map(r=>`<div class="row"><span class="r-main"><b class="small">${esc(cl(r.store||"A receipt"))}</b><span class="micro">${esc(fd(r.date||r.created_at))} · ${(r.lines||[]).length} line${(r.lines||[]).length===1?"":"s"}</span></span></div>`).join("")}</div>`:`<p class="small muted">No receipts filed this week yet.</p>`}
+   ${done?"":`<div class="btns"><a class="btn red" href="#foyer" data-act="resetdrop">Add a receipt</a></div>`}</section>
+   ${rv.length?`<section class="sec"><div class="sec-head"><h2>Still in To check</h2><span class="micro">${rv.length}</span></div><p class="small">Nothing from these is kept until someone looks.</p><div class="btns"><a class="btn" href="#drop">Check them</a></div></section>`:""}
+   <section class="sec"><div class="sec-head"><h2>The week in the house</h2></div><p class="small">${L.kept} kept day${L.kept===1?"":"s"} · ${L.chores.length+L.care.length} done · ${L.watered} watering${L.watered===1?"":"s"} · ${L.bought.length} brought home</p></section>
+   <div class="btns" style="justify-content:center">${done?`<a class="btn red" href="#letter">Read the letter</a><a class="btn ghost" href="#foyer">Back to the foyer</a>`:`<button class="btn red bigbtn" type="button" data-act="weekclose">Close the week</button><a class="btn ghost" href="#foyer">Not yet</a>`}</div></section>`; };
 /* Tomo's notices (v0.14.0, Robin, Dec 3, 2026: "recheck tomo's notification system ... make it not super wordy and clunky
    but frictionless and intuitive"). Each notice is one short line and one action. Doing the action, or tapping the small
    cross, puts it away. A notice about a fact (2 chores due) comes back only when the fact changes; a gentle suggestion
@@ -2588,7 +2809,35 @@ const bankDetail=()=>{
   h+=`<section class="sec"><div class="sec-head"><h2>Money feed</h2><span class="micro">${esc(MoneyWho())}</span></div><div class="callout ${st.ok?"":"brass"}"><b>${st.ok?(st.sample?"Example snapshot":"Connected"):"Not connected"}</b><span class="small">${st.sample?`Sample household mode: these figures are invented example data, not a real household's money.`:st.ok?`Snapshot written ${esc(fdt(st.written_at))}, imported ${esc(fdt(st.imported_at))} after the ledger check passed.${st.note?" Note: "+T(st.note):""}`:esc(st.why)+" Figures that need it read unknown."}</span></div></section>`;
   h+=conflictsBlock();
   return h;
-};V.bank=()=>moneyTop()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
+};
+/* the ahead view (t115, b015, Dec 6, 2026). The Piggy Bank reads the CFO snapshot the way a careful person would: what is
+   due in the next fourteen days in date order, what checking looks like after each due lands, and the one warning that
+   matters, said early: a bill the money keeper marks as not covered, named with its date and the gap. Every figure is the
+   snapshot's own or a plain subtraction of the snapshot's own figures, each shown with its source and date. Nothing is
+   estimated, rounded or filled in; where a figure is missing the view says which one and who sends it. It reads and
+   reckons only: there is no control here, and the guidance ends at the sentence. */
+function aheadHTML(){
+  const st=CFO.status(), who=MoneyWho();
+  if(!st.ok) return `<section class="sec ahead" id="ahead"><div class="sec-head"><h2>The next two weeks</h2><span class="micro">Read only</span></div><div class="empty"><b>Nothing to read ahead yet.</b><span>${esc(who)} has not sent a money picture${CFO.status().why&&S.cfo.length?" that passed its check":""}, so no bill or balance is shown. When one arrives, this shows what is due and how checking stands after each.</span></div></section>`;
+  const t=today(), end=localISO(new Date(d(t).getTime()+14*864e5)), all=CFO.bills(), due=all.filter(b=>b.date>=t&&b.date<=end);
+  const A=CFO.accounts()||[], chk=A.filter(a=>a.kind==="checking"), known=chk.length&&chk.every(a=>a.cents!=null);
+  const start=known?chk.reduce((n,a)=>n+a.cents,0):null, asOf=known?chk.map(a=>a.as_of).sort()[0]:null;
+  let run=start, gap=null; const rows=due.map(b=>{ if(run!=null){ if(b.cents==null){ gap=b; run=null; } else run-=b.cents; }
+    return {b,after:run}; });
+  const warn=all.filter(b=>b.date>=t&&!b.covered)[0]||null;
+  const missing=[];
+  if(!chk.length) missing.push(`a checking balance (${who} has not sent one, so the balance after each due is unknown)`);
+  else if(!known) missing.push(`the checking balance (${who} sent the account without a figure)`);
+  if(gap) missing.push(`the amount for ${gap.bill} on ${fd(gap.date).replace(/, \d{4}$/,"")}, so the running balance stops there`);
+  const row=({b,after})=>`<div class="row"><span class="r-main"><b class="small">${esc(b.bill)}</b><span class="micro">Due ${esc(fd(b.date))} · as of ${esc(fd(b.as_of))}${after!=null?" · checking after: "+esc(money(after)):""}</span></span><span class="poster sm num">${b.cents!=null?esc(money(b.cents)):"Amount unknown"}</span></div>`;
+  return `<section class="sec ahead" id="ahead"><div class="sec-head"><h2>The next two weeks</h2><span class="micro">${esc(fd(t).replace(/, \d{4}$/,""))} to ${esc(fd(end).replace(/, \d{4}$/,""))} · from ${esc(moneyWho())}</span></div>
+   ${warn?`<div class="callout warn" role="note"><b>${esc(warn.bill)} on ${esc(fd(warn.date))} is not covered${warn.short?" by "+esc(money(warn.short)):""}.</b><span class="small">${esc(who)} marks it short against checking as of ${esc(fd(warn.as_of))}${warn.cents!=null?", for a bill of "+esc(money(warn.cents)):""}. ${warn.date>end?"It is past these two weeks, so there is time.":"It lands inside these two weeks."}</span></div>`:""}
+   ${known?`<p class="small">Checking holds ${esc(money(start))} as of ${esc(fd(asOf))}${chk.length>1?", across "+chk.length+" checking accounts":""}. Source: ${esc(chk[0].source)}.</p>`:""}
+   ${due.length?`<div class="rows">${rows.map(row).join("")}</div>${known&&!gap?`<p class="micro">Checking after these ${due.length} due${due.length===1?"":"s"}: <b class="num">${esc(money(run))}</b>, counted from the figures above, if nothing else comes in or goes out.</p>`:""}`
+     :`<div class="empty"><b>No bills due in the next two weeks.</b><span>${all.length?`The next one ${esc(who)} sent is ${esc(all.filter(b=>b.date>end)[0]?.bill||"")}${all.filter(b=>b.date>end)[0]?" on "+esc(fd(all.filter(b=>b.date>end)[0].date)):""}.`:`${esc(who)} has not sent any bills.`}</span></div>`}
+   ${missing.length?`<p class="micro">Missing: ${esc(missing.join("; "))}.</p>`:""}
+  </section>`; }
+V.bank=()=>moneyTop()+aheadHTML()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
 
 
 /* add */
@@ -2884,7 +3133,7 @@ async function dropApply(){ const st=dropState; if(!st) return; const now=new Da
       await log("intake",`Sorted a note into ${n} thing${n===1?"":"s"}`); return; }
     const store=val("dpstore")||st.store||"a store", date=val("dpdate")||st.date, src=`${st.kind==="order"?"Order page":"Receipt"} from ${store}, ${fd(date)}`;
     const fridge=st.lines.filter(l=>l.act==="fridge");
-    if(fridge.length){const id=nextId("receipts"); await db.doc("receipts/"+id).set({id,store,date,lines:fridge.map(l=>({name:l.name,qty:l.qty,unit:l.unit,price_cents:l.price_cents,shelf:"Fridge",used:false})),source:"Read from a "+(st.kind==="order"?"order page":"receipt photo")+", checked by hand",created_at:now}); n+=fridge.length;}
+    if(fridge.length){const id=nextId("receipts"); await db.doc("receipts/"+id).set({id,store,date,lines:fridge.map(l=>({name:l.name,qty:l.qty,unit:l.unit,price_cents:l.price_cents,shelf:"Fridge",used:false})),source:"Read from a "+(st.kind==="order"?"order page":"receipt photo")+", checked by hand",created_at:now}); n+=fridge.length; await listOffAfter(fridge,store,date);}
     for(const l of st.lines){
       if(l.act==="bought"){const it=by("items",l.item); if(!it) continue; const patch={status:"bought",price_paid_cents:l.price_cents,bought_at:date,bought_source:src};
         if(st.kind==="order") patch.delivery={state:"ordered",steps:[{state:"ordered",at:date,source:src}]};
@@ -2912,6 +3161,7 @@ async function placeLine(l,dest,ctx){ const now=new Date().toISOString();
     let rc=ctx.receipt?S.receipts.find(x=>String(x.id)===String(ctx.receipt)):null;
     if(rc){ await db.doc("receipts/"+rc._id).update({lines:(rc.lines||[]).concat([line])}); }
     else { const id=nextId("receipts"); await db.doc("receipts/"+id).set({id,store:ctx.store,date:ctx.date,lines:[line],source:ctx.src,created_at:now}); ctx.receipt=id; }
+    await listOffAfter([line],ctx.store,ctx.date);
     return {kind:"fridge",receipt_id:ctx.receipt,uid,shelf:line.shelf}; }
   if(dest.kind==="cabinet"){ const rid=dest.room_id??bathRoom()?.id; if(rid==null) return {kind:"skip"}; const id=nextId("medicines"); await db.doc("medicines/"+id).set({id,room_id:rid,name:l.name,kind:l.health_kind||"care",purpose:"",directions:"",expires:null,note:"",source:ctx.src,created_at:now}); return {kind:"cabinet",ref:id,room_id:rid}; }
   if(dest.kind==="owned"){ const id=nextId("owned"); await db.doc("owned/"+id).set({id,name:l.name,room_id:dest.room_id??null,acquired:ctx.date,return_by:null,warranty_until:null,note:"",source:ctx.src,created_at:now}); return {kind:"owned",ref:id,room_id:dest.room_id??null}; }
@@ -3055,7 +3305,7 @@ V.care=()=>{
   const days=DAYS.map(([k,l])=>[l,((plan?.days?.[k])||[]).map(w=>by("workouts",w)).filter(Boolean)]);
   const gymB=!S.workouts.length||!plan||!days.some(x=>x[1].length)?none("No gym plan is filed.",gymR?`<a href="#room-${gymR.id}">Build one in the gym.</a>`:"Build a workout and put it on a weekday."):`<div class="rows">${days.map(([l,W])=>`<div class="row"><span class="r-main"><b class="small">${esc(l)}</b><span class="micro">${W.length?esc(W.map(w=>cl(w.name)).join(", ")):"Rest"}</span></span></div>`).join("")}</div>`;
   const sec=(t,sub,b)=>`<section class="sec"><div class="sec-head"><h2>${esc(t)}</h2>${sub?`<span class="micro">${sub}</span>`:""}</div>${b}</section>`;
-  return `<section class="sec"><span class="eyebrow">Looking after everyone</span><h1>Care</h1><p class="muted">Plants, pets and the gym plan in one place.</p></section>
+  return `<section class="sec"><span class="eyebrow">Looking after everyone</span><h1>Care</h1><p class="muted">Plants, pets and the gym plan in one place.</p></section>${(c=>c?`<section class="sec">${c}</section>`:"")(kitchenLoopCard(["care"],"What the house kept"))}
   ${sec("Plant watering",`${S.plants.length?S.plants.length+" filed · ":""}<a href="#garden">Garden</a>`,plantB)}${sec("Pet care",`${S.pets.length?S.pets.length+" filed · ":""}<a href="#pets">Pets</a>`,petB)}${sec("Gym plan",`This week · ${gymR?`<a href="#room-${gymR.id}">Gym</a>`:"no gym room yet"}`,gymB)}`;
 };
 /* ---------- home maintenance (t023): starts empty; a reminder names the thing, the room if any, a due date if given ---------- */
@@ -3281,25 +3531,88 @@ const assistantOn=()=>(Array.isArray(agentKeys)&&agentKeys.some(k=>!k.revoked_at
 const byAgent=x=>x&&x._by&&!x.example;
 const agentFilled=()=>[S.rooms,S.items,S.tasks,S.plants,S.members,S.pets,S.owned].some(A=>(A||[]).some(byAgent));
 function firstMsgBox(){ return `<div class="firstmsg"><p class="small"><b>Now open a new chat with ${esc(agentNamed("chores")||agentNamed("money")||"your assistant")}</b> and paste this. It asks you a few easy questions and fills in the whole house while you talk.</p><div class="say-box">${esc(FIRST_MSG)}</div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(FIRST_MSG)}">Copy your first message</button></div></div>`; }
-const NEXT_RANK=[["sugg",1],["rev",2],["due",3],["water",4],["streak",5],["letter",6],["bill",7],["ship",8],["close",9],["paint",10]];
+/* ---------- the daily answer (t114, b015, Dec 6, 2026). The foyer stops being a board of things and answers one question
+   each day: what needs you, and why. Every line is drawn from a record that exists (chores due, bills near their date from
+   the CFO snapshot only, care gone quiet, receipt lines waiting in To check, an assistant's changes still inside their
+   seven day Undo window), and each one carries its reason in one plain line. When nothing needs anyone, the foyer says the
+   house is kept and names what was kept last. Nothing here is invented: an empty house gets the calm state and no needs.
+   The rhythms (the evening note and the Sunday reset) are habits the house keeps once a household says yes once, kept in
+   hub/rhythms; off is one tap in the Office and off means off, for the foyer and for rings alike. ---------- */
+const rhythms=()=>{ const r=hub("rhythms")||{}; return {evening:!!(r.evening&&r.evening.on), sunday:!!(r.sunday&&r.sunday.on), asked:!!r.asked_at}; };
+const wdNow=()=>new Date().toLocaleDateString("en-US",{weekday:"short",timeZone:TZ});
+const weekClosed=()=>{ const w=hub("week"); return !!(w&&w.week===letterKey()); };
+const ago=iso=>{ const n=Math.round((d(today())-d(iso))/864e5); return n<=0?"today":n===1?"yesterday":n+" days ago"; };
+const hasRecords=()=>[S.tasks,S.maintenance,S.plants,S.items,S.owned,S.pets,S.medicines,S.reviews].some(A=>realOf(A).length>0);
+function lastKept(){ let best=null; const see=(at,title,by)=>{ if(at&&(!best||String(at)>String(best.at))) best={at,title,by}; };
+  S.tasks.filter(x=>x.status==="done"&&!x.example).forEach(x=>see(x.done_at,x.title,x.done_by_member_id));
+  S.maintenance.filter(x=>x.status==="done").forEach(x=>see(x.done_at,x.title,x.done_by_member_id));
+  S.plants.forEach(p=>(p.care_log||[]).forEach(c=>see(c.at,"Watered "+cl(p.name),c.by_member_id)));
+  S.reviews.filter(x=>x.reviewed&&x.reviewed_at).forEach(x=>see(x.reviewed_at,"Checked a receipt line",null));
+  return best; }
+function dailyNeeds(){
+  const t=today(), L=[], P=o=>L.push(o), R=rhythms(), hr=hourNow();
+  /* 1. an assistant's changes still inside their Undo window */
+  if(HOSTED){ const un=agentUnseen(); if(un.length){ const w=cl(un[0].agent||"Your assistant");
+    P({k:"sugg:added:"+un.length+":"+un[0]._id,rank:1,pose:"letter",text:`${w} changed ${un.length===1?"one thing":un.length+" things"} in the house.`,why:`Each change can be undone for seven days after it was made. The newest was ${fdt(un[0].at)}.`,href:"#office-waiting",go:"Look them over"}); }
+    const aw=agentWaiting().length; if(aw) P({k:"sugg:"+aw+":"+(agentWaiting()[0]||{})._id,rank:1,pose:"letter",text:`${cl((agentWaiting()[0]||{}).agent||"Your assistant")} left ${aw===1?"a suggestion":aw+" suggestions"} from before changes went straight in.`,why:"They wait until someone adds them.",href:"#office-waiting",go:"Add them"}); }
+  /* 2. receipt lines waiting in To check */
+  const rv=S.reviews.filter(x=>!x.reviewed); if(rv.length) P({k:"rev:"+rv.length,rank:2,pose:"letter",text:`${rv.length} receipt line${rv.length===1?" waits":"s wait"} in To check.`,why:"The reader was not sure where they belong, so nothing from them is kept until someone looks.",href:"#drop",go:"Check them"});
+  /* 3. chores and house care on or past their day */
+  const due=[...openTasks().filter(x=>x.due&&x.due<=t).map(x=>({x,col:"tasks"})),...openMaint().filter(x=>x.due&&x.due<=t).map(x=>({x,col:"maintenance"}))].sort((a,b)=>a.x.due.localeCompare(b.x.due));
+  if(due.length){ const f=due[0].x, who=doerName(f.assignee_member_id), late=f.due<t;
+    P({k:"due:"+t+":"+due.length,rank:late?2:3,pose:"bell",text:due.length===1?`${cl(f.title)} is ${late?"waiting since "+fd(f.due).replace(/, \d{4}$/,""):"due today"}.`:`${due.length} chores are due, starting with ${cl(f.title)}.`,
+      why:[late?"Its day passed "+ago(f.due)+".":"Today is its day.",f.repeat_days?`It comes back every ${f.repeat_days} day${f.repeat_days===1?"":"s"}.`:"",who?"It is "+who+"'s.":""].filter(Boolean).join(" "),href:"#today",go:"See today"}); }
+  /* 4. bills near their date, figures only from the CFO snapshot */
+  if(!SAMPLE&&CFO.status().ok){ const soon=new Date(d(t).getTime()+7*864e5);
+    CFO.bills().filter(b=>d(b.date)>=d(t)&&(d(b.date)<=soon||!b.covered)).slice(0,2).forEach(b=>P({k:"bill:"+b.date+":"+learnKey(b.bill)+(b.covered?"":":short"),rank:b.covered?5:2,pose:"letter",
+      text:`${cl(b.bill)} is due ${fd(b.date).replace(/, \d{4}$/,"")}${b.cents!=null?", "+money(b.cents):""}.`,
+      why:(b.covered?"It falls inside the next seven days.":`Checking does not cover it${b.short?" by "+money(b.short):""}, said early so there is time.`)+` From ${MoneyWho()}, as of ${fd(b.as_of)}.`,href:"#bank",go:"Open the Piggy Bank"})); }
+  /* 5. care gone quiet: plants past their own watering day, by the rhythm the plant keeps */
+  const thirsty=S.plants.filter(p=>p.next_due&&p.next_due<=t).sort((a,b)=>a.next_due.localeCompare(b.next_due));
+  if(thirsty.length){ const p=thirsty[0], last=(p.care_log||[]).map(c=>c.at).sort().pop(), late=p.next_due<t;
+    P({k:"water:"+t+":"+thirsty.length,rank:late?3:4,pose:"bell",text:thirsty.length===1?`${cl(p.name)} ${late?"has gone quiet":"needs water today"}.`:`${thirsty.length} plants need water, starting with ${cl(p.name)}.`,
+      why:[p.cadence_days?`It keeps a ${p.cadence_days} day rhythm`:"",last?`last watered ${ago(last)}`:"no watering logged yet"].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())+".",href:"#garden",go:"Water"}); }
+  careNeeds().forEach(n=>P(n));
+  identityNotes().forEach(n=>P(n));
+  /* 6. the rhythms the household accepted */
+  if(R.evening&&hr>=19&&!closedTonight()){ const tm=tomorrowISO(), n=openTasks().filter(x=>x.due===tm).length+openMaint().filter(x=>x.due===tm).length+S.plants.filter(p=>p.next_due===tm).length;
+    P({k:"eve:"+t,rank:2.5,pose:"letter",rhythm:1,text:n?`Tomorrow holds ${n} thing${n===1?"":"s"}.`:"Tomorrow is clear so far.",why:"Your evening note. Close the house when the day is done.",href:"#close",go:"Read the note"}); }
+  if(R.sunday&&wdNow()==="Sun"&&!weekClosed()) P({k:"reset:"+letterKey(),rank:2.5,pose:"letter",rhythm:1,text:"Sunday reset: bring in the week's receipts, then close the week.",why:"Your weekly habit. Closing the week files the letter and starts the new one clean.",act:"weekreset",go:"Start the reset"});
+  /* 7. smaller things that are still true */
+  { if((wdNow()==="Sun"||wdNow()==="Mon")&&ls.get("hh-letter-read")!==letterKey()&&hasRecords()) P({k:"letter:"+letterKey(),rank:6,pose:"letter",text:"This week's letter is here.",why:"Written from what the house kept this week.",href:"#letter",go:"Read it"}); }
+  const arr=S.items.filter(i=>i.delivery&&shipIx(i)>=0&&shipIx(i)<3).length;
+  if(arr) P({k:"ship:"+arr,rank:7,pose:"letter",text:`${arr} order${arr===1?" is":"s are"} on the way.`,why:"From the delivery updates filed on them.",href:"#foyer",go:"Track"});
+  /* the one offer: keep the two rhythms, asked once, only in a house with records to keep */
+  if(!R.asked&&!SAMPLE&&hasRecords()&&canWrite!==false) P({k:"offer:rhythms",rank:8,pose:"point",offer:1,text:"Shall I keep two small habits for the house?",why:"An evening note with tomorrow in it, and a Sunday reset for the week's receipts. Say yes once and I keep them; turn either off in the Office.",act:"rhythmyes",go:"Yes, keep both",alt:{act:"rhythmno",go:"Not now"}});
+  const G=gDone();
+  return L.filter(n=>!G[n.k]).sort((a,b)=>a.rank-b.rank); }
 function nextUp(){
   if(SAMPLE&&!EMPTY_HOUSE) return "";
   const pathUp=!!pathHTML();
-  const rank=k=>{ const m=NEXT_RANK.find(([p])=>k.startsWith(p+":")); return m?m[1]:20; };
-  const N=guideNews().filter(n=>!n.nag&&n.go&&(n.href||n.act)).sort((a,b)=>rank(a.k)-rank(b.k));
-  const gaps=[];
-  if(!realOf(S.items).length) gaps.push({k:"gap:want",pose:"point",text:"Is there something you want for the house? Put it in the cart and watch the price.",href:"#add",go:"Add a want"});
-  if(!realOf(S.plants).length&&S.rooms.length) gaps.push({k:"gap:plant",pose:"point",text:"Any plants at home? I will remind you when each one is thirsty.",href:"#garden",go:"Add a plant"});
-  const need=roomsNeedingArt()[0]; if(need) gaps.push({k:"gap:photo:"+need.id,pose:"point",text:`Snap your ${cl(need.name)} and it becomes its own door.`,act:"photoask",rid:need.id,go:"Take a photo"});
-  gaps.push({k:"gap:receipt",pose:"point",text:"Bought anything lately? Add the receipt and I put every line away.",act:"pathdrop",go:"Add receipt"});
-  const G=gDone(); let L=N.concat(gaps.filter(g=>!G[g.k]||Date.now()-G[g.k]>3*864e5));
-  if(pathUp) L=L.filter(n=>n.k.startsWith("sugg:")).slice(0,1);
-  const top=L[0];
-  if(!top) return "";
-  const btn=n=>n.act?`<button class="btn red" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="btn red" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`;
-  const small=n=>n.act?`<button class="glink" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.text)}</button>`:`<a class="glink" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.text)}</a>`;
+  let A=dailyNeeds();
+  if(pathUp) A=A.filter(n=>n.k.startsWith("sugg:")).slice(0,1);
+  const L=A.filter(n=>!n.offer&&!n.info), offer=A.filter(n=>n.offer).sort((a,b)=>a.k.startsWith("name:")?-1:1)[0], info=A.find(n=>n.info);
+  const btn=(n,cls)=>n.act?`<button class="${cls}" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="${cls}" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`;
   const ask=HOSTED&&assistantOn()?`<button class="glink" type="button" data-act="copy" data-t="${esc(ASK_MSG)}">Busy? Copy a message for ${esc(agentNamed("chores")||"your assistant")} to check for you</button>`:"";
-  return `<section class="nextup" aria-label="Next up"><img src="${kitSrc("guide-"+(top.pose==="bell"?"bell":top.pose==="letter"?"letter":"point"))}" width="56" height="56" alt=""><div><span class="eyebrow">Next up</span><p class="say">${esc(top.text)}</p><div class="btns">${btn(top)}</div>${L.length>1?`<div class="more">${L.slice(1,3).map(small).join("")}</div>`:""}${ask}</div></section>`; }
+  const infoHTML=info?`<div class="more"><span class="small"><b>${esc(info.text)}</b></span><span class="micro">${esc(info.why)}</span><a class="glink" href="${info.href}" data-act="guideclose" data-gk="${esc(info.k)}">${esc(info.go)}</a></div>`:"";
+  const offerHTML=offer?`<div class="more"><span class="small"><b>${esc(offer.text)}</b></span><span class="micro">${esc(offer.why)}</span><div class="btns"><button class="btn ghost" type="button" data-act="${offer.act}">${esc(offer.go)}</button><button class="glink" type="button" data-act="${offer.alt&&offer.alt.act||offer.alt||"rhythmno"}">${offer.alt&&offer.alt.go||"Not now"}</button></div></div>`:"";
+  if(pathUp&&!L.length) return "";
+  if(!L.length){ const k=lastKept(), who=k&&doerName(k.by);
+    const fill=!hasRecords()?`<a class="glink" href="#add">When you want to, add the first thing the house should keep.</a>`:"";
+    return `<section class="nextup kept" aria-label="Today"><img src="${kitSrc("guide-idle")}" width="56" height="56" alt=""><div><span class="eyebrow">Today</span><p class="say">${k?"The house is kept. Nothing needs you right now.":"Nothing needs you today."}</p>${k?`<p class="micro">Kept last: ${esc(cl(k.title))}${who?", by "+esc(who):""}, ${esc(ago(k.at))}.</p>`:""}${fill}${infoHTML}${offerHTML}${ask}</div></section>`; }
+  const top=L[0], rest=L.slice(1,4), more=L.length-1-rest.length;
+  const row=n=>`<li class="da-row"><span class="da-t"><b class="small">${esc(n.text)}</b><span class="micro">${esc(n.why)}</span></span>${btn(n,"btn ghost")}</li>`;
+  return `<section class="nextup" aria-label="What needs you today"><img src="${kitSrc("guide-"+(top.pose==="bell"?"bell":top.pose==="letter"?"letter":"point"))}" width="56" height="56" alt=""><div>
+    <span class="eyebrow">${L.length===1?"One thing needs you":L.length+" things need you"}</span><p class="say">${esc(top.text)}</p><p class="micro">${esc(top.why)}</p>
+    <div class="btns">${btn(top,"btn red")}</div>
+    ${rest.length?`<ul class="da-list">${rest.map(row).join("")}</ul>`:""}${more>0?`<a class="glink" href="#today">And ${more} more on today's list</a>`:""}
+    ${infoHTML}${offerHTML}${ask}</div></section>`; }
+/* the rhythms in the Office (t114): one tap each, and off means off */
+function rhythmCard(){ if(SAMPLE) return ""; const R=rhythms(), ro=canWrite===false;
+  const tg=(k,on,t,sub)=>`<div class="row"><span class="r-main"><b class="small">${t}</b><span class="micro">${sub}</span></span>${ro?`<span class="micro">${on?"On":"Off"}</span>`:`<button class="btn ${on?"":"red"}" type="button" data-act="rhythmset" data-k="${k}" data-on="${on?"0":"1"}">${on?"Turn off":"Turn on"}</button>`}</div>`;
+  return `<section class="sec" id="rhythms"><div class="sec-head"><h2>The house's habits</h2><span class="micro">${[R.evening,R.sunday].filter(Boolean).length} of 2 on</span></div><div class="rows">
+    ${tg("evening",R.evening,"The evening note","After 7 PM the foyer shows what tomorrow holds. With rings on, one ring at 9 PM on nights tomorrow holds something.")}
+    ${tg("sunday",R.sunday,"The Sunday reset","On Sundays the foyer asks for the week's receipts and closes the week. With rings on, one ring Sunday at 10 AM.")}</div></section>`; }
 /* ---------- Tomo's notes on each page (v0.31.0). The first time a person opens one of the main pages, one short card in
    Tomo's voice says what the page is for and the first thing worth doing there. Put away with a tap; kept on this device. */
 const HINTS={
@@ -3392,6 +3705,9 @@ const TOTALS_FORMULA="To buy means Thinking about it, Serious and Ready. Each it
    Any collection added after that must be confirmed again by hand before the next publish. */
 const LIVE_COLS_AT="Dec 3, 2026";
 const LIVE_COLS_DEC2=["cfo","pets","medicines","maintenance","meals","meallog","agents","agent_updates","owned","item_notes","next_run","reviews","tasks","members","rooms","zones","items","verdicts","mockups","inspo","pools","budgets","plants","receipts","workouts","gymweeks","checkins","hub","activity","room_photos"];
+/* confirmed by hand after Dec 3: kitchen_loop (b015, Dec 6, 2026), by reading the live hosted policies on docs: members may
+   read and write any collection of their own house, so no per collection rule is needed. The claude.ai artifact is paused. */
+LIVE_COLS_DEC2.push("kitchen_loop");
 function preflightHTML(){
   const NEW=COLS.filter(c=>!LIVE_COLS_DEC2.includes(c));
   return `<section class="sec" id="preflight"><div class="sec-head"><h2>Publish preflight</h2><span class="micro">Collection names only</span></div>
@@ -3485,7 +3801,7 @@ function nav(r){
 try{matchMedia("(max-width:640px)").addEventListener("change",()=>nav(route()));}catch(e){}
 function render(){
   const view=document.getElementById("view"); const r=route(); setConn(); nav(r);
-  document.body.dataset.view=r.v; document.documentElement.style.setProperty("--sbw",(window.innerWidth-document.documentElement.clientWidth)+"px");
+  document.body.dataset.view=r.v; if(seen.items&&seen.rooms&&!SAMPLE) applyIdentity(); document.documentElement.style.setProperty("--sbw",(window.innerWidth-document.documentElement.clientWidth)+"px");
   const ready=seen.items&&seen.rooms;
   if(!ready){
     view.innerHTML=dbState==="absent"?`<div class="empty"><b>The data store is not available in this view.</b><span>Open HomeHub from its claude.ai link while signed in.</span></div>`
@@ -3730,7 +4046,8 @@ document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) retu
   if(a==="sound"){ e.preventDefault(); SND.set("on",!SND.prefs().on); soundBtn(); if(route().v==="office") render(); } });
 document.addEventListener("change",e=>{ const el=e.target, a=el&&el.dataset&&el.dataset.act;
   if(a==="tick"&&el.checked) SND.fx("tock");
-  if(a==="sndset"){ SND.set(el.dataset.k,!!el.checked); soundBtn(); render(); } });
+  if(a==="sndset"){ SND.set(el.dataset.k,!!el.checked); soundBtn(); render(); }
+  if(a==="motionset"){ ls.set("hh-motion",el.checked?"1":"0"); render(); } });
 
 /* ---------- events ---------- */
 document.addEventListener("keydown",e=>{const t=e.target; if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches('[role=button][data-act]')){e.preventDefault();t.click();}});
@@ -3741,6 +4058,7 @@ document.addEventListener("click",async e=>{
   if(act==="walk"){ const href=b.getAttribute("href"); let rm=false; try{rm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(x){}
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
   if(b.dataset&&b.dataset.gk) gDismiss(b.dataset.gk);
+  if(b.dataset&&b.dataset.gk&&b.dataset.gk.startsWith("taste:")&&canWrite!==false&&!SAMPLE){ const k=b.dataset.gk.slice(6), ex=Object.assign({},identRec().explained,{[k]:new Date().toISOString()}); identSave({explained:ex},null); }
   if(act==="gdismiss"){ render(); return;}
   if(act==="todaysheet"){ e.preventDefault(); todayOpen=true; render(); setTimeout(()=>document.querySelector(".ts .gx")?.focus(),50); return;}
   if(act==="moremenu"){ e.preventDefault(); moreOpen=!moreOpen; render(); if(moreOpen) document.querySelector(".mm a")?.focus({preventScroll:true}); return;}
@@ -3761,6 +4079,23 @@ document.addEventListener("click",async e=>{
   if(act==="vaultcode"){ if(!confirm("Show this house's recovery code? Anyone who sees it can open the house.")) return; const c=await window.HomeHubVault.recoveryCode((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(c) showRecovery(c,null); return;}
   if(act==="vaultlock"){ if(!confirm("Lock this device? You will need your passphrase or the recovery code to open the house here again.")) return; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; await window.HomeHubVault.forget(hid); try{await window.HomeHubHosted.forgetLocal(hid);}catch(x){} location.reload(); return;}
   if(act==="closehouse"){ const D=doneOn(today()); await W(async()=>{await db.doc("hub/evening").set({date:today(),at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null,done:D.length}); await log("hub",`Closed the house for the night${D.length?" after "+D.length+" done":""}`);},"Goodnight."); return;}
+  if(act==="rhythmyes"||act==="rhythmno"){ const on=act==="rhythmyes", now=new Date().toISOString(), by=meId()?Number(meId()):null, x={on,at:now,by_member_id:by};
+    await W(async()=>{ await db.doc("hub/rhythms").set({asked_at:now,evening:x,sunday:x}); await log("hub",on?"Started keeping the evening note and the Sunday reset":"Said not now to the house's habits"); },on?"Kept. Turn either off in the Office.":"Not now. They are in the Office if you change your mind."); setTimeout(()=>pushReplan(true),1500); return;}
+  if(act==="rhythmset"){ const k=b.dataset.k, on=b.dataset.on==="1", r=Object.assign({},hub("rhythms")||{}), now=new Date().toISOString(); delete r._id;
+    r.asked_at=r.asked_at||now; r[k]={on,at:now,by_member_id:meId()?Number(meId()):null};
+    await W(async()=>{ await db.doc("hub/rhythms").set(r); await log("hub",`${on?"Turned on":"Turned off"} ${k==="evening"?"the evening note":"the Sunday reset"}`); },on?"On.":"Off."); setTimeout(()=>pushReplan(true),1500); return;}
+  if(act==="tasteremove"||act==="tastekeep"){ const r=Object.assign({},identRec().removed); if(act==="tasteremove") r[b.dataset.k]=new Date().toISOString(); else delete r[b.dataset.k]; await identSave({removed:r},act==="tasteremove"?"Removed. Its dressing fades.":"It counts again."); return;}
+  if(act==="identpause"){ const T=tastes(); await identSave({paused_at:new Date().toISOString(),frozen:{list:T.list.map(t=>Object.assign({},t,{ev:t.ev.slice(0,12)})),lead:T.lead,stage:T.stage}},"Paused. The house stays as it is."); return;}
+  if(act==="identresume"){ await identSave({paused_at:null,frozen:null},"Learning again."); return;}
+  if(act==="identreset"){ if(!confirm("Reset to the plain house? What it learned so far is set aside and it starts counting fresh from today.")) return; await identSave({reset_at:new Date().toISOString(),removed:{},paused_at:null,frozen:null,explained:{}},"Back to the plain house."); return;}
+  if(act==="nameyes"||act==="nameno"){ const T=tastes(), nm=T.lead&&TASTES[T.lead].tomo; await identSave({name_offered_at:new Date().toISOString(),name_answer:act==="nameyes"?nm:"kept"},null);
+    if(act==="nameyes"&&nm) await W(async()=>{ await db.doc("hub/guide").set({name:nm,named_at:new Date().toISOString(),from_offer:true}); },`Thank you. I am ${nm} now.`); else flash("Tomo it is."); return;}
+  if(act==="glimpse"){ glimpseOpen=!glimpseOpen; render(); return;}
+  if(act==="weekreset"){ location.hash="#reset"; return;}
+  if(act==="resetdrop"){ e.preventDefault(); location.hash="#foyer"; setTimeout(()=>{ const z=document.getElementById("drop"); if(z){ z.scrollIntoView({block:"center",behavior:"smooth"}); z.classList.add("pulse"); } },400); return;}
+  if(act==="weekclose"){ const w=weekSpan(), n=S.receipts.filter(r=>inSpan(r.date||r.created_at,w)).length;
+    const ok=await W(async()=>{ await db.doc("hub/week").set({week:letterKey(),from:w.from,at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null,receipts:n}); await log("hub",`Closed the week of ${fd(w.from)}${n?" with "+n+" receipt"+(n===1?"":"s"):""}`); },"The week is closed.");
+    if(ok) location.hash="#letter"; return;}
   if(act==="totomorrow"){ const col=b.dataset.col, x=S[col].find(z=>z._id===b.dataset.tid); if(!x) return; await W(async()=>{await db.doc(col+"/"+x._id).update({due:tomorrowISO()}); await log(col==="tasks"?"task":"maintenance",`Moved to tomorrow: ${cl(x.title)}`);},"Moved to tomorrow."); return;}
   if(act==="thank"){ const col=b.dataset.col, x=S[col].find(z=>z._id===b.dataset.tid), me=meId(); if(!x||!me) return; await W(async()=>{await db.doc(col+"/"+x._id).update({thanks:(x.thanks||[]).concat([{from:Number(me),at:new Date().toISOString()}])});},"Thanks sent."); return;}
   if(act==="guide"){guideOpen=!guideOpen; if(guideOpen) ls.set("hh-guide-seen",new Date().toISOString()); render(); return;}
@@ -3807,10 +4142,14 @@ document.addEventListener("click",async e=>{
       await db.doc("items/"+i._id).delete(); await log("delete",`Deleted: ${cl(i.name)}`);},"Removed from everything.");
     if(ok) location.hash="#cart"; return;}
   if(act==="clearov"){await W(async()=>{await db.doc("items/"+id).update({verdict_override:null});await log("override","Cleared the stamp override",{item_id:Number(id)});},"Override cleared.");return;}
-  if(act==="useup"){const rc=S.receipts.find(x=>x._id===b.dataset.rid); if(!rc) return; const lines=JSON.parse(JSON.stringify(rc.lines||[])); lines[Number(b.dataset.ix)].used=true;
-    await W(async()=>{await db.doc("receipts/"+rc._id).update({lines});await log("kitchen",`Used up: ${cl(lines[Number(b.dataset.ix)].name)}`);},"Marked used up.");return;}
-  if(act==="water"){const p=S.plants.find(x=>x._id===b.dataset.pid); if(!p) return; const t=today(); const nd=new Date(d(t).getTime()+(Number(p.cadence_days)||7)*864e5);
-    await W(async()=>{await db.doc("plants/"+p._id).update({care_log:(p.care_log||[]).concat([{at:new Date().toISOString(),kind:"watered",by_member_id:meId()?Number(meId()):null}]),next_due:localISO(nd)});await log("plant",`Watered ${cl(p.name)}`);},"Watered.");return;}
+  if(act==="useup"){const rc=S.receipts.find(x=>x._id===b.dataset.rid); if(!rc) return; const r=JSON.parse(JSON.stringify(plainOf(rc))), ln=r.lines[Number(b.dataset.ix)]; ln.used=true; ln.used_at=new Date().toISOString();
+    const ch=[{path:"receipts/"+rc._id,next:r}], k=foodKey(ln.name), last=stockFor(k).filter(l=>!(l._rid===rc._id&&l._ix===Number(b.dataset.ix))).length===0;
+    if(last) listAdd(ch,ln.name,"Used up, said by hand","usedup");
+    await W(()=>kmove("usedup",`Used up: ${cl(ln.name)}${last&&ch.length>1?"; on the list":""}`,ch),last&&ch.length>1?"Used up, and on the list.":"Marked used up.");return;}
+  if(act==="water"){ await waterPlant(b.dataset.pid); return;}
+  if(act==="rounddone"){ await roundDone(b.dataset.pid,b.dataset.k); return;}
+  if(act==="medlist"){ const m=S.medicines.find(x=>x._id===b.dataset.rid); if(!m) return; const ch=[]; listAdd(ch,m.name,`Down to ${m.count}, under the low mark of ${m.low_at}`,"cabinet"); if(!ch.length){ flash("Already on the list."); return;} await W(()=>kmove("low",`${cl(m.name)} is low: on the list`,ch),"On the list."); return;}
+  if(act==="medone"){ const m=S.medicines.find(x=>x._id===b.dataset.tid); if(!m||!(Number(m.count)>0)) return; const x=plainOf(m); x.count=Number(m.count)-1; await W(()=>careMove(`Used one ${cl(m.name)}: ${x.count} left`,[{path:"medicines/"+m._id,next:x}]),x.count+" left."); return;}
   if(act==="exporthouse"){exportHouse(); return;}
   if(act==="pushon"){ pushOn().catch(x=>flash("Could not turn notifications on: "+(x&&x.message||x))); return;}
   if(act==="gohouses"){ e.preventDefault(); location.hash="#office-house"; return;}
@@ -3835,7 +4174,7 @@ document.addEventListener("click",async e=>{
     const lines=rdraft.lines.filter(l=>l.keep).map(l=>({name:l.name,qty:l.qty,unit:l.unit,price_cents:l.price_cents,shelf:l.shelf,used:false}));
     if(!lines.length){flash("Tick at least one grocery line, or discard.");return;}
     const nid=nextId("receipts"), skipped=rdraft.lines.length-lines.length;
-    const ok=await W(async()=>{await db.doc("receipts/"+nid).set({id:nid,store,date,lines,source:"Receipt photo, read in the page and checked by hand",created_at:new Date().toISOString()});await log("kitchen",`Receipt filed from a photo: ${cl(store)}, ${lines.length} grocery lines${skipped?`, ${skipped} not stocked`:""}`);},"The Fridge is stocked.");
+    const ok=await W(async()=>{await db.doc("receipts/"+nid).set({id:nid,store,date,lines,source:"Receipt photo, read in the page and checked by hand",created_at:new Date().toISOString()});await log("kitchen",`Receipt filed from a photo: ${cl(store)}, ${lines.length} grocery lines${skipped?`, ${skipped} not stocked`:""}`); await listOffAfter(lines,store,date);},"The Fridge is stocked.");
     if(ok){rdraft=null; render();} return;}
   if(act==="medgone"){const x=S.medicines.find(z=>z._id===b.dataset.tid); if(!x) return; await W(async()=>{await db.doc("medicines/"+x._id).delete();},"Taken out of the cabinet."); return;}
   if(act==="nrdone"){const x=S.next_run.find(z=>z._id===b.dataset.tid); if(!x) return; await W(async()=>{await db.doc("next_run/"+x._id).update({status:"done",done_at:new Date().toISOString()});},"Off the list."); return;}
@@ -3855,8 +4194,10 @@ document.addEventListener("click",async e=>{
   if(act==="find"){findOpen(); return;}
   if(act==="calday"){calDay=b.dataset.day||null; render(); return;}
   if(act==="setupskip"&&EMPTY_HOUSE){setupSkip[b.dataset.step]=true; render(); return;}
-  if(act==="cooked"){const m=S.meals.find(z=>z._id===b.dataset.mid); if(!m) return; const nid=nextId("meallog");
-    await W(async()=>{await db.doc("meallog/"+nid).set({id:nid,meal_id:m.id,name:m.name,at:new Date().toISOString()});await log("meal",`Cooked: ${cl(m.name)}`);},"Logged. Stock is unchanged: use Used up on The Fridge.");return;}
+  if(act==="cooked"){ cookOpen=cookOpen===b.dataset.mid?null:b.dataset.mid; render(); return;}
+  if(act==="cookclose"){ cookOpen=null; render(); return;}
+  if(act==="kundo"){ await undoKitchen(b.dataset.k); return;}
+  if(act==="lowadd"){ const nm=b.dataset.n, ch=[]; listAdd(ch,nm,b.dataset.why||"Running low, said by hand","low"); if(!ch.length){ flash("Already on the list."); return;} await W(()=>kmove("low",`${cl(nm)} is running low: on the list`,ch),"On the list."); return;}const nid=nextId("meallog");
   if(act==="maintdone"||act==="maintopen"){const x=S.maintenance.find(z=>z._id===b.dataset.tid); if(!x) return; const done=act==="maintdone";
     await W(async()=>{await db.doc("maintenance/"+x._id).update(done?{status:"done",done_at:new Date().toISOString(),done_by_member_id:meId()?Number(meId()):null}:{status:"open",done_at:null,done_by_member_id:null,thanks:[]});if(done){const nx=nextOf(x,"maintenance"); if(nx) await db.doc("maintenance/"+nx.nid).set(nx.o);}await log("maintenance",`${done?"Done":"Reopened"}: ${cl(x.title)}`);},done?"Ticked off.":"Back on the list.");return;}
   if(act==="taskdone"||act==="taskopen"){const x=S.tasks.find(z=>z._id===b.dataset.tid); if(!x) return; const done=act==="taskdone";
@@ -3952,6 +4293,13 @@ document.addEventListener("submit",async e=>{
     const c=k==="maint"?"maintenance":"tasks"; const nid=nextId(c);
     const ok=await W(async()=>{await db.doc(c+"/"+nid).set(k==="maint"?{id:nid,title:text,room_id:null,due:null,status:"open",created_at:new Date().toISOString(),done_at:null}:{id:nid,title:text,assignee_member_id:null,due:null,status:"open",created_at:new Date().toISOString(),created_by_member_id:null,done_at:null});await log(k==="maint"?"maintenance":"task",`Quick note: ${cl(text)}`);},k==="maint"?"Filed as a maintenance reminder.":"Pinned as a household task.");
     if(ok){ f.reset(); done(); } return;}
+  if(kind==="cook"){ await cookSubmit(f); return;}
+  if(kind==="round"){ const p=S.pets.find(x=>x._id===f.dataset.pid); if(!p) return; const label=String(f.querySelector("input[type=text]").value||"").trim(), ev=Number(f.querySelector("input[type=number]").value)||null; if(!label) return;
+    const x=plainOf(p); x.rounds=petRounds(p).concat([{k:"r"+Date.now().toString(36),label,every:ev&&ev>0?Math.round(ev):null,learned:false,log:[],next_due:null}]);
+    const ok=await W(()=>careMove(`New care round for ${cl(p.name)}: ${cl(label)}${ev?", every "+ev+" days":""}`,[{path:"pets/"+p._id,next:x}]),"Round added. Tap Done the first time it happens."); if(ok) f.reset(); return;}
+  if(kind==="medcount"){ const m=S.medicines.find(x=>x._id===f.dataset.tid); if(!m) return; const c=f.elements.c.value, l=f.elements.l.value, x=plainOf(m);
+    x.count=c===""?null:Math.max(0,Math.round(Number(c))); x.low_at=l===""?null:Math.max(0,Math.round(Number(l)));
+    await W(()=>careMove(`Count for ${cl(m.name)}: ${x.count==null?"not kept":x.count+" left"}${x.low_at!=null?", low at "+x.low_at:""}`,[{path:"medicines/"+m._id,next:x}]),"Saved."); return;}
   if(kind==="meal"){const name=val("mlname"); const ing=String(document.getElementById("mling")?.value||"").split(/\n/).map(x=>x.trim()).filter(Boolean); if(!name){flash("Give the meal a name.");return;} if(!ing.length){flash("Add at least one ingredient.");return;}
     const nid=nextId("meals"); const ok=await W(async()=>{await db.doc("meals/"+nid).set({id:nid,name,ingredients:ing,created_at:new Date().toISOString()});await log("meal",`New meal: ${cl(name)}`);},"Meal filed.");
     if(ok){f.reset();} return;}
@@ -3999,7 +4347,7 @@ document.addEventListener("submit",async e=>{
     const lines=[0,1,2,3].map(n=>({name:val("rl"+n+"n"),qty:Number(val("rl"+n+"q"))||0,unit:val("rl"+n+"u")||"unit",price_cents:cents(val("rl"+n+"p")),shelf:val("rl"+n+"s")||"Fridge",used:false})).filter(l=>l.name&&l.price_cents!=null);
     if(!lines.length){flash("Add at least one line with a price.");return;}
     const nid=nextId("receipts");
-    const ok=await W(async()=>{await db.doc("receipts/"+nid).set({id:nid,store:val("rstore"),date:val("rdate"),lines,created_at:now});await log("kitchen",`Receipt filed: ${cl(val("rstore"))}, ${lines.length} lines`);},"Receipt filed. The Fridge is stocked.");
+    const ok=await W(async()=>{await db.doc("receipts/"+nid).set({id:nid,store:val("rstore"),date:val("rdate"),lines,created_at:now});await log("kitchen",`Receipt filed: ${cl(val("rstore"))}, ${lines.length} lines`); await listOffAfter(lines,val("rstore"),val("rdate"));},"Receipt filed. The Fridge is stocked.");
     if(ok) f.reset();
   }
   if(kind==="geminiback"){const file=f.querySelector('input[type=file]')?.files?.[0]; if(!file){flash("Choose the painting first.");return;}
@@ -4069,6 +4417,8 @@ document.addEventListener("submit",async e=>{
     const ok=await W(async()=>{await db.doc("checkins/"+nid).set({id:nid,at:now,measurements:val("cmeas"),note:val("cnote")});},"Check in saved.");
     if(ok) f.reset();}
 });
+/* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
+if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,roomTaste,glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
