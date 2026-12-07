@@ -8,6 +8,27 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.41.0, Dec 6, 2026 (hosted; a house that works with no assistant, and a budget that makes itself)
+
+- **Works straight out of the box, no assistant needed.** Tomo's path now asks "Do you use an AI assistant?" with three
+  answers. Not yet is a full answer, not a skip: the house says what it does on its own (reads receipts for free, makes the
+  budget, keeps the daily list) and the step is done. Yes, I use one asks which (Muse, ChatGPT, Claude, Gemini or another)
+  and shows how to connect it, says plainly that not every app takes connectors yet, and can still go back to not yet.
+  I run my own model points to the Office. The answer is kept per house.
+- **The home connector is a download.** A private house, or someone running their own model, gets five plain steps in the
+  Office and the connector as one file from the site, with its guides inside, so it works on any computer with Node. It
+  serves the agent on that same computer at localhost, behind a pairing code, and Tailscale Funnel reaches it from a phone.
+- **A budget that makes itself.** With no money keeper sending budgets, the Piggy Bank makes this month's budget from the
+  house's own spending: each kind gets the average of the last full months on record (up to three), rounded up to the
+  next $10, and the card names the months it came from. Spent, left or over, days to go, and a bar per kind.
+- **Change it in your own words.** One box: "groceries 450", "less eating out", "more groceries", "no fun", "start over".
+  Less and more move a tenth, always by at least $5. Words it cannot place are said back, never guessed. Every change
+  shows what it was before and what the month is now, with Undo. When the money keeper sends this month's budgets, its
+  card shows and the made one steps aside.
+- **The bottom bar sits right.** On phones the capsule now lines up with the page's own edges instead of poking past them,
+  stays a centered capsule up to 440px wide on bigger windows, spaces its five spots evenly, and shows the current page
+  as a soft glow behind its icon instead of a wide pill that made the bar look lopsided.
+
 ## v0.40.0, Dec 6, 2026 (hosted; the Piggy Bank as a money app, and an easier house)
 
 - **The Piggy Bank opens on one big number.** Spent this week, with Month and Year one tap away, the way Robinhood puts

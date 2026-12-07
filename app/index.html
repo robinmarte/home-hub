@@ -914,6 +914,17 @@ body.lantern-open .guide{opacity:0}
   .flash{bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 74px)}
   body.sheet-open .nav,body.sheet-open .top::after{visibility:hidden}
   body[data-view="foyer"] main{padding-top:0}   /* the painting starts right under the top bar */
+  /* v0.41.0 (Robin, Dec 6: "the bar needs to look better and fit there better, it looks a little to the side"): the capsule
+     lines up with the page's own 16px edges instead of poking 4px past them, stays a centered capsule up to 440px on wider
+     windows, spaces its five spots evenly, and the current page shows as a soft glow behind its icon instead of a wide
+     pill hugging one side. */
+  .nav{left:max(16px,calc(50% - 220px),env(safe-area-inset-left,0px));right:max(16px,calc(50% - 220px),env(safe-area-inset-right,0px));height:64px;padding:6px 8px;gap:0;justify-content:space-evenly}
+  .nav a:not(.add){flex:1 1 0;max-width:84px;height:52px;gap:3px;background:none!important}
+  .nav a .navk{position:relative;z-index:1}
+  .nav a[aria-current="page"]{position:relative}
+  .nav a[aria-current="page"]::before{content:"";position:absolute;left:50%;top:3px;width:40px;height:34px;transform:translateX(-50%);border-radius:17px;background:rgba(243,185,96,.16);box-shadow:0 0 18px rgba(243,185,96,.16)}
+  .nav a.add{flex:0 0 52px;width:52px;height:52px;margin:0 4px}
+  :root[data-theme="light"] .nav a[aria-current="page"]::before{background:rgba(110,31,43,.10);box-shadow:none}
 }
 @media (max-width:350px){ .nav{left:8px;right:8px;padding:6px 5px} .nav a{padding:0 1px} .nav a.add{flex-basis:44px;width:44px;height:44px;margin:0 1px} .nav a.add::before{font-size:25px} .mm{right:8px}
 }
@@ -981,6 +992,23 @@ html,body{margin:0;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 .ch-n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f-body);background:#8e2c3a;color:#fbefdc}
 @keyframes chin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.addflow .astep[data-step],.ch-list li{animation:none}}
+
+/* v0.41.0: the budget that makes itself, and the first run choice */
+.bud-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.bud-top>div{display:flex;flex-direction:column;gap:2px}.bud-top b{font-size:20px}.bud-top b.over{color:var(--lamp)}
+.bud-meter.over i,.bud-row .track i.over{background:var(--lamp)}
+.bud-rows{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.bud-row{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.bud-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--lamp) 14%,var(--panel2))}
+.bud-main{display:flex;flex-direction:column;gap:4px}.bud-l{display:flex;justify-content:space-between;gap:8px}
+.bud-row .track{display:block;height:6px;border-radius:6px;background:var(--rule);overflow:hidden}.bud-row .track i{display:block;height:100%;background:var(--sage);border-radius:6px}
+.bud-say{display:flex;flex-direction:column;gap:6px;margin-top:6px}.bud-in{display:flex;gap:8px}.bud-in input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px}
+.ask-ai{display:flex;flex-direction:column;gap:8px}.ask-ai .qs-tile{text-align:left}
+.ask-ai .qs-tile.on{outline:2px solid var(--lamp)}
+.ai-pick{display:flex;flex-direction:column;gap:3px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--rule);background:color-mix(in srgb,var(--ground) 45%,transparent);color:var(--fg);cursor:pointer;font:inherit;min-height:56px}
+.ai-pick:hover,.ai-pick:focus-visible{border-color:var(--lamp)}
+.homeconn{display:flex;flex-direction:column;gap:6px;padding-left:20px;margin:10px 0}.homeconn code{font-size:12.5px;word-break:break-all}
+.ai-chip{font:600 14px var(--f-body);padding:9px 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--fg);cursor:pointer;min-height:40px}
+.ai-chip.on{background:var(--burgundy);border-color:var(--burgundy);color:#fbefdc}:root:not([data-theme="light"]) .ai-chip.on{color:#1b1410}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1465,7 +1493,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.40.0";
+const APP_VERSION="0.41.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1538,7 +1566,12 @@ curl -s ${cfg.url}/rest/v1/rpc/agent_hello -H "apikey: ${cfg.anonKey}" -H "Autho
 The full guide: ${location.origin}${location.pathname.replace(/[^/]*$/,"")}agents.md
 If that call is blocked before it reaches the house, the domain ${String(cfg.url||"").replace(/^https?:\/\//,"")} must be allowed in your assistant's network settings.`; }
 function agentKeysCard(){ if(!HOSTED) return ""; const me=window.HOMEHUB_HOUSEHOLD||{}, owner=me.role==="owner", viewer=me.role==="viewer";
-  if(me.private) return `<section class="sec" id="agentkeys"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">Private houses</span></div><div class="panel"><p class="small">A private house keeps its key on your own devices, so assistants cannot reach it from here. If you want an assistant to help keep the house, use it in one of your regular houses.</p></div></section>`;
+  if(me.private) return `<section class="sec" id="agentkeys"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">Private houses</span></div><div class="panel"><p class="small">A private house keeps its key on your own devices, so assistants reach it through a computer you own, never through HomeHub's servers. The same way works for a model you run yourself.</p>
+    <ol class="small homeconn"><li>Install Node on that computer, free from nodejs.org.</li><li><a href="/homehub-home.mjs" download>Download the home connector</a> and open a terminal in the folder it landed in.</li>
+    <li>Type <code>node homehub-home.mjs setup</code> and sign in. It asks which private house and your passphrase, and keeps the key in your user folder.</li>
+    <li>Type <code>node homehub-home.mjs start</code> and leave it open. It shows a six digit pairing code.</li>
+    <li>In your assistant or your own model's app, add a custom connector at <code>http://localhost:8787/mcp</code> on that same computer, and type the pairing code when it asks. To reach it from your phone too, share it with Tailscale Funnel (free).</li></ol>
+    <p class="micro">Only someone who types the pairing code can connect. Every change an assistant makes goes in with its name on it, and can be undone.</p></div></section>`;
   if(agentKeys===null) loadAgentKeys();
   const K=Array.isArray(agentKeys)?agentKeys:[], on=K.filter(k=>!k.revoked_at);
   return `<section class="sec" id="connect"><div class="sec-head"><h2>Connect an agent</h2><span class="micro">${on.length} connected</span></div>
@@ -2992,12 +3025,74 @@ function piggyTop(){ const F=spendFeed(), M=pbSum(F,pbPeriod), others=["w","m","
    <p class="micro pb-src">Counted from ${M.N.length} record${M.N.length===1?"":"s"} in the house: receipts, drop ins, things bought and purchases you add. HomeHub shows money; it never moves it.</p>
    ${canWrite===false?"":`<div class="btns pb-add"><a class="btn red" href="#spend">I spent money</a><label class="btn ghost" for="pbshot">Add a receipt</label><input type="file" id="pbshot" class="sr" accept="image/*" multiple data-act="dpfile"></div>`}
   </section>
+  ${budgetCard()}
   <section class="sec" id="toreview"><div class="sec-head"><h2>To review</h2><span class="micro">${review.length?review.length+" from the last 30 days":"All caught up"}</span></div>
    ${review.length?`<p class="micro">Tap one to set the card, who spent it and what it was, then Looks right.</p>${txDays(review.slice(0,30))}${review.length>1&&canWrite!==false?`<button class="btn ghost" type="button" data-act="txallok">All ${review.length} look right</button>`:""}`
      :`<div class="empty"><b>Nothing waiting.</b><span>New receipts and purchases land here for a quick look.</span></div>`}</section>
   <section class="sec" id="latest"><div class="sec-head"><h2>Latest</h2><span class="micro">Last ${pbAll?60:14} days</span></div>
    ${recent.length?txDays(recent.filter(x=>x.ok).slice(0,pbAll?120:40))||`<p class="micro">Everything recent is still in To review.</p>`:`<div class="empty"><b>Nothing in the last ${pbAll?60:14} days.</b><span>Add a receipt or tap I spent money.</span></div>`}
    ${pbAll?"":`<button class="btn ghost" type="button" data-act="pball">Show the last 60 days</button>`}</section>`; }
+/* ---------- a budget that makes itself (v0.41.0, Robin, Dec 6, 2026: "typed can work if done as a way to just type something
+   in that would automatically edit the budget on its own with no friction. the budget should be automatically made
+   somehow"). With no money keeper sending budgets, each kind of spending gets the average of the house's last full months
+   on record (up to three), rounded up to the next $10, and it says so. One box takes plain words: "groceries 450",
+   "less eating out", "no fun budget", "start over". What a person types is kept in hub/budget with who and when, and wins
+   over the made figure. When the money keeper sends this month's budgets, its card shows instead and this one steps aside.
+   Nothing here is invented: a made figure is a sum of dated records, a typed one is a person's word. ---------- */
+const BUDGET_WORDS={Groceries:/grocer|food shop|supermarket|food(?! out)/i,"Eating out":/eat(ing)? out|restaurant|take ?out|takeaway|delivery|dining|coffee|lunch|dinner/i,
+  Home:/\bhome\b|house|furniture|decor/i,"Care and body":/care|body|beauty|pharmacy|health|toiletr|skin/i,"Getting around":/getting around|transport|travel|uber|lyft|subway|metro|gas|car|transit|commut/i,
+  Fun:/\bfun\b|entertain|games?|movies?|hobb|going out/i,Bills:/bills?|utilit|electric|internet|phone|rent/i,Other:/\bother\b|misc/i};
+function madeBudget(){ const F=spendFeed(), mk=monthKey(), months=[];
+  for(let back=1;back<=12&&months.length<3;back++){ const x=new Date(Number(mk.slice(0,4)),Number(mk.slice(5,7))-1-back,1), k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");
+    if(F.some(r=>r.at.slice(0,7)===k)) months.push(k); }
+  const per={}; if(months.length) SPEND_CATS.forEach(c=>{ const sum=F.filter(r=>r.cat===c&&months.includes(r.at.slice(0,7))).reduce((n,r)=>n+r.cents,0);
+    if(sum>0) per[c]=Math.ceil(sum/months.length/1000)*1000; });
+  return {months,per}; }
+function houseBudget(){ const M=madeBudget(), T0=(hub("budget")||{}).cats||{}, mk=monthKey(), F=spendFeed().filter(r=>r.at.slice(0,7)===mk), rows=[];
+  const cats=[...new Set([...Object.keys(M.per),...Object.keys(T0)])].filter(c=>SPEND_CATS.includes(c));
+  cats.forEach(c=>{ const t=T0[c], typed=t&&("cents" in t), cents=typed?t.cents:M.per[c]; if(cents==null) return;
+    rows.push({cat:c,cents,spent:F.filter(r=>r.cat===c).reduce((n,r)=>n+r.cents,0),how:typed?"typed":"made",by:typed?t.by:null,at:typed?t.at:null}); });
+  return {rows:rows.sort((a,b)=>b.cents-a.cents),months:M.months,made:M.per,typed:T0}; }
+const monthWord=k=>new Date(k+"-15T12:00:00").toLocaleDateString("en-US",{month:"short",timeZone:TZ});
+function budgetCard(){ if(CFO.budgets(monthKey()).length) return ""; const H=houseBudget(), mk=monthKey();
+  const tot=H.rows.reduce((n,r)=>n+r.cents,0), spent=H.rows.reduce((n,r)=>n+r.spent,0), dim=new Date(Number(mk.slice(0,4)),Number(mk.slice(5,7)),0).getDate(), left=dim-Number(today().slice(8,10));
+  const src=H.months.length?`Made from your spending in ${H.months.slice().reverse().map(monthWord).join(", ").replace(/, ([^,]*)$/," and $1")}${Object.keys(H.typed).length?", with what you typed":""}.`:"";
+  const box=canWrite===false?"":`<form class="bud-say" data-form="budsay"><label class="micro" for="budsay">Change it in your own words</label><div class="bud-in"><input id="budsay" type="text" maxlength="120" placeholder="groceries 450, less eating out" autocomplete="off"><button class="btn red" type="submit">Set</button></div></form>`;
+  if(!H.rows.length) return `<section class="sec" id="budget"><div class="sec-head"><h2>This month's budget</h2><span class="micro">Making itself</span></div>
+    <div class="empty"><b>Your budget makes itself after a full month of spending.</b><span>Or set one now: type something like "groceries 400".</span></div>${box}</section>`;
+  const pct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+  return `<section class="sec" id="budget"><div class="sec-head"><h2>This month's budget</h2><span class="micro">${left} day${left===1?"":"s"} to go</span></div>
+   <div class="bud-top"><div><span class="micro">Spent</span><b class="num">${esc(money(spent))}</b></div><div><span class="micro">${spent<=tot?"Left":"Over"}</span><b class="num ${spent>tot?"over":""}">${esc(money(Math.abs(tot-spent)))}</b></div><div><span class="micro">Budget</span><b class="num">${esc(money(tot))}</b></div></div>
+   <div class="meter bud-meter ${spent>tot?"over":""}" aria-hidden="true"><i style="width:${pct(spent,tot)}%"></i></div>
+   <div class="bud-rows">${H.rows.map(r=>`<div class="bud-row"><span class="bud-ic" aria-hidden="true">${SPEND_ICON[r.cat]||"🪙"}</span><span class="bud-main"><span class="bud-l"><b class="small">${esc(r.cat)}</b><span class="num small">${esc(money(r.spent))} <span class="muted">of ${esc(money(r.cents))}</span></span></span>
+     <span class="track"><i class="${r.spent>r.cents?"over":""}" style="width:${pct(r.spent,r.cents)}%"></i></span>${r.how==="typed"?`<span class="micro">Typed by ${esc(doerName(r.by)||"someone in the house")}, ${esc(fd(r.at))}</span>`:""}</span></div>`).join("")}</div>
+   <p class="micro">${esc(src)} HomeHub never moves money.</p>${box}</section>`; }
+/* plain words to budget changes; returns {changes:[{cat,cents|null,said}], reset, missed:[]} */
+function parseBudgetSay(text){ const H=houseBudget(), cur=c=>{ const r=H.rows.find(x=>x.cat===c); return r?r.cents:null; }, out={changes:[],reset:false,missed:[]};
+  String(text||"").split(/,|;|\band\b|\n/i).map(s=>s.trim()).filter(Boolean).forEach(cl0=>{
+    if(/^(start over|reset|make it (again|yourself)|automatic|auto)$/i.test(cl0)){ out.reset=true; return; }
+    const cat=Object.keys(BUDGET_WORDS).find(c=>BUDGET_WORDS[c].test(cl0)); if(!cat){ out.missed.push(cl0); return; }
+    const m=cl0.replace(/,/g,"").match(/\$?\s*(\d+(?:\.\d{1,2})?)\s*(k)?\b/i);
+    if(/\b(no|none|remove|drop|skip|stop)\b/i.test(cl0)&&!m){ out.changes.push({cat,cents:null,said:cl0}); return; }
+    if(m){ const v=Math.round(Number(m[1])*(m[2]?1000:1)*100); if(v>0&&v<=10000000) out.changes.push({cat,cents:v,said:cl0}); else out.missed.push(cl0); return; }
+    const c=cur(cat); if(c==null){ out.missed.push(cl0+" (no budget for it yet, add an amount)"); return; }
+    /* a tenth less or more, rounded to $10 on bigger budgets and $5 on small ones, and always at least one step */
+    const step=c>=20000?1000:500, nudge=(f,dir)=>{ let v=Math.round(c*f/step)*step; if(dir<0&&v>=c) v=c-step; if(dir>0&&v<=c) v=c+step; return Math.max(step,v); };
+    if(/\b(less|lower|cut|down|fewer|tighter)\b/i.test(cl0)) out.changes.push({cat,cents:nudge(0.9,-1),said:cl0});
+    else if(/\b(more|raise|up|higher|bigger|extra)\b/i.test(cl0)) out.changes.push({cat,cents:nudge(1.1,1),said:cl0});
+    else out.missed.push(cl0); });
+  return out; }
+async function budgetSay(text){ const P=parseBudgetSay(text), before=plainOf(hub("budget")||{}), cats=Object.assign({},before.cats||{}), H=houseBudget(), at=new Date().toISOString(), by=meId();
+  if(!P.changes.length&&!P.reset){ flash(P.missed.length?`I did not catch "${P.missed[0]}". Try "groceries 400".`:"Type a kind and an amount, like groceries 400."); return false; }
+  const lines=[];
+  if(P.reset){ Object.keys(cats).forEach(k=>delete cats[k]); lines.push({t:"Back to the budget the house makes itself",sub:"From your own spending, month by month."}); }
+  P.changes.forEach(c=>{ const was=H.rows.find(r=>r.cat===c.cat); cats[c.cat]={cents:c.cents,by,at,said:c.said};
+    lines.push(c.cents==null?{t:`No budget for ${c.cat}`,sub:was?`It was ${money(was.cents)} a month.`:""}:{t:`${c.cat}: ${money(c.cents)} a month`,sub:was?`It was ${money(was.cents)}${was.how==="made"?", made from your spending":""}.`:"New for this month."}); });
+  if(P.missed.length) lines.push({t:`Not changed: ${P.missed.join("; ")}`,sub:"Name a kind and an amount, like eating out 150."});
+  const ok=await W(()=>db.doc("hub/budget").set({cats,updated_at:at}));
+  if(ok){ const tot=houseBudget().rows.reduce((n,r)=>n+r.cents,0); lines.push({t:`This month's budget is now ${money(tot)}`});
+    showChanges("Budget updated",lines,{undo:async()=>{ const b=Object.assign({},before); delete b._id; await W(()=>db.doc("hub/budget").set(Object.keys(b).length?b:{cats:{}})); render(); }}); }
+  return ok; }
 /* writing a review back onto the record it came from; each move can be undone from the note that follows */
 async function txWrite(key,patch,msg){ const x=spendFeed().find(y=>y.key===key); if(!x) return; const doc=db.doc(x.path), [col,rid]=x.path.split("/"), src=plainOf((S[col]||[]).find(r=>String(r._id)===rid)||{});
   const map=x.kind==="spend"?{paid_with:"paid_with",by:"spent_by",cat:"cat",ok:"reviewed_at"}:{paid_with:"paid_with",by:"spent_by",cat:"spend_cat",ok:"spend_ok"}, up={}, before={};
@@ -3065,6 +3160,11 @@ async function pbClick(act,b,e){ const k=b.dataset.k, val=v=>{ const n=Number(v)
   case "addnext": { const f=b.closest("form"); if(f) addGo(f,1); return true; }
   case "addback": { const f=b.closest("form"); if(!f) return true; if(Number(f.dataset.at||0)===0){ location.hash="#foyer"; return true; } addGo(f,-1); return true; }
   case "addfull": addFull=b.dataset.v==="1"; render(); return true;
+  case "aimode": case "aiapp": { const cur=plainOf(hub("assistant")||{}); delete cur._id; const nx=Object.assign(cur,act==="aimode"?{mode:b.dataset.v}:{mode:"agent",app:b.dataset.v},{by:meId(),at:new Date().toISOString()});
+    const ok=await W(()=>db.doc("hub/assistant").set(nx)); if(!ok) return true;
+    if(act==="aimode"&&nx.mode==="none") showChanges("No assistant needed",[{t:(window.HOMEHUB_HOUSEHOLD||{}).private?"Receipts are read right on this phone":"Receipts are read for free",sub:"Snap one with Add receipt on the home screen."},{t:"Your budget makes itself",sub:"From what you spend, after your first full month. Change it by typing.",href:"#bank"},{t:"Today's list, chores and reminders all work",href:"#today"},{t:"Connect an assistant any time",sub:"In the Office, under Agents."}]);
+    else if(act==="aimode"&&nx.mode==="local") showChanges("Your own model",[{t:"Your computer can hold this house's key",sub:"Your own assistant then talks to the house from home, and nothing leaves it."},{t:"The steps are in the Office, under Agents",sub:"A regular house uses the same connector address as any assistant. A private house uses the home connector on your computer.",href:"#office-agents"},{t:"Until then, the house works on its own"}]);
+    else render(); return true; }
   } return false; }
 /* ---------- what changed (v0.40.0, Robin: "when you do something the app should walk you through what changed and what's
    new"). A small sheet after a bigger move: each change in one line, where to see it, and Undo where it can be undone. ---------- */
@@ -3748,9 +3848,17 @@ function pathSteps(){
     body:`<form class="pathform" data-form="pathchore"><div class="field"><label for="pct">A chore</label><input type="text" id="pct" maxlength="80" placeholder="Take out the recycling" required></div>
       <div class="field"><label for="pcr">How often</label><select id="pcr"><option value="">Just once</option><option value="1">Every day</option><option value="7" selected>Every week</option><option value="14">Every two weeks</option><option value="30">Every month</option></select></div>
       <div class="btns"><button class="btn red" type="submit">Put it on the note</button></div></form>`});
-  S0.push({k:"agent",ch:2,title:"Connect the assistant you already use",done:keys.length>0||realOf(S.agents).length>0,skip:"I don't use one",
-    say:"If you already talk to an AI assistant, it can help run the house. Connect it once, and while you chat with it, it can add things you need, file receipts and set up chores, and it learns how your house likes things done. What it adds goes straight in with its name on it, and you can undo any one change in the Office. Once it is connected, I call it by its own name. No assistant? Skip this. Everything works by hand too.",
-    body:`${HOSTED?`<p class="small">${esc("In your assistant's settings, add a custom connector with this address. If it asks for a Client ID, type homehub and leave the secret empty.")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><a class="glink" href="#office-agents" data-act="pathclose">More ways to connect</a>`:`<div class="btns"><a class="btn red" href="#agents" data-act="pathclose">Connect it</a></div>`}`});
+  /* v0.41.0 (Robin, Dec 6, 2026): someone new may have no assistant at all, and that is a full answer, not a skip. Three
+     ways in: not yet (the house works on its own), one they already use (any app that takes a connector; Muse is one of
+     several), or their own model on their own computer. Kept per house in hub/assistant. */
+  const AI=hub("assistant")||{}, aiMode=AI.mode||"";
+  const aiApps=["Muse","ChatGPT","Claude","Gemini","Another one"];
+  S0.push({k:"agent",ch:2,title:aiMode==="agent"?"Connect your assistant":"Do you use an AI assistant?",done:keys.length>0||realOf(S.agents).length>0||aiMode==="none"||aiMode==="local",
+    say:aiMode==="agent"?`Connect ${AI.app&&AI.app!=="Another one"?esc(AI.app):"it"} once, and while you chat with it, it can add things you need, file receipts and set up chores. What it adds goes straight in with its name on it, and you can undo any change in the Office. Not every assistant app takes connectors yet; if yours does not, nothing is lost, the house works on its own.`
+      :"Some people already talk to an AI assistant every day. Others never have. Either way works here: on its own, the house reads your receipts for free, makes your budget from what you spend, and keeps the daily list. An assistant just fills things in for you in the background.",
+    body:aiMode==="agent"?`<div class="qs-chips" role="radiogroup" aria-label="Which assistant">${aiApps.map(n=>`<button type="button" class="ai-chip${AI.app===n?" on":""}" data-act="aiapp" data-v="${n}" aria-pressed="${AI.app===n}">${n}</button>`).join("")}</div>
+      ${`${HOSTED?`<p class="small">${esc("In your assistant's settings, add a custom connector with this address. If it asks for a Client ID, type homehub and leave the secret empty.")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><a class="glink" href="#office-agents" data-act="pathclose">More ways to connect</a>`:`<div class="btns"><a class="btn red" href="#agents" data-act="pathclose">Connect it</a></div>`}`}<button class="glink" type="button" data-act="aimode" data-v="none">Actually, not yet</button>`
+      :`<div class="ask-ai">${[["none","Not yet","The house works fully on its own. Connect one any time."],["agent","Yes, I use one","Muse, ChatGPT, Claude, Gemini or another."],["local","I run my own model","On my own computer, so nothing leaves home."]].map(([v,t,sub])=>`<button type="button" class="ai-pick" data-act="aimode" data-v="${v}"><b>${t}</b><span class="micro">${sub}</span></button>`).join("")}</div>`});
   if(HOSTED&&(keys.length>0||realOf(S.agents).length>0)) S0.push({k:"hello",ch:2,title:"Let your assistant set up the house",done:agentFilled()||!!R.mark.hello,skip:"I'll do it myself",
     say:"Here is the easy part. Your assistant asks you a few simple questions, like which rooms you have and which chores you always forget, and fills in the whole house while you talk. Come back when you are done and everything will be in its place.",
     body:firstMsgBox()+`<button class="glink" type="button" data-act="pathmark" data-k="hello">I sent it</button>`});
@@ -4639,6 +4747,7 @@ document.addEventListener("submit",async e=>{
       await log("add",`Filed from a screenshot: ${cl(name)}`,{item_id:nid});
     },"Filed.");
     if(ok){dropDraft(k); render();} return;}
+  if(kind==="budsay"){ const v=val("budsay"); if(!v) return; if(await budgetSay(v)){ const i=document.getElementById("budsay"); if(i) i.value=""; } return; }
   if(kind==="spendstep"){ if(!spendStepRead()) return; if(spendFlow.step>=4) await spendFinish(); else { spendFlow.step++; render(); } return; }
   if(kind==="add"){
     if(f.classList.contains("addflow")&&Number(f.dataset.at||0)<ADD_STEPS.length-1){ addGo(f,1); return; }
@@ -4734,7 +4843,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,spendFeed,pbSum,pbSpan,txWrite,showChanges,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
