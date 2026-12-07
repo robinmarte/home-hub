@@ -8,6 +8,24 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.54.0, Dec 7, 2026 (hosted; what's new note, plain error words, invite preview, easier to read)
+
+From the new user audit (docs/new-user-audit.md, nice to have) and an accessibility pass.
+
+- **What's new.** After an update, the foyer shows a short "New in HomeHub" note once, with a Got it button. Someone
+  opening HomeHub for the first time never sees it.
+- **Plain error words everywhere.** Rate limits, a lost connection, a signed out session, a refused change, a short or
+  leaked password and a badly typed email now read as plain sentences in the app and on the sign in screen, instead of
+  the database's own words. The house's own messages ("only the owner of this house can invite") read as sentences.
+  An expired invite says to ask for a new link.
+- **Invite preview.** Pasting a HomeHub link into Messages or WhatsApp now shows the foyer painting with "If someone sent
+  you this link, open it to join their house."
+- **Easier to read and to reach.** Red links on the dark pages were a dark wine at about 2 to 1 contrast; they now use
+  the lighter red (about 6 to 1). Email, password and search boxes show a ring when they have focus. On phones the quiet
+  buttons are at least 44 points tall. Every page has one main heading for screen readers (the Piggy Bank had two, the
+  foyer and Add a want had none), the price boxes in Add a want have names, and the browser tab names the page.
+- **Room sound starts off** everywhere now (it was already off on phones). Turn it on in Settings.
+
 ## v0.53.0, Dec 7, 2026 (hosted; change your email, one tap install on Android)
 
 From the new user audit (docs/new-user-audit.md, missing M3 and M4).

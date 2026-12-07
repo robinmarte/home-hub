@@ -32,8 +32,8 @@ the ones that fix it.
 |---|---|---|
 | M1 | **Help and a way to reach you.** No help page, no questions answered, no way to tell the team something is wrong except the opt in tester log. Privacy and terms both say "Contact details are added before public launch." | v0.50: Help page with common questions and a "Tell us" form saved to the house's own feedback table. The contact address itself is Robin's to choose. |
 | M2 | **Email confirmation is off.** Anyone can make an account with someone else's email address. | Robin: turn on Confirm email once a custom sender is set up |
-| M3 | **Changing your email.** There is no way to change the sign in email. | v0.51 |
-| M4 | **One tap install on Android.** Chrome on Android can offer "Install app", but HomeHub never asks it to, so people are told to find the three dots menu. | v0.51: an Install button where Chrome allows it |
+| M3 | **Changing your email.** There is no way to change the sign in email. | v0.53 |
+| M4 | **One tap install on Android.** Chrome on Android can offer "Install app", but HomeHub never asks it to, so people are told to find the three dots menu. | v0.53: an Install button where Chrome allows it |
 | M5 | **Age.** The terms say 18 or with a parent, but nothing in sign up mentions it. | Robin's call (legal wording) |
 
 Already in place and working: sign out, delete my account, leave a house, delete a house, save a copy of the house and
@@ -42,11 +42,11 @@ offline copy, a guided setup path, the Tomo tour, a skip link, reduced motion su
 
 ## Nice to have, later
 
-- Sound starts on. It plays nothing until the first tap, but quiet by default would suit the calm look.
-- A short "what's new" note after an update, beyond the version number.
+- Sound starts on. Done: off on phones in v0.51, off everywhere in v0.54.
+- A short "what's new" note after an update, beyond the version number. Done in v0.54.
 - A preview card (picture and line) when an invite link is pasted into Messages or WhatsApp is set, but it still says
-  "HomeHub" only; a line about the house being shared would help the invited person.
-- Error and sign in messages from Supabase still pass through in English, raw, in a few rare cases (rate limits).
+  "HomeHub" only; a line about the house being shared would help the invited person. Done in v0.54.
+- Error and sign in messages from Supabase still pass through in English, raw, in a few rare cases (rate limits). Done in v0.54.
 
 ## Only Robin can do
 
@@ -55,4 +55,4 @@ offline copy, a guided setup path, the Tomo tour, a skip link, reduced motion su
 2. **Turn on Confirm email** in Supabase after the sender works.
 3. **A contact address** for privacy, terms and the Help page (for example a support@ address on a domain he owns).
 4. **Legal wording** he approves: the contact line, and whether sign up should mention the age rule.
-5. **Run setup/feedback.sql** in the SQL editor once v0.50 is merged, so the "Tell us" form has somewhere to land.
+5. ~~Run setup/feedback.sql~~ Done Dec 7 on his yes; the "Tell us" table is live.

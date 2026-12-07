@@ -1137,6 +1137,19 @@ body.calm .guide-img,body.calm .ln-tomo,body.calm .scpet img.pet,body.calm img.p
 .conn.ok{display:none!important}
 /* a new house reads "Start here", not "Set up 0%" */
 .sc-level.start b{font-size:21px}
+/* v0.54.0 easier to read and to reach (accessibility pass). Red text on the dark panels was a dark wine at about 2 to 1
+   contrast; links now use the lighter red the dark theme already has (about 6 to 1), and keep the wine only on the cream
+   cards. Every typed box shows a ring when it has focus, and on phones the quiet buttons are at least 44 points tall. */
+.glink{color:var(--red)}
+.gcard-bubble .glink,.letter .glink,.ts .glink,.note .glink{color:#8e2c3a}
+.conn{color:var(--muted)}
+input[type=email]:focus,input[type=password]:focus,input[type=search]:focus,input[type=tel]:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--lamp) 45%,transparent)}
+.qs-line input:focus{box-shadow:0 0 0 3px rgba(238,180,106,.32)}
+.hero-h{font-size:clamp(34px,5vw,52px)}
+@media (pointer:coarse){ .btn{min-height:44px} .glink{padding:10px 0;margin:-10px 0} }
+.whatsnew{display:flex;flex-direction:column;gap:8px}
+.whatsnew ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.whatsnew .btns{margin-top:2px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1188,6 +1201,18 @@ if(SAMPLE){ /* t009, t014: no photos of this house in sample mode or a product b
   Object.keys(SURFACE).forEach((k,n)=>{if(typeof SURFACE[k]==="string"&&/^img\//.test(SURFACE[k])) SURFACE[k]=neutralArt(n);});
 }
 /* ---------- text: Robin's no dash rule, applied at render; stored data stays as filed ---------- */
+/* v0.54.0: the database's and sign in service's own error words, said plainly. Unknown messages still show, as a sentence. */
+function plainErr(m){ m=String((m&&m.message)||m||"");
+  if(/not authori[sz]ed/i.test(m)&&/email|address/i.test(m)) return "HomeHub cannot email this address yet. Try again later.";
+  if(/rate limit|too many|security purposes|\b429\b/i.test(m)) return "Too many tries just now. Wait a few minutes, then try again.";
+  if(/failed to fetch|networkerror|network request|load failed|timed? ?out|offline/i.test(m)) return "No connection just now. Check the internet, then try again.";
+  if(/jwt|not authenticated|auth session missing|refresh token|^sign in first$/i.test(m)) return "You are signed out. Sign in again, then try again.";
+  if(/row-level security|permission denied|\b42501\b/i.test(m)) return "This house does not let you do that.";
+  const pw=m.match(/password should (?:be at least|contain at least) (\d+)/i); if(pw) return `Pick a longer password, at least ${pw[1]} characters.`;
+  if(/password/i.test(m)&&/weak|pwned|leaked|compromised|known to be/i.test(m)) return "That password is too easy to guess. Pick another one.";
+  if(/invalid format|unable to validate email|invalid email/i.test(m)) return "That email address does not look right.";
+  let s=cl(m).trim().replace(/;\s+(\w)/g,(x,c)=>". "+c.toUpperCase()); if(!s) return "Something went wrong. Try again in a moment.";
+  s=s.charAt(0).toUpperCase()+s.slice(1); return /[.!?]$/.test(s)?s:s+"."; }
 function cl(s){
   if(s==null) return "";
   s=String(s);
@@ -1524,6 +1549,13 @@ function roomDoors(){
 /* ---------- views ---------- */
 const V={};
 
+/* v0.54.0: a short note after an update, shown once on the foyer. Someone opening HomeHub for the first time never sees
+   it: their first open only records the version. */
+const WHATS_NEW=["HomeHub opens faster and is lighter on your phone.","A Help page with common questions and a Tell us box, in More.","Change your sign in email in the Office. On Android, install the app with one tap.","A calmer look: shorter curtains, warm lights, and red only where something needs you."];
+function whatsNew(){ if(!HOSTED||window.HOMEHUB_SAMPLE===true) return ""; let s=null, old=false; try{ s=localStorage.getItem("hh-seen-ver"); old=!!(window.HOMEHUB_RETURNING||localStorage.getItem("hh-gtour-done")); }catch(e){}
+  if(s==null&&!old){ try{localStorage.setItem("hh-seen-ver",APP_VERSION);}catch(e){} return ""; }
+  if(s===APP_VERSION) return "";
+  return `<section class="sec" aria-label="What is new"><div class="panel whatsnew"><span class="eyebrow">New in HomeHub ${esc(APP_VERSION)}</span><ul class="small">${WHATS_NEW.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="btns"><button class="btn ghost" type="button" data-act="whatsnewok">Got it</button></div></div></section>`; }
 V.foyer=()=>{
   const mem=S.members.slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
   const live=S.items.filter(i=>i.status!=="cut");
@@ -1534,7 +1566,7 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${glimpseHTML()}${nextUp()}${pathHTML()}${myAgentBar()||noAgentBar()}${awayCard()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${whatsNew()}${glimpseHTML()}${nextUp()}${pathHTML()}${myAgentBar()||noAgentBar()}${awayCard()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   if(realOf(S.items).length||CFO.vault()||lr) html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
@@ -1625,7 +1657,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.53.0";
+const APP_VERSION="0.54.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -3249,7 +3281,7 @@ const bankDetail=()=>{
   const mk=monthKey(); const B=CFO.budgets(mk); const bills=CFO.bills();
   const monthName=new Date(mk+"-15T12:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const refill=hub("vault")?.decision_note;
-  let h=`<section class="hero" style="min-height:220px"><img src="${SURFACE.bank}" alt=""><div class="hero-in"><span class="micro">Off the Foyer · read only, always</span><h1>Piggy Bank</h1></div></section>`;
+  let h=`<section class="hero" style="min-height:220px"><img src="${SURFACE.bank}" alt=""><div class="hero-in"><span class="micro">Off the Foyer · read only, always</span><h2 class="hero-h">Piggy Bank</h2></div></section>`;
   h+=`<section class="sec"><div class="sec-head"><h2>Savings vault</h2><span class="micro">${vault?esc(vault.label||"Savings account"):"No figure yet"}</span></div><div class="stubs">
    ${stub({bar:"Vault balance",bar2:vault?("as of "+fd(vault.as_of)):"unknown",label:"Saved",fig:bal==null?unknownFig:money(bal),note:vault?`Source: ${esc(vault.source)}`:`${esc(MoneyWho())} has not sent a savings figure${st.ok?"":" yet"}, so none is shown.`,stamp:bal==null?"Unknown":bal===0?"Empty":"Vault",tear:bal==null?"":`${pct}% funded`})}
    ${stub({bar:"Whole home",bar2:"Still needed",label:"Still needed",fig:bal==null?unknownFig:(needLo===needHi?money(needHi):`${money(needLo)}<small> to </small>${money(needHi)}`),note:`Against the whole home total of ${esc(moneyR(t.lo,t.hi))}${bal==null?", with the vault unknown":""}. Percent funded is figured against the high end.`,stamp:"Saving",tear:`${t.n} items`})}</div>
@@ -3674,8 +3706,8 @@ function addFlowHTML(){ const me=meId();
      <label class="qs-tile" for="aimg"><b>Add a photo of it</b><span class="micro">Optional. The product only, never people.</span></label><input type="file" id="aimg" class="sr" accept="image/*">`)}
    ${step(1,`${roomChips}<select id="aroom" class="sr" tabindex="-1" aria-hidden="true"><option value=""></option>${S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("")}</select>
      ${S.zones.length?`<label class="micro" for="azone">A part of the room (optional)</label><select id="azone" class="step-in">${zoneOpts}</select>`:`<select id="azone" class="sr" tabindex="-1" aria-hidden="true"><option value=""></option></select>`}`)}
-   ${step(2,`<div class="amt-in"><span aria-hidden="true">$</span><input id="alo" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Leave blank if you do not know"></div>
-     <details class="micro"><summary>It comes in a range</summary><div class="amt-in sm"><span aria-hidden="true">up to $</span><input id="ahi" type="number" inputmode="decimal" step="0.01" min="0"></div></details>
+   ${step(2,`<div class="amt-in"><span aria-hidden="true">$</span><input id="alo" aria-label="Price in dollars" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Leave blank if you do not know"></div>
+     <details class="micro"><summary>It comes in a range</summary><div class="amt-in sm"><span aria-hidden="true">up to $</span><input id="ahi" aria-label="Highest price in dollars" type="number" inputmode="decimal" step="0.01" min="0"></div></details>
      <div class="qs-chips" role="radiogroup" aria-label="Paid from"><label class="qs-chip"><input type="radio" name="afundr" value="household" checked data-act="addfund"><span>Household money</span></label><label class="qs-chip"><input type="radio" name="afundr" value="gift_card" data-act="addfund"><span>A gift card</span></label></div>
      <input type="hidden" id="afund" value="household"><input type="hidden" id="apn" value="">`)}
    ${step(3,`<label class="micro" for="aurl">A shop link (optional)</label><input id="aurl" class="step-in" type="url" placeholder="https://">
@@ -4855,6 +4887,11 @@ function render(){
      on a device where hh-dev is set to 1 in local storage. */
   const fn=(HOSTED&&["actions","parity"].includes(r.v)&&!devPages())?notFound:(V[r.v]||V.foyer); let html;
   try{html=fn(r.a);}catch(e){console.error(e);html=`<div class="empty"><b>This view hit a snag.</b><span>${esc(e.message)}</span></div>`;}
+  /* v0.54.0: every page has one main heading for screen readers, and the browser tab names the page. */
+  { const mm=r.v==="member"?(r.a==="household"?"Household":cl(member(r.a)?.name||"")):"";
+    const hn=hub("household")?.name||(HOSTED&&(window.HOMEHUB_HOUSEHOLD||{}).name)||""; const pt=r.v==="foyer"?(hn?cl(hn):"The Foyer"):mm||(PAGES.find(([k])=>k===r.v)||[])[1]||({letter:"A letter from "+guideName(),spend:"I spent money",room:cl(room(r.a)?.name||"Room"),item:cl((S.items.find(i=>String(i.id)===String(r.a))||{}).name||"A want")})[r.v]||"HomeHub";
+    if(!/<h1[\s>]/.test(html)) html=`<h1 class="sr">${esc(pt)}</h1>`+html;
+    try{ document.title=r.v==="foyer"?"HomeHub":pt+" · HomeHub"; }catch(e){} }
   if(EMPTY_HOUSE||HOSTED){const fl=document.getElementById("floor"),hn=hub("household")?.name; if(fl) fl.textContent=hn?"HomeHub · "+cl(hn):"HomeHub";}
   if(r.v==="room") html+=`<section class="hall" aria-label="Walk to another room"><div class="sec-head"><h2>Walk to</h2><a class="micro" href="#foyer">Back to the foyer</a></div>${norenRow()}</section>`;
   if(r.v!=="foyer") html=pageHint(r)+html;
@@ -4910,7 +4947,7 @@ function dashScan(){
    Starts with the first tap (phones require it). On iPhone it plays as ambient audio: the silent switch mutes it and music
    keeps playing. It pauses when the app goes to the background. The settings live on this device only. ---------- */
 const SND=(()=>{
-  const KEY="hh-sound", DEF={on:true,amb:true,fx:true,vol:.6};
+  const KEY="hh-sound", DEF={on:true,amb:false,fx:true,vol:.6}; /* v0.54.0: room sound starts off everywhere; turn it on in Settings */
   // v0.51.0: the room sound is made live, note by note, with reverb, which keeps a phone's processor busy for as long as the
   // app is open. On a phone it now starts off (the small taps and chimes stay on); turn it on in the Office, Sound.
   try{ if(matchMedia("(pointer: coarse)").matches) DEF.amb=false; }catch(e){}
@@ -5152,7 +5189,7 @@ document.addEventListener("click",async e=>{
     rec.onend=()=>{ window.__rec=null; b.classList.remove("on"); if(inp.value.trim()) inp.focus(); }; try{ rec.start(); }catch(x){ window.__rec=null; b.classList.remove("on"); } return;}
   if(act==="icsout"){ exportCalendar(); return;}
   if(act==="wxoff"){ await W(async()=>{await db.doc("hub/place").set({name:null,lat:null,lon:null});},"Weather is off."); try{localStorage.removeItem("hh-wx");}catch(x){} return;}
-  if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":cl(e.message)); } return;}
+  if(act==="vaultpk"){ const H=window.HOMEHUB_HOUSEHOLD||{}; try{ await window.HomeHubVault.addPasskey(window.HOMEHUB_SB,H.household_id,H.name); flash("Done. On a new device, "+faceWord()+" opens this house."); }catch(e){ flash(/cancel|abort|not allowed/i.test(String(e.message))?"Not turned on.":plainErr(e.message)); } return;}
   if(act==="vaultcode"){ if(!confirm("Show this house's recovery code? Anyone who sees it can open the house.")) return; const c=await window.HomeHubVault.recoveryCode((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(c) showRecovery(c,null); return;}
   if(act==="vaultlock"){ if(!confirm("Lock this device? You will need your passphrase or the recovery code to open the house here again.")) return; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; await window.HomeHubVault.forget(hid); try{await window.HomeHubHosted.forgetLocal(hid);}catch(x){} location.reload(); return;}
   if(act==="closehouse"){ const D=doneOn(today()); await W(async()=>{await db.doc("hub/evening").set({date:today(),at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null,done:D.length}); await log("hub",`Closed the house for the night${D.length?" after "+D.length+" done":""}`);},"Goodnight."); return;}
@@ -5196,7 +5233,7 @@ document.addEventListener("click",async e=>{
   if(act==="agseen"){ ls.set("hh-ag-seen",new Date().toISOString()); flash("Great."); render(); return;}
   if(act==="testertoggle"){ const v=b.checked; if(window.HHReport) HHReport.set(v); else { try{localStorage.setItem("hh-tester",v?"1":"0");}catch(e){} } flash(v?"Thank you. HomeHub will share what is confusing or broken.":"Turned off. Nothing more is shared."); render(); return;}
 
-  if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
+  if(act==="leavehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}; if(!confirm("Leave this house? You will stop seeing it.")) return; const {error}=await window.HOMEHUB_SB.rpc("leave_house",{hid:H.household_id}); if(error){flash(plainErr(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){} try{localStorage.removeItem("hh-house");}catch(x){} flash("You left the house."); location.hash="#foyer"; location.reload(); return;}
   if(act==="otab"){ const t=b.dataset.t; ls.set("hh-office-tab",t); document.querySelectorAll(".book-toc .ribbon").forEach(x=>{const on=x.dataset.t===t; x.classList.toggle("on",on); x.setAttribute("aria-selected",on);}); document.querySelectorAll(".book-page .chapter").forEach(x=>x.hidden=x.id!=="ch-"+t); const pg=document.querySelector(".book-page"); if(pg&&pg.getBoundingClientRect().top<0) pg.scrollIntoView({behavior:"smooth",block:"start"}); return;}
   if(act==="winshide"){ ls.set("hh-first-hide","1"); ls.set("hh-first-done","1"); render(); return;}
   if(act==="gtournext"){gTour++; if(gTour>=GTOUR.length){gTour=-1; markIntroSeen();} render(); return;}
@@ -5232,12 +5269,13 @@ document.addEventListener("click",async e=>{
   if(act==="gohouses"){ e.preventDefault(); location.hash="#office-house"; return;}
   if(act==="pkon"){ try{ await window.HomeHubSignIn.addPasskey(window.HOMEHUB_SB); const {data}=await window.HOMEHUB_SB.auth.getUser(); if(data&&data.user) window.HOMEHUB_USER=data.user; flash(cap(faceWord())+" is on."); render(); }catch(x){ flash(/cancel|abort|not allowed/i.test(String(x&&x.message))?"Not turned on.":"Could not turn it on: "+cl(String(x&&x.message||x))); } return; }
   if(act==="signout"){ if(!confirm("Sign out of HomeHub on this device? Its copy of the house on this device is cleared too.")) return; try{await window.HomeHubHosted.forgetLocal();}catch(x){} await window.HOMEHUB_SB.auth.signOut(); try{localStorage.removeItem("hh-house");localStorage.removeItem("hh-houses-cache");}catch(x){} location.hash="#foyer"; location.reload(); return; }
+  if(act==="whatsnewok"){ try{localStorage.setItem("hh-seen-ver",APP_VERSION);}catch(e){} render(); return; }
   if(act==="agentdone"){ newAgentKey=null; render(); return; }
-  if(act==="agentrevoke"){ if(!confirm(`Turn off ${b.dataset.n}'s key? It stops working at once.`)) return; const {error}=await window.HOMEHUB_SB.rpc("revoke_agent_key",{kid:b.dataset.k}); flash(error?"Could not turn it off: "+error.message:"Turned off."); agentKeys=null; render(); return; }
+  if(act==="agentrevoke"){ if(!confirm(`Turn off ${b.dataset.n}'s key? It stops working at once.`)) return; const {error}=await window.HOMEHUB_SB.rpc("revoke_agent_key",{kid:b.dataset.k}); flash(error?"Could not turn it off: "+plainErr(error.message):"Turned off."); agentKeys=null; render(); return; }
   if(act==="lessonforget"){ await W(async()=>{ await db.collection("agent_lessons").doc(b.dataset.k).delete(); },"Forgotten. Agents stop getting it on their next hello."); return; }
   if(act==="houseopen"){ window.HOMEHUB_SWITCH&&window.HOMEHUB_SWITCH(b.dataset.h); return;}
-  if(act==="housepin"){ const sb=window.HOMEHUB_SB; const {error}=await sb.rpc("set_default_house",{hid:b.dataset.h}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>h.is_default=h.household_id===b.dataset.h); flash("That house opens first now."); render(); return;}
-  if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+error.message);return;} inviteLink=location.origin+location.pathname+"?join="+data; if((window.HOMEHUB_HOUSEHOLD||{}).private&&window.HomeHubVault){ const fr=await window.HomeHubVault.inviteFragment((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(fr) inviteLink+="#"+fr; } render(); return;}
+  if(act==="housepin"){ const sb=window.HOMEHUB_SB; const {error}=await sb.rpc("set_default_house",{hid:b.dataset.h}); if(error){flash(plainErr(error.message));return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>h.is_default=h.household_id===b.dataset.h); flash("That house opens first now."); render(); return;}
+  if(act==="makeinvite"){ const sb=window.HOMEHUB_SB; if(!sb){flash("Invites work on the hosted app.");return;} const {data,error}=await sb.rpc("create_invite",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id||null}); if(error){flash("Could not make an invite: "+plainErr(error.message));return;} inviteLink=location.origin+location.pathname+"?join="+data; if((window.HOMEHUB_HOUSEHOLD||{}).private&&window.HomeHubVault){ const fr=await window.HomeHubVault.inviteFragment((window.HOMEHUB_HOUSEHOLD||{}).household_id); if(fr) inviteLink+="#"+fr; } render(); return;}
   if(act==="checkupdate"){ flash("Checking."); const r=await (window.HomeHubUpdate?window.HomeHubUpdate.check(true):Promise.resolve("nocheck")); flash(r==="current"?"You have the newest version.":r==="nocheck"?"Updates are checked in the hosted app.":"A new version is ready."); return;}
   if(act==="shareinvite"){ if(!inviteLink) return; try{ if(navigator.share){ await navigator.share({title:"Join our HomeHub",text:"Come into our house on HomeHub. Open this and follow the steps, it takes about five minutes.",url:startLink()}); } else { await navigator.clipboard.writeText(startLink()); flash("Link copied."); } }catch(e){} return;}
   if(act==="savefile"){const dl=await getDownloads(); if(!dl){flash("Saving is not available here. Drag the picture into your painting app instead.");return;}
@@ -5458,14 +5496,14 @@ document.addEventListener("submit",async e=>{
       await log("photo",`New photo of the ${cl(room(rid)?.name||"room")}${val("rpangle")?": "+cl(val("rpangle")):""}`);},"Photo added. It is this room's door until its painting comes back.");
     if(ok) f.reset();}
   if(kind==="erasehouse"){ const H=window.HOMEHUB_HOUSEHOLD||{}, nm=(document.getElementById("erasename")||{}).value||""; if(!nm.trim()){flash("Type the house name to confirm.");return;}
-    flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(cl(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){}
+    flash("Erasing the house."); await eraseHousePictures(H.household_id); const {error}=await window.HOMEHUB_SB.rpc("delete_house",{hid:H.household_id,confirm_name:nm}); if(error){flash(plainErr(error.message));return;} try{await window.HomeHubHosted.forgetLocal(H.household_id);}catch(x){}
     try{localStorage.removeItem("hh-house");}catch(x){} flash("The house is erased."); location.hash="#foyer"; location.reload(); return; }
   if(kind==="feedback"){ const body=((document.getElementById("fbbody")||{}).value||"").trim(), k=(document.getElementById("fbkind")||{}).value||"other", ctx=!!(document.getElementById("fbctx")||{}).checked;
     if(!body){flash("Write a line about what happened first.");document.getElementById("fbbody")?.focus();return;}
     const sb=window.HOMEHUB_SB; if(!sb){flash("Sign in to send a note.");return;}
     const row={kind:k,body:body.slice(0,4000)}; if(ctx){ row.page=String(helpFrom||"").slice(0,200)||null; row.app_version=APP_VERSION; const hid=(window.HOMEHUB_HOUSEHOLD||{}).household_id; if(hid) row.household_id=hid; }
     const {error}=await sb.from("feedback").insert(row);
-    if(error){ flash(/does not exist|schema cache|PGRST205|42P01/i.test(error.message+" "+(error.code||""))?"The feedback box is not set up yet. Your note is still here, so copy it if you want to keep it.":/row-level security/i.test(error.message)?"That is a lot of notes today. Try again tomorrow; your note is still here.":"It did not send: "+cl(error.message)+". Your note is still here."); return; }
+    if(error){ flash(/does not exist|schema cache|PGRST205|42P01/i.test(error.message+" "+(error.code||""))?"The feedback box is not set up yet. Your note is still here, so copy it if you want to keep it.":/row-level security/i.test(error.message)?"That is a lot of notes today. Try again tomorrow; your note is still here.":"It did not send: "+plainErr(error.message)+". Your note is still here."); return; }
     f.reset(); flash("Sent. Thank you, the team reads every note."); return; }
   if(kind==="testwipe"){ if(((document.getElementById("twipe")||{}).value||"").trim()!=="WIPE"){flash("Type WIPE to confirm.");return;}
     const sb=window.HOMEHUB_SB; const {data:plan,error:e0}=await sb.rpc("my_test_account"); if(e0){flash(cl(e0.message));return;} if(!plan){flash("This account is not a test account.");return;}
@@ -5473,7 +5511,7 @@ document.addEventListener("submit",async e=>{
     flash("Wiping this test account."); for(const h of plan.remove||[]) await eraseHousePictures(h.id);
     try{ const tok=(await sb.auth.getSession()).data.session.access_token; await fetch("api/push/forget",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok},body:"{}"}); }catch(e){}
     try{ const reg=await pushReg(); const sub=reg&&await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
-    const {error}=await sb.rpc("wipe_test_account",{confirm:"WIPE"}); if(error){flash(cl(error.message));return;}
+    const {error}=await sb.rpc("wipe_test_account",{confirm:"WIPE"}); if(error){flash(plainErr(error.message));return;}
     await freshStart(); return; }
   if(kind==="eraseaccount"){ if(((document.getElementById("eraseacct")||{}).value||"").trim()!=="DELETE"){flash("Type DELETE to confirm.");return;}
     const sb=window.HOMEHUB_SB; flash("Erasing your account."); const {data:hs,error:e0}=await sb.rpc("my_houses"); if(e0){flash(cl(e0.message));return;}
@@ -5481,30 +5519,30 @@ document.addEventListener("submit",async e=>{
     if(blocked.length){flash("You started "+cl(blocked[0].name)+", and others live there. Delete that house first, or ask them to leave it.");return;}
     for(const h of mine) await eraseHousePictures(h.household_id);
     try{ const tok=(await sb.auth.getSession()).data.session.access_token; await fetch("api/push/forget",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok},body:"{}"}); }catch(e){}
-    const {error}=await sb.rpc("delete_my_account"); if(error){flash(cl(error.message));return;}
+    const {error}=await sb.rpc("delete_my_account"); if(error){flash(plainErr(error.message));return;}
     await afterErase("Your account and data are erased."); return; }
   if(kind==="setemail"){ const ne=((document.getElementById("newemail")||{}).value||"").trim().toLowerCase(), cur=String(window.HOMEHUB_USER_EMAIL||"").toLowerCase();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){flash("Type the new email address first.");document.getElementById("newemail")?.focus();return;}
     if(ne===cur){flash("That is already your sign in email.");return;}
     const sb=window.HOMEHUB_SB; if(!sb){flash("Sign in first.");return;}
     const {error}=await sb.auth.updateUser({email:ne},{emailRedirectTo:location.origin+"/"});
-    if(error){ const me=window.HomeHubSignIn&&window.HomeHubSignIn.mailErr; flash(me?me(error.message):cl(error.message)); return; }
+    if(error){ flash(plainErr(error.message)); return; }
     f.reset(); flash("Check "+ne+" for a link. Your email changes once you open it."); return; }
   if(kind==="setpass"){ const pw=(document.getElementById("newpass")||{}).value||""; if(pw.length<8){flash("Use at least 8 characters.");return;}
-    const {data,error}=await window.HOMEHUB_SB.auth.updateUser({password:pw,data:{has_password:true}}); if(error){flash("Could not save it: "+cl(error.message));return;}
+    const {data,error}=await window.HOMEHUB_SB.auth.updateUser({password:pw,data:{has_password:true}}); if(error){flash("Could not save it: "+plainErr(error.message));return;}
     if(data&&data.user) window.HOMEHUB_USER=data.user; flash("Password saved."); render(); return; }
   if(kind==="agentnew"){ const sb=window.HOMEHUB_SB; const nm=val("agname"), md=val("agmode")||"propose"; if(!nm){flash("Give the agent a name.");return;}
     const roles=[document.getElementById("agkeeper")?.checked&&"keeper",document.getElementById("agmoney")?.checked&&"money"].filter(Boolean); if(!roles.length){flash("Pick at least one job.");return;}
-    const {data,error}=await sb.rpc("create_agent_key",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id,key_name:nm,key_mode:md,key_roles:roles}); if(error){flash("Could not make the key: "+cl(error.message));return;}
+    const {data,error}=await sb.rpc("create_agent_key",{hid:(window.HOMEHUB_HOUSEHOLD||{}).household_id,key_name:nm,key_mode:md,key_roles:roles}); if(error){flash("Could not make the key: "+plainErr(error.message));return;}
     newAgentKey=data; agentKeys=null; await log("agent",`Connected an agent: ${cl(data.name)} (${data.mode==="trusted"?"writes directly":"suggests changes"})`); render(); return; }
   if(kind==="agentdecide"){ const pid=f.dataset.p, acc=(e.submitter&&e.submitter.value)==="accept"; const why=val("why_"+pid), teach=!!document.getElementById("teach_"+pid)?.checked;
     await decideProposal(pid,acc,why,teach); return; }
   if(kind==="houseprivate"){ const sb=window.HOMEHUB_SB, n=val("pvname")||"Our private home", p1=(document.getElementById("pvp1")||{}).value||"", p2=(document.getElementById("pvp2")||{}).value||"";
     if(p1.length<10){flash("Use at least 10 characters for the passphrase.");return;} if(p1!==p2){flash("The two passphrases do not match.");return;} if(!(document.getElementById("pvok")||{}).checked){flash("Tick the box once you have read what it means.");return;}
-    flash("Making the key. This takes a second on purpose."); let r; try{ r=await window.HomeHubVault.create(sb,n,p1); }catch(e){ flash("Could not start it: "+cl(e.message)); return; }
+    flash("Making the key. This takes a second on purpose."); let r; try{ r=await window.HomeHubVault.create(sb,n,p1); }catch(e){ flash("Could not start it: "+plainErr(e.message)); return; }
     showRecovery(r.code,()=>window.HOMEHUB_SWITCH(r.hid)); return;}
   if(kind==="vaultpass"){ const p1=(document.getElementById("vpn1")||{}).value||"", p2=(document.getElementById("vpn2")||{}).value||""; if(p1.length<10){flash("Use at least 10 characters.");return;} if(p1!==p2){flash("The two do not match.");return;}
-    try{ await window.HomeHubVault.setPassphrase(window.HOMEHUB_SB,(window.HOMEHUB_HOUSEHOLD||{}).household_id,p1); flash("Passphrase saved."); render(); }catch(e){ flash(cl(e.message)); } return;}
+    try{ await window.HomeHubVault.setPassphrase(window.HOMEHUB_SB,(window.HOMEHUB_HOUSEHOLD||{}).household_id,p1); flash("Passphrase saved."); render(); }catch(e){ flash(plainErr(e.message)); } return;}
   if(kind==="readermode"){ const v=(document.querySelector('input[name="rmode"]:checked')||{}).value; if(v) ls.set("hh-reader",v); flash(v==="device"?"Receipts are read on this device.":"Receipts go to the cloud reader."); render(); return;}
   if(kind==="whoami"){ const u=myUid(), v=(document.getElementById("whosel")||{}).value; if(!u||!v) return; if(v==="new"&&!val("whonew")){flash("Type your name to add yourself.");return;}
     const ok=await W(async()=>{ for(const m of S.members.filter(x=>x.user_id===u&&x._id!==v)) await db.doc("members/"+m._id).update({user_id:null});
@@ -5516,8 +5554,8 @@ document.addEventListener("submit",async e=>{
     await W(async()=>{await db.doc("hub/place").set({name:[r.name,r.admin1].filter(Boolean).join(", "),lat:Math.round(r.latitude*100)/100,lon:Math.round(r.longitude*100)/100,set_at:new Date().toISOString()});},"The foyer shows "+r.name+"'s weather now."); return;}
   if(kind==="weneed"){ const name=val("wnin"); if(!name){ document.getElementById("wnin")?.focus(); return;} const nid=nextId("next_run");
     await W(async()=>{await db.doc("next_run/"+nid).set({id:nid,name,status:"open",at:new Date().toISOString(),by_member_id:meId()?Number(meId()):null});},"On the list."); return;}
-  if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(error.message);return;} window.HOMEHUB_SWITCH(data); return;}
-  if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(error.message);return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
+  if(kind==="housenew"){ const sb=window.HOMEHUB_SB; const n=val("hnew")||"A new house"; const {data,error}=await sb.rpc("create_household",{hh_name:n}); if(error){flash(plainErr(error.message));return;} window.HOMEHUB_SWITCH(data); return;}
+  if(kind==="houserename"){ const sb=window.HOMEHUB_SB, cur=(window.HOMEHUB_HOUSEHOLD||{}).household_id; const n=val("hren"); if(!n) return; const {error}=await sb.rpc("rename_house",{hid:cur,new_name:n}); if(error){flash(plainErr(error.message));return;} (window.HOMEHUB_HOUSES||[]).forEach(h=>{if(h.household_id===cur)h.name=n;}); await W(async()=>{await db.doc("hub/household").set({name:n});},"Renamed."); render(); return;}
   if(kind==="guidename"){const n=val("gname").slice(0,24); const ok=await W(async()=>{await db.doc("hub/guide").set(Object.assign(guideRec(),{name:n||"Tomo",named_at:new Date().toISOString()}));},"Saved."); if(ok) render(); return;}
   if(kind==="plant"){const nid=nextId("plants"); const cad=Number(val("pcad"))||7; const t=today();
     const ok=await W(async()=>{await db.doc("plants/"+nid).set({id:nid,name:val("pname"),room_id:val("proom")?Number(val("proom")):null,zone_id:null,description:val("pdesc"),light:val("plight"),cadence_days:cad,date_added:t,next_due:localISO(new Date(d(t).getTime()+cad*864e5)),care_log:[],health:"healthy",photos:[]});await log("plant",`Plant added: ${cl(val("pname"))}`);},"Plant added.");
@@ -5530,7 +5568,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={testCard,get testAcct(){return testAcct;},set testAcct(v){testAcct=v;},noAgentBar,setupPrompt,askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={plainErr,testCard,get testAcct(){return testAcct;},set testAcct(v){testAcct=v;},noAgentBar,setupPrompt,askAgent,bankAsk,quietPrimaries,ASKS,agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();

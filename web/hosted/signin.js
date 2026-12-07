@@ -28,8 +28,18 @@
   const kit = (n) => (window.HOMEHUB_KIT_BASE || "kit/") + n + ".webp";
   const plain = (m) => String(m || "").replace(/[-‐-―]/g, " ");
   // v0.48.0: Supabase's own words, said plainly. Its built in mailer only sends to the project's team until a custom sender is set up.
-  const mailErr = (m) => /not authori[sz]ed/i.test(m) ? "HomeHub cannot email this address yet. Ask the person who runs your HomeHub, or try again later."
-    : /rate limit|too many|security purposes/i.test(m) ? "Too many emails just now. Wait a few minutes, then try again." : m;
+  // v0.54.0: every other message from the sign in service is said plainly too; anything unknown shows as a sentence.
+  const mailErr = (m) => { m = String((m && m.message) || m || "");
+    if (/not authori[sz]ed/i.test(m)) return "HomeHub cannot email this address yet. Ask the person who runs your HomeHub, or try again later.";
+    if (/rate limit|too many|security purposes|\b429\b/i.test(m)) return "Too many tries just now. Wait a few minutes, then try again.";
+    if (/failed to fetch|networkerror|network request|load failed|timed? ?out|offline/i.test(m)) return "No connection just now. Check the internet, then try again.";
+    const pw = m.match(/password should (?:be at least|contain at least) (\d+)/i); if (pw) return "Pick a longer password, at least " + pw[1] + " characters.";
+    if (/password/i.test(m) && /weak|pwned|leaked|compromised|known to be/i.test(m)) return "That password is too easy to guess. Pick another one.";
+    if (/invalid format|unable to validate email|invalid email/i.test(m)) return "That email address does not look right.";
+    if (/email not confirmed/i.test(m)) return "Open the link we emailed you first, then sign in.";
+    if (/jwt|auth session missing|refresh token/i.test(m)) return "You are signed out. Sign in again.";
+    let s = plain(m).trim(); if (!s) return "Something went wrong. Try again in a moment.";
+    s = s.charAt(0).toUpperCase() + s.slice(1); return /[.!?]$/.test(s) ? s : s + "."; };
   const canPasskey = (sb) => !!(window.PublicKeyCredential && sb.auth.signInWithPasskey);
   const android = /Android/i.test(navigator.userAgent || "");
   const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
@@ -64,7 +74,7 @@
         f.querySelectorAll("button").forEach((b) => (b.disabled = true));
         const { error } = await sb.auth.updateUser({ password: pw, data: { has_password: true } });
         f.querySelectorAll("button").forEach((b) => (b.disabled = false));
-        if (error) { say(/different from the old/i.test(error.message) ? "That is your old password. Pick a new one." : error.message); return; }
+        if (error) { say(/different from the old/i.test(error.message) ? "That is your old password. Pick a new one." : mailErr(error.message)); return; }
         root.remove(); resolve(true); };
     });
   }
@@ -96,11 +106,11 @@
       const f = root.querySelector("form");
       f.onsubmit = async (e) => { e.preventDefault(); const em = f.hhemail.value.trim();
         busy(true); const { error } = await sb.auth.signInWithPassword({ email: em, password: f.hhpass.value }); busy(false);
-        if (error) { say(/invalid/i.test(error.message) ? "That email and password do not match." : error.message); return; }
+        if (error) { say(/invalid/i.test(error.message) ? "That email and password do not match." : mailErr(error.message)); return; }
         remember(em); };
       if (pk) root.querySelector('[data-x="pk"]').onclick = async () => { busy(true);
         const { error } = await sb.auth.signInWithPasskey(); busy(false);
-        if (error) say(/cancel|abort|not allowed/i.test(error.message) ? "No passkey picked. Sign in with your password, then turn on " + faceWord() + "." : error.message); };
+        if (error) say(/cancel|abort|not allowed/i.test(error.message) ? "No passkey picked. Sign in with your password, then turn on " + faceWord() + "." : mailErr(error.message)); };
       root.querySelector('[data-x="new"]').onclick = () => { remember(f.hhemail.value.trim()); create(); };
       showToggle(f, "hhpass");
       // v0.48.0: a reset link replaces "Signed up before passwords?". It signs the person in and asks for a new password
@@ -137,7 +147,7 @@
       const f = root.querySelector("form");
       f.onsubmit = async (e) => { e.preventDefault(); const pw = f.hhnew.value; if (pw.length < 8) { say("Use at least 8 characters."); return; }
         busy(true); const { error } = await sb.auth.updateUser({ password: pw, data: { has_password: true } }); busy(false);
-        if (error) { say(error.message); return; } next(); };
+        if (error) { say(mailErr(error.message)); return; } next(); };
       root.querySelector('[data-x="skip"]').onclick = next;
     }
     function offerPasskey(next) {
@@ -164,5 +174,5 @@
       signIn();
     });
   }
-  window.HomeHubSignIn = { start, addPasskey, canPasskey, ensureStyle, newPassword, mailErr };
+  window.HomeHubSignIn = { start, addPasskey, canPasskey, ensureStyle, newPassword, mailErr, plainErr: mailErr };
 })();
