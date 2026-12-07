@@ -22,7 +22,7 @@
 <script src="hosted/signin.js"></script>
 <script src="hosted/vault.js"></script>
 <script src="hosted/reader-local.js"></script>
-<script>window.HOMEHUB_BUILD={version:"0.54.0",built:"2026-12-07T19:00:00Z"};</script>
+<script>window.HOMEHUB_BUILD={version:"0.55.0",built:"2026-12-07T20:00:00Z"};</script>
 <script src="hosted/boot.js"></script>
 <script src="hosted/update.js"></script>
 <script src="hosted/tester.js"></script>
@@ -1174,6 +1174,13 @@ input[type=email]:focus,input[type=password]:focus,input[type=search]:focus,inpu
 .whatsnew{display:flex;flex-direction:column;gap:8px}
 .whatsnew ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .whatsnew .btns{margin-top:2px}
+/* v0.55.0 phones (Robin, Dec 7: "it slowed down my phone", "make it more snappy"). Typed boxes were 15.5px, and iPhones
+   zoom the whole page in when a box under 16px gets focus, then leave it zoomed; boxes are 16px on touch screens now.
+   The faint paper grain was a full screen blended layer over everything, redrawn on every scroll; phones skip it.
+   Long words and pasted links wrap instead of pushing the page sideways. */
+@media (pointer:coarse){ :where(input,select,textarea){font-size:16px} .usetab select,.row select{font-size:16px} }
+@media (max-width:899px){ body::after{display:none} }
+body{overflow-wrap:break-word}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1575,7 +1582,7 @@ const V={};
 
 /* v0.54.0: a short note after an update, shown once on the foyer. Someone opening HomeHub for the first time never sees
    it: their first open only records the version. */
-const WHATS_NEW=["HomeHub opens faster and is lighter on your phone.","A Help page with common questions and a Tell us box, in More.","Change your sign in email in the Office. On Android, install the app with one tap.","A calmer look: shorter curtains, warm lights, and red only where something needs you."];
+const WHATS_NEW=["HomeHub opens faster and is lighter on your phone, and typing no longer zooms the page on iPhone.","A Help page with common questions and a Tell us box, in More.","Change your sign in email in the Office. On Android, install the app with one tap.","A calmer look: shorter curtains, warm lights, and red only where something needs you."];
 function whatsNew(){ if(!HOSTED||window.HOMEHUB_SAMPLE===true) return ""; let s=null, old=false; try{ s=localStorage.getItem("hh-seen-ver"); old=!!(window.HOMEHUB_RETURNING||localStorage.getItem("hh-gtour-done")); }catch(e){}
   if(s==null&&!old){ try{localStorage.setItem("hh-seen-ver",APP_VERSION);}catch(e){} return ""; }
   if(s===APP_VERSION) return "";
@@ -1681,7 +1688,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.54.0";
+const APP_VERSION="0.55.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";

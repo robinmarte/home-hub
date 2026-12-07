@@ -8,6 +8,19 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.55.0, Dec 7, 2026 (hosted; lighter on phones)
+
+Robin, Dec 7: "the app feels super laggy and not too responsive. i also feel like it slowed down my phone."
+
+- **No more zooming when you type on an iPhone.** Typed boxes were 15.5px, and iPhones zoom the whole page in when a
+  box under 16px gets focus, then leave it zoomed. On touch screens every box is 16px now.
+- **Fewer downloads on every open.** The offline helper re-downloaded every saved picture, the sign in library and the
+  font files in the background each time the app opened (about 25 downloads a visit, measured as 4 of 4 in the test).
+  Pinned files are never fetched again, and pictures refresh at most once a day (0 of 4 in the test within a day).
+- **Smoother scrolling on phones.** The faint paper grain was a full screen blended layer drawn over everything and
+  redrawn on every scroll. Phones skip it; computers keep it.
+- Long words and pasted links wrap instead of pushing the page sideways.
+
 ## v0.54.0, Dec 7, 2026 (hosted; what's new note, plain error words, invite preview, easier to read)
 
 From the new user audit (docs/new-user-audit.md, nice to have) and an accessibility pass.
