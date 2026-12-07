@@ -8,6 +8,41 @@ Gemini (image studio) and a Forge worker (background jobs).
 
 Versions follow what a person can do in the app. Each published version is tagged in git.
 
+## v0.44.0, Dec 7, 2026 (hosted; your agent, one tap away, and a clearer first day)
+
+After Gio's first look (Robin, Dec 7, 2026): her Piggy Bank was empty, she could not tell how to get her agent "lil fella"
+started, and tapping its picture and name did nothing.
+
+- **Your agent is a button.** Each person's own agent (the one they connected) shows on the foyer under Your agent, at the
+  top of Agents, on its roster card and on its row in the Office. Its picture, its name and the button all open its app
+  with a message HomeHub writes from the house as it is now: say hello, use the HomeHub connector and call homehub_start,
+  then up to three things still empty for that person (their rooms, their chores, a receipt, what they want to buy, plants
+  and pets, and the Piggy Bank when the agent has the Money job), and end with the HomeHub link. See the message is one
+  tap away before sending.
+- **Per app.** Claude opens a new chat with the message typed in (claude.ai/new?q=), and ChatGPT fills its box the same way
+  (chatgpt.com/?q=). Gemini and Meta AI have no such link, so the message is copied and the app opens to paste it. Muse and
+  any other app: the message is copied to paste. The message is always copied as well, in case an app drops it. The app is
+  guessed from the agent's name or the person's answer to Do you use an AI assistant, and asked once otherwise ("Which app
+  is lil fella in?"); Not in Claude? changes it. Kept in hub/agent_apps.
+- **Someone who joins a house gets their own first steps.** Before, a person joining a set up house found nearly every step
+  already ticked by the owner's work. Now their path starts with Pick your name, then their own assistant, then Give
+  (their agent) its first job, which stays open until their agent has filed something or they say they sent it. Their
+  answer to Do you use an AI assistant is kept as theirs (hub/assistant.people), not the house's.
+- **The Piggy Bank says how to fill it.** An empty Piggy Bank now opens with Set up your Piggy Bank: what you spend comes
+  from I spent money and receipts (your agent can file those), and savings and bills come from a money keeper, an assistant
+  with the Money job, with who can turn that on. The path's Piggy Bank step says the same and offers I spent money.
+- **Busy?** On the foyer, the copy a message link becomes Busy? Ask (your agent) to check for you, opening the app with it.
+- **Plainer words.** "Which one is you?" is now "Pick your name" in the Office and "Pick your name so the house knows it's
+  you." from Tomo; "That is me" is "Save"; "Someone new: add me" is "I'm not on the list: add me"; "Who is this?" on a
+  shared phone is "Who's using this phone?". Also: "Put it on the note" is "Add this chore", "The Fridge is empty on paper"
+  is "Nothing is in the Fridge yet", "No plants filed in the live space yet" is "No plants added yet", "No care profile
+  filed in the live data" is "No care profile yet", "Nothing owned is on record here yet" is "Nothing you own is listed
+  here yet", "Requested, pending a render" is "Asked for, not painted yet", "Core buys, verdicted" is "Main buys, with a
+  verdict", "Owned stack" is "Already owned", "Hanging it up" is "Saving your photo", "Find, if bought" is "Which find this
+  is, if you bought one".
+- Built on v0.43.0 (Tomo's wardrobe, PR #25), straight into hosted; not yet in the studio repo.
+- Data: hub/agent_apps and hub/assistant.people. No database change.
+
 ## v0.43.0, Dec 7, 2026 (hosted; Tomo's wardrobe, earned and seasonal)
 
 - **Tomo gets a wardrobe.** In the Office, under The guide, Make Tomo yours now has his wardrobe: the hats and scarves the

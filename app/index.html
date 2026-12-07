@@ -1039,6 +1039,16 @@ img[data-tint="cream"]{filter:none}
 .tm-wear.on{border-color:var(--lamp);background:color-mix(in srgb,var(--lamp) 10%,transparent)}
 .tm-wear .tm-piece{display:block;align-self:center;margin:4px 0 6px;max-width:100%;height:auto}
 .tm-wear .btn{margin-top:auto;min-height:40px}
+/* v0.44.0: each person's agent, one tap away */
+.agentbar{display:flex;flex-direction:column;gap:10px}
+.agentbar-who{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.agentbar-pet{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:0;margin:0;color:inherit;text-decoration:none;cursor:pointer;font:inherit;text-align:left}
+.agentbar-pet b{display:block;font-size:1.15em}
+.agentbar-pet:focus-visible{outline:2px solid var(--lamp);outline-offset:4px;border-radius:12px}
+.agentgo{display:flex;flex-direction:column;gap:8px}
+.agentgo .say-box{white-space:pre-wrap}
+.pbstart{margin-bottom:14px}
+.pbstart .pbsteps{margin:6px 0 4px 18px;display:flex;flex-direction:column;gap:6px}
 </style>
 
 <header class="top"><div class="top-in">
@@ -1432,14 +1442,14 @@ V.foyer=()=>{
   const dq=decisionItems(), G=groups(); const unchecked=S.items.filter(i=>TO_BUY.has(i.status)&&i.checked_low_cents==null).length;
   const fr=hub("meta")?.foyer_room_id; const fc=fr!=null?cover(fr):null;
   const sc=sceneHTML(fc,names), bsrc=(sc.match(/class="scene-img"[^>]*src="([^"]+)"|src="([^"]+)"[^>]*class="scene-img"/)||[]).slice(1).find(Boolean)||SURFACE.foyer;
-  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${glimpseHTML()}${nextUp()}${pathHTML()}${awayCard()}<div id="drop">${quickNote()}</div>`;
+  let html=`<div class="foyer-backdrop" aria-hidden="true" style="background-image:url('${String(bsrc).replace(/'/g,"%27")}')"></div>`+sc+`${glimpseHTML()}${nextUp()}${pathHTML()}${myAgentBar()}${awayCard()}<div id="drop">${quickNote()}</div>`;
   html+=arrivingStrip();
   if(realOf(S.items).length||CFO.vault()||lr) html+=`<section class="glance">
     <a class="gcard" href="#cart-serious" style="--accent:var(--green)"><span class="eyebrow">Saving for</span><span class="big num">${t.lo===t.hi?money(t.lo):`${money(t.lo)}<small> to ${money(t.hi)}</small>`}</span><span class="micro">${t.n} things across the home${t.unpriced?` · ${t.unpriced} unpriced`:""}</span></a>
     <a class="gcard" href="#bank" style="--accent:var(--oxblood)"><span class="eyebrow">Saved</span><span class="big num">${vault?money(vault.cents):"Unknown"}</span><span class="micro">${vault?`As of ${esc(fd(vault.as_of))} · from ${esc(moneyWho())}`:"No figure yet"}</span></a>
     <a class="gcard" href="#cart-decisions" style="--accent:var(--red)"><span class="eyebrow">Waiting on you</span><span class="big num">${dq.length}<small> decisions</small></span><span class="micro">${G.length?`${G.length} head to head · `:""}not decided yet</span></a>
     <a class="gcard" href="#refresh" style="--accent:var(--brass)"><span class="eyebrow">Prices</span><span class="big">${lr?esc(fd(lr.ran_at).replace(/, \d{4}$/,"")):"Never"}</span><span class="micro">Last checked${unchecked?` · ${unchecked} still unchecked`:""}</span></a></section>`;
-  html+=`<section class="split"><div class="sec"><div class="sec-head"><h2>${EMPTY_HOUSE&&hub("household")?.name?T(hub("household").name):"The household"}</h2>${HOSTED&&myUid()?"":`<label class="micro usetab">Who is this? <select data-act="setme" aria-label="Who is using this phone"><option value="">Choose</option>${meOpts()}</select></label>`}</div><div class="members" style="grid-template-columns:1fr">${mem.map(m=>{
+  html+=`<section class="split"><div class="sec"><div class="sec-head"><h2>${EMPTY_HOUSE&&hub("household")?.name?T(hub("household").name):"The household"}</h2>${HOSTED&&myUid()?"":`<label class="micro usetab">Who's using this phone? <select data-act="setme" aria-label="Who is using this phone"><option value="">Pick your name</option>${meOpts()}</select></label>`}</div><div class="members" style="grid-template-columns:1fr">${mem.map(m=>{
     const f=live.filter(i=>String(i.for_member_id)===String(m.id)).length, fr=live.filter(i=>String(i.from_member_id)===String(m.id)).length;
     return `<a class="member" href="#member-${m.id}"><span class="who">${esc(cl(m.name))}</span><span class="counts"><span class="micro">${esc(cl(m.relation))}</span><br><span class="small num">${f} ${f===1?"want":"wants"}</span></span></a>`}).join("")}
     <a class="member" href="#member-household"><span class="who" style="font-size:34px">Household</span><span class="counts"><span class="micro">Shared</span><br><span class="small num">${live.filter(i=>i.for_member_id==null).length} shared wants</span></span></a></div></div>
@@ -1523,7 +1533,7 @@ const HOSTED=!!window.HOMEHUB_SUPABASE;
 /* one version everywhere (Robin, Dec 3, 2026: "updating all builds so it can be easily tested and updated anywhere").
    The claude.ai artifact, the hosted site, the iPhone home screen app and the Android app all show this number; the
    hosted site (which both phone apps load) also checks for a newer one by itself. tools/release.py keeps it in step. */
-const APP_VERSION="0.43.0";
+const APP_VERSION="0.44.0";
 function runSurface(){ const sa=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!HOSTED) return "The claude.ai version";
   if(/^android-app:/.test(document.referrer||"")) return "The Android app";
@@ -1614,7 +1624,7 @@ function agentKeysCard(){ if(!HOSTED) return ""; const me=window.HOMEHUB_HOUSEHO
    <div class="field"><label>Its job</label><label class="small"><input type="checkbox" id="agkeeper" checked> Household keeper: chores, wants, receipts, what you own</label>${owner?`<label class="small"><input type="checkbox" id="agmoney"> Money helper: savings, budgets and bills, each with its date</label>`:""}</div>
    <div class="field"><label for="agmode">How it works with you</label><select id="agmode"><option value="propose">Ask us first</option>${owner?`<option value="trusted">Just do it</option>`:""}</select></div>
    <button class="btn red" type="submit" style="align-self:flex-start">Make its key</button></form></details>`}
-   ${agentKeys&&agentKeys.error?`<div class="callout"><b>Assistants could not be listed just now.</b><span>Close the Office and open it again in a moment.</span></div>`:K.length?`<div class="rows">${K.map(k=>`<div class="row"><span class="r-main"><b class="small">${esc(k.name)}</b><span class="micro">${agentJobs(k.roles)} · ${k.mode==="trusted"?"Just does it":"Asks first"} · ${k.revoked_at?"Turned off "+esc(fd(k.revoked_at)):k.last_used_at?"Last heard "+esc(fdt(k.last_used_at)):"Not used yet"}</span></span>${k.revoked_at||!(owner||k.mine)?"":`<button class="btn ghost" type="button" data-act="agentrevoke" data-k="${esc(k.id)}" data-n="${esc(k.name)}">Turn off</button>`}</div>`).join("")}</div>`:""}</section>`; }
+   ${agentKeys&&agentKeys.error?`<div class="callout"><b>Assistants could not be listed just now.</b><span>Close the Office and open it again in a moment.</span></div>`:K.length?`<div class="rows">${K.map(k=>`<div class="row"><span class="r-main"><b class="small">${esc(k.name)}</b><span class="micro">${agentJobs(k.roles)} · ${k.mode==="trusted"?"Just does it":"Asks first"} · ${k.revoked_at?"Turned off "+esc(fd(k.revoked_at)):k.last_used_at?"Last heard "+esc(fdt(k.last_used_at)):"Not used yet"}</span></span><span class="btns">${!k.revoked_at&&k.mine?agentGo(agentByName(k.name),{cls:"btn",label:"Open"}):""}${k.revoked_at||!(owner||k.mine)?"":`<button class="btn ghost" type="button" data-act="agentrevoke" data-k="${esc(k.id)}" data-n="${esc(k.name)}">Turn off</button>`}</span></div>`).join("")}</div>`:""}</section>`; }
 /* suggestions from agents: each one shows what it would change; a person accepts or declines, with a reason the agent
    gets back on its next hello. "Teach every agent" saves the reason as a house lesson all agents receive. */
 const AG_OP={set:"Add",update:"Change",delete:"Remove"};
@@ -2045,9 +2055,9 @@ function cabinet(ZL){
   const order={"KEEP":0,"SWAP OUT":1,"CUT":2};
   owned.sort((a,b)=>(order[ownedStamp(a)]??3)-(order[ownedStamp(b)]??3));
   let h="";
-  if(core.length) h+=`<div class="stage-group"><div class="stage-label"><h3>Core buys, verdicted</h3><span class="micro">${core.length}</span></div>${tiles(core)}</div>`;
+  if(core.length) h+=`<div class="stage-group"><div class="stage-label"><h3>Main buys, with a verdict</h3><span class="micro">${core.length}</span></div>${tiles(core)}</div>`;
   if(clin.length) h+=`<div class="stage-group"><div class="stage-label"><h3>Future steps through a clinician</h3><span class="micro">Not buys</span></div>${tiles(clin)}</div>`;
-  if(owned.length) h+=`<div class="stage-group"><div class="stage-label"><h3>Owned stack</h3><span class="micro">Filed at $0.00 · keep, swap, cut</span></div>${tiles(owned)}<p class="micro">Swaps land at refill time.</p></div>`;
+  if(owned.length) h+=`<div class="stage-group"><div class="stage-label"><h3>Already owned</h3><span class="micro">Filed at $0.00 · keep, swap, cut</span></div>${tiles(owned)}<p class="micro">Swaps land at refill time.</p></div>`;
   if(other.length) h+=stageGroups(other);
   return h;
 }
@@ -2069,7 +2079,7 @@ function soonDates(days){const t=today(), end=new Date(d(t).getTime()+days*864e5
   ownedIn().forEach(x=>[["return_by","Return by"],["warranty_until","Warranty ends"]].forEach(([k,w])=>{const v=x[k]; if(v&&v>=t&&d(v)<=end) L.push({date:v,what:w,name:x.name,href:x.href||"#owned"});}));
   return L.sort((a,b)=>a.date.localeCompare(b.date));}
 function dateMarks(ks){return soonDates(400).filter(x=>x.date===ks).map(x=>[x.what,x.name,x.href]);}
-function ownedRows(L){return L.length?`<div class="rows">${L.map(x=>`<div class="row"><span class="r-main">${x.href?`<a class="small" href="${x.href}"><b>${esc(x.name)}</b></a>`:`<b class="small">${esc(x.name)}</b>`}<span class="micro">${x.kind==="item"?"Bought here":"Added by hand"}${x.acquired?" · "+esc(fd(x.acquired)):""}${dateWords(x)?" · "+esc(dateWords(x)):""}${x.note?" · "+T(x.note):""}${x.example?" · example":""}</span></span></div>`).join("")}</div>`:`<div class="empty"><b>Nothing owned is on record here yet.</b><span>Things you buy from your cart land here, and you can add things you already have.</span></div>`;}
+function ownedRows(L){return L.length?`<div class="rows">${L.map(x=>`<div class="row"><span class="r-main">${x.href?`<a class="small" href="${x.href}"><b>${esc(x.name)}</b></a>`:`<b class="small">${esc(x.name)}</b>`}<span class="micro">${x.kind==="item"?"Bought here":"Added by hand"}${x.acquired?" · "+esc(fd(x.acquired)):""}${dateWords(x)?" · "+esc(dateWords(x)):""}${x.note?" · "+T(x.note):""}${x.example?" · example":""}</span></span></div>`).join("")}</div>`:`<div class="empty"><b>Nothing you own is listed here yet.</b><span>Things you buy from your cart land here, and you can add things you already have.</span></div>`;}
 function ownedForm(rid){const roomOpts=S.rooms.map(r=>`<option value="${r.id}" ${String(r.id)===String(rid)?"selected":""}>${T(r.name)}</option>`).join("");
   return `<form class="panel" data-form="owned"><h3>Add something you own</h3><div class="form"><div class="field"><label for="own">What it is</label><input type="text" id="own" maxlength="100" required></div>
    <div class="field"><label for="owr">Room</label><select id="owr"><option value="">No room</option>${roomOpts}</select></div>
@@ -2385,7 +2395,7 @@ function fridgeLines(){const out=[];S.receipts.forEach(x=>(x.lines||[]).forEach(
 function unitPrice(l){if(l.price_cents==null) return null; const q=Number(l.qty)||0;return q>0?Math.round((Number(l.price_cents)||0)/q):null;}
 function fridge(){
   const L=fridgeLines().filter(l=>!l.used);
-  if(!L.length) return `<div class="empty"><b>The Fridge is empty on paper.</b><span>Stock arrives with receipts. Meals from your fridge appear once there is stock to cook from.</span></div>`;
+  if(!L.length) return `<div class="empty"><b>Nothing is in the Fridge yet.</b><span>Stock arrives with receipts. Meals from your fridge appear once there is stock to cook from.</span></div>`;
   return ["Fridge","Freezer","Pantry"].map(sh=>{const X=L.filter(l=>(l.shelf||"Fridge")===sh); if(!X.length) return "";
     return `<div class="sec" style="gap:6px"><h3>${sh}</h3><div class="rows">${X.map(l=>`<div class="row"><span class="r-main"><span class="small"><b>${T(l.name)}</b> · ${esc(l.qty)} ${T(l.unit||"")}</span><span class="micro">${unitPrice(l)==null?"Price not on the receipt":esc(money(unitPrice(l)))+" per "+T(l.unit||"unit")} · ${T(l._store)} ${esc(fd(l._date))}${l.kcal_est?` · about ${esc(l.kcal_est)} kcal, estimate`:""}</span></span><span class="btns">${onList(foodKey(l.name))?`<span class="micro">On the list</span>`:`<button class="btn ghost" data-act="lowadd" data-n="${esc(cl(l.name))}">Running low</button>`}<button class="btn ghost" data-act="useup" data-rid="${esc(l._rid)}" data-ix="${l._ix}">Used up</button></span></div>`).join("")}</div></div>`}).join("");
 }
@@ -2454,7 +2464,7 @@ V.garden=()=>{
   const opts=S.rooms.map(r=>`<option value="${r.id}">${T(r.name)}</option>`).join("");
   return `<section class="hero"><img src="${SURFACE.garden}" alt=""><div class="hero-in"><span class="micro">Plant first</span><h1>Garden</h1></div></section>
   <section class="sec"><p class="micro"><a href="#care">Open Care</a>: plants, pets and the gym plan together.</p><p class="muted">Each plant keeps its watering rhythm, light notes and care log.</p></section>
-  <section class="sec"><div class="sec-head"><h2>Plants</h2><span class="micro">${S.plants.length}</span></div>${S.plants.length?plantRows(S.plants):`<div class="empty"><b>No plants filed in the live space yet.</b><span>Add the first one below.</span></div>`}</section>
+  <section class="sec"><div class="sec-head"><h2>Plants</h2><span class="micro">${S.plants.length}</span></div>${S.plants.length?plantRows(S.plants):`<div class="empty"><b>No plants added yet.</b><span>Add the first one below.</span></div>`}</section>
   <section class="sec"><form class="panel" data-form="plant"><h3>Add a plant</h3><div class="form"><div class="field"><label for="pname">Name</label><input type="text" id="pname" required></div><div class="field"><label for="proom">Room</label><select id="proom"><option value="">No room</option>${opts}</select></div><div class="field"><label for="pcad">Water every (days)</label><input type="number" id="pcad" min="1" value="7"></div><div class="field"><label for="plight">Light</label><input type="text" id="plight" placeholder="Bright indirect"></div><div class="field wide"><label for="pdesc">Description</label><textarea id="pdesc"></textarea></div></div><div class="btns"><button class="btn red" type="submit">Add plant</button></div></form></section>`;
 };
 /* Pets (t003): records and care profiles from the pets collection only. Never a made up pet, date or dose. */
@@ -2491,7 +2501,7 @@ V.member=(id)=>{
   ${mine}<section class="stubs">${totalStub(forL,{bar:"For "+(hh?"the household":cl(m.name)),bar2:"Subtotal"})}</section>
   <section class="sec"><div class="sec-head"><h2>For ${hh?"the household":esc(cl(m.name))}</h2><span class="micro">${forL.length}</span></div>${stageGroups(forL,{foldBought:true})}</section>
   ${fromL.length?`<section class="sec"><div class="sec-head"><h2>Found by ${esc(cl(m.name))} for others</h2><span class="micro">${fromL.length}</span></div>${stageGroups(fromL,{foldBought:true})}</section>`:""}
-  ${hh?"":`<section class="sec"><div class="sec-head"><h2>Care profile</h2><span class="micro">Private to ${esc(cl(m.name))}</span></div><div class="empty"><b>No care profile filed in the live data.</b><span>Verdicts for ${esc(cl(m.name))}'s products read only this profile once it exists.</span></div></section>`}`;
+  ${hh?"":`<section class="sec"><div class="sec-head"><h2>Care profile</h2><span class="micro">Private to ${esc(cl(m.name))}</span></div><div class="empty"><b>No care profile yet.</b><span>Verdicts for ${esc(cl(m.name))}'s products read only this profile once it exists.</span></div></section>`}`;
 };
 
 /* cart */
@@ -2538,7 +2548,7 @@ V.item=(id)=>{
   <div class="fact"><span class="micro">Wants it</span><b class="${i.wants_it?"check-ok":""}">${i.wants_it?"Yes":"Not yet"}</b></div><div class="fact"><span class="micro">Finance check</span><b class="${i.finance_checked?"check-ok":""}">${fc?esc((fc.answer||"").replace("_"," "))+" · "+esc(fd(fc.checked_at)):i.finance_checked?"Yes":"Not checked"}</b></div>
   ${i.price_paid_cents?`<div class="fact"><span class="micro">Paid</span><b>${esc(money(i.price_paid_cents))}</b></div>`:""}
   ${i.acquisition?`<div class="fact"><span class="micro">Acquired</span><b>${T(String(i.acquisition).replace(/_/g," "))}${i.arrival_state&&i.arrival_state!=="none"?" · arrival photo "+T(String(i.arrival_state).replace(/_/g," ")):""}</b></div>`:""}
-  ${mockPending?`<div class="fact"><span class="micro">Mockup</span><b>Requested, pending a render</b></div>`:""}
+  ${mockPending?`<div class="fact"><span class="micro">Mockup</span><b>Asked for, not painted yet</b></div>`:""}
   ${i.cut_reason?`<div class="fact"><span class="micro">Cut because</span><b>${T(i.cut_reason)}</b></div>`:""}</div>
   ${(safeUrl(i.shop_url)||safeUrl(i.checked_url))?`<div class="btns"><a class="btn red" href="${esc(safeUrl(i.shop_url)||safeUrl(i.checked_url))}" target="_blank" rel="noopener">Shop at ${esc(host(safeUrl(i.shop_url)||safeUrl(i.checked_url)))}</a></div>`:""}
   </div></section>`;
@@ -2880,7 +2890,7 @@ function guideNews(){
   const pathOn=!pathRec().finished&&pathLeft().length>0;
   if(!pathOn&&HOSTED&&window.HOMEHUB_USER&&!userMeta().has_password&&!userMeta().has_passkey) P({k:"nag:signin",nag:1,pose:"point",text:"Sign in faster with "+faceWord()+".",href:"#office-bells",go:"Set up"});
   if(!pathOn&&HOSTED&&ls.get("hh-push")!=="1") P({k:"nag:push",nag:1,pose:"bell",text:"Want a ring when things are due?",act:"pushon",go:"Turn on"});
-  if(myUid()&&S.members.length&&!S.members.some(x=>x.user_id===myUid())) P({k:"nag:whoami",nag:1,pose:"point",text:"Which one is you?",href:"#office-house",go:"Choose"});
+  if(myUid()&&S.members.length&&!S.members.some(x=>x.user_id===myUid())) P({k:"nag:whoami",nag:1,pose:"point",text:"Pick your name so the house knows it's you.",href:"#office-house",go:"Pick"});
   const need=roomsNeedingArt()[0];
   if(need&&!SAMPLE&&!pathOn) P({k:"nag:photo:"+need.id,nag:1,pose:"point",text:`Show me your ${cl(need.name)}?`,act:"photoask",rid:need.id,go:"Photo"});
   { const on=wearNow(); wardFound().filter(p=>on[p.kind]!==p.id&&Date.now()-new Date(p.got||p.at).getTime()<14*864e5).slice(0,1).forEach(p=>P({k:"wear:"+p.id,pose:"hop",text:tomoSay(p.say),act:"wearput",rid:p.id,go:"Put it on"})); }
@@ -2975,7 +2985,7 @@ function photoSheetHTML(){ if(!photoSheet) return ""; const r=room(photoSheet.ri
    ${st==="ask"?`<h2>Show me your ${esc(cl(r.name))}</h2><p class="small muted">From the doorway, phone sideways, as much of the room as fits.</p>
      <label class="btn red bigbtn">Take a photo<input type="file" accept="image/*" capture="environment" data-act="psheetfile" hidden></label>
      <label class="btn ghost">Choose from your photos<input type="file" accept="image/*" data-act="psheetfile" hidden></label>`
-   :st==="saving"?`<h2>Hanging it up</h2><p class="small muted">Saving your photo of the ${esc(cl(r.name))}.</p><div class="fspin"></div>`
+   :st==="saving"?`<h2>Saving your photo</h2><p class="small muted">Saving your photo of the ${esc(cl(r.name))}.</p><div class="fspin"></div>`
    :st==="done"?`<h2>Thank you</h2><p class="small">Your photo is the ${esc(cl(r.name))} door for now. It is on the studio desk, and when the painting comes back it takes its place on the door and in the room. I will tell you when it lands.</p><div class="btns"><a class="btn red" href="#room-${r.id}" data-act="psheetclose">Walk in</a><button class="btn ghost" type="button" data-act="psheetclose">Close</button></div>`
    :`<h2>That did not save</h2><p class="small">${esc(photoSheet.msg||"Try again in a moment.")}</p><div class="btns"><button class="btn red" type="button" data-act="photoask" data-rid="${r.id}">Try again</button><button class="btn ghost" type="button" data-act="psheetclose">Close</button></div>`}
    ${st==="ask"?`<button class="btn ghost" type="button" data-act="psheetclose">Not now</button>`:""}</div></div>`; }
@@ -3412,7 +3422,7 @@ async function txWrite(key,patch,msg){ const x=spendFeed().find(y=>y.key===key);
   const map=x.kind==="spend"?{paid_with:"paid_with",by:"spent_by",cat:"cat",ok:"reviewed_at"}:{paid_with:"paid_with",by:"spent_by",cat:"spend_cat",ok:"spend_ok"}, up={}, before={};
   Object.entries(patch).forEach(([k,v])=>{ up[map[k]]=v; before[map[k]]=src?(src[map[k]]??null):null; });
   const ok=await W(()=>doc.update(up)); if(ok&&msg) flashAct(msg,"Undo",async()=>{ await W(()=>doc.update(before)); render(); }); return ok; }
-V.bank=()=>piggyTop()+moneyTop()+aheadHTML()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
+V.bank=()=>pbStartCard()+piggyTop()+moneyTop()+aheadHTML()+`<details class="bankmore"><summary class="micro">Savings plan, gift cards and coverage</summary>${bankDetail()}</details>`;
 
 /* ---------- I spent money (v0.40.0): one question per screen, big targets, nothing to figure out. Amount, where, the
    card, who, what it was, then a look at what changed. Written to spend/<id> as reviewed, since a person typed it. ---------- */
@@ -3482,10 +3492,12 @@ async function pbClick(act,b,e){ const k=b.dataset.k, val=v=>{ const n=Number(v)
   case "tmrest": { const v=b.dataset.v, r=S.rooms.find(x=>String(x.id)===v); await guideSave({rest_room:r?r.id:null},`${guideName()} now rests ${r?"in the "+cl(r.name).replace(/^the /i,""):"by the door"}`,true); return true; }
   case "wearput": { const p=wearPiece(b.dataset.v||b.dataset.rid); if(b.dataset.gk) gDismiss(b.dataset.gk); if(p) await wearSet(p.kind,p.id); else render(); return true; }
   case "wearoff": { const p=wearPiece(b.dataset.v); if(p) await wearSet(p.kind,null); return true; }
-  case "aimode": case "aiapp": { const cur=plainOf(hub("assistant")||{}); delete cur._id; const nx=Object.assign(cur,act==="aimode"?{mode:b.dataset.v}:{mode:"agent",app:b.dataset.v},{by:meId(),at:new Date().toISOString()});
+  case "aimode": case "aiapp": { const cur=plainOf(hub("assistant")||{}); delete cur._id; const patch=Object.assign(act==="aimode"?{mode:b.dataset.v}:{mode:"agent",app:b.dataset.v},{by:meId(),at:new Date().toISOString()});
+    /* v0.44.0: someone who joined a house answers for themselves (hub/assistant.people[their id]); the owner's answer stays the house's */
+    let nx; if(joinedHouse()){ const people=Object.assign({},cur.people); people[pathKey()]=Object.assign({},people[pathKey()],patch); nx=Object.assign(cur,{people}); } else nx=Object.assign(cur,patch);
     const ok=await W(()=>db.doc("hub/assistant").set(nx)); if(!ok) return true;
-    if(act==="aimode"&&nx.mode==="none") showChanges("No assistant needed",[{t:(window.HOMEHUB_HOUSEHOLD||{}).private?"Receipts are read right on this phone":"Receipts are read for free",sub:"Snap one with Add receipt on the home screen."},{t:"Your budget makes itself",sub:"From what you spend, after your first full month. Change it by typing.",href:"#bank"},{t:"Today's list, chores and reminders all work",href:"#today"},{t:"Connect an assistant any time",sub:"In the Office, under Agents."}]);
-    else if(act==="aimode"&&nx.mode==="local") showChanges("Your own model",[{t:"Your computer can hold this house's key",sub:"Your own assistant then talks to the house from home, and nothing leaves it."},{t:"The steps are in the Office, under Agents",sub:"A regular house uses the same connector address as any assistant. A private house uses the home connector on your computer.",href:"#office-agents"},{t:"Until then, the house works on its own"}]);
+    if(act==="aimode"&&patch.mode==="none") showChanges("No assistant needed",[{t:(window.HOMEHUB_HOUSEHOLD||{}).private?"Receipts are read right on this phone":"Receipts are read for free",sub:"Snap one with Add receipt on the home screen."},{t:"Your budget makes itself",sub:"From what you spend, after your first full month. Change it by typing.",href:"#bank"},{t:"Today's list, chores and reminders all work",href:"#today"},{t:"Connect an assistant any time",sub:"In the Office, under Agents."}]);
+    else if(act==="aimode"&&patch.mode==="local") showChanges("Your own model",[{t:"Your computer can hold this house's key",sub:"Your own assistant then talks to the house from home, and nothing leaves it."},{t:"The steps are in the Office, under Agents",sub:"A regular house uses the same connector address as any assistant. A private house uses the home connector on your computer.",href:"#office-agents"},{t:"Until then, the house works on its own"}]);
     else render(); return true; }
   } return false; }
 /* ---------- what changed (v0.40.0, Robin: "when you do something the app should walk you through what changed and what's
@@ -3881,7 +3893,7 @@ function reviewBlock(){ const R=S.reviews.filter(x=>!x.reviewed).sort((a,b)=>Str
     <div class="field"><label for="rvk">Where it goes</label><select id="rvk">${["fridge","cabinet","owned","bought","find","skip"].filter(k=>(k!=="cabinet"||bathRoom())&&(k!=="bought"||TB.length||pl.kind==="bought")).map(k=>`<option value="${k}" ${pl.kind===k?"selected":""}>${PLACE_WORD[k]}</option>`).join("")}</select></div>
     <div class="field"><label for="rvs">Shelf, if fridge</label><select id="rvs">${["Fridge","Freezer","Pantry"].map(k=>`<option ${pl.shelf===k?"selected":""}>${k}</option>`).join("")}</select></div>
     <div class="field"><label for="rvr">Room, if owned or cabinet</label><select id="rvr"><option value="">No room yet</option>${roomOpts(pl.room_id)}</select></div>
-    ${TB.length||pl.kind==="bought"?`<div class="field"><label for="rvi">Find, if bought</label><select id="rvi">${(pl.kind==="bought"&&!TB.some(i=>String(i.id)===String(pl.item_id))&&by("items",pl.item_id)?[by("items",pl.item_id)]:[]).concat(TB).map(i=>`<option value="${i.id}" ${String(i.id)===String(pl.item_id)?"selected":""}>${T(i.name)}</option>`).join("")}</select></div>`:""}</div>
+    ${TB.length||pl.kind==="bought"?`<div class="field"><label for="rvi">Which find this is, if you bought one</label><select id="rvi">${(pl.kind==="bought"&&!TB.some(i=>String(i.id)===String(pl.item_id))&&by("items",pl.item_id)?[by("items",pl.item_id)]:[]).concat(TB).map(i=>`<option value="${i.id}" ${String(i.id)===String(pl.item_id)?"selected":""}>${T(i.name)}</option>`).join("")}</select></div>`:""}</div>
     <div class="btns"><button class="btn red" data-act="revmove" data-tid="${esc(x._id)}">Move it</button><button class="btn ghost" data-act="revok" data-tid="${esc(x._id)}">Looks right</button></div></div>`;};
   return `<section class="sec review"><div class="sec-head"><h2>To check</h2><span class="micro">${R.length} from your receipts · tap one to move it</span></div>
    ${Object.entries(days).map(([dk,L])=>`<div class="revday"><div class="sec-head"><b class="small">${esc(fd(dk))}</b><button class="btn ghost" data-act="revday" data-day="${esc(dk)}">All look right</button></div>
@@ -3902,17 +3914,20 @@ let petOpen=null;
 const myUid=()=>HOSTED&&window.HOMEHUB_USER&&window.HOMEHUB_USER.id||null;
 function meId(){ const u=myUid(); if(u){ const m=S.members.find(x=>x.user_id===u); if(m) return String(m.id); }
   let v=null; try{v=localStorage.getItem("hh-me");}catch(e){} return S.members.some(m=>String(m.id)===String(v))?String(v):null;}
-function whoCard(){ if(!HOSTED||!myUid()) return ""; const u=myUid(), mine=S.members.find(x=>x.user_id===u), free=S.members.filter(x=>!x.user_id);
-  return `<section class="sec" id="whoami"><div class="sec-head"><h2>You in this house</h2><span class="micro">${mine?"You are "+esc(cl(mine.name)):"Not chosen yet"}</span></div>
-   <form class="panel" data-form="whoami" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 200px"><label for="whosel">Which one is you?</label><select id="whosel">${mine?`<option value="${mine._id}" selected>${esc(cl(mine.name))}</option>`:""}${free.map(m=>`<option value="${m._id}">${esc(cl(m.name))}</option>`).join("")}<option value="new">Someone new: add me</option></select></div>
-   <div class="field" style="flex:1 1 160px"><label for="whonew">Your name, if new</label><input type="text" id="whonew" maxlength="40" placeholder="Your first name"></div><button class="btn red" type="submit">That is me</button></form>
+/* v0.44.0 (Robin, Dec 7, 2026: "The Who is you question doesn't make sense"): the question now says what to do, pick your name */
+function whoForm(){ const u=myUid(), mine=S.members.find(x=>x.user_id===u), free=S.members.filter(x=>!x.user_id);
+  return `<form class="panel" data-form="whoami" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px"><div class="field" style="flex:1 1 200px"><label for="whosel">Pick your name</label><select id="whosel">${mine?`<option value="${mine._id}" selected>${esc(cl(mine.name))}</option>`:""}${free.map(m=>`<option value="${m._id}">${esc(cl(m.name))}</option>`).join("")}<option value="new">I'm not on the list: add me</option></select></div>
+   <div class="field" style="flex:1 1 160px"><label for="whonew">Your name, if you're not on the list</label><input type="text" id="whonew" maxlength="40" placeholder="Your first name"></div><button class="btn red" type="submit">Save</button></form>`; }
+function whoCard(){ if(!HOSTED||!myUid()) return ""; const u=myUid(), mine=S.members.find(x=>x.user_id===u);
+  return `<section class="sec" id="whoami"><div class="sec-head"><h2>You in this house</h2><span class="micro">${mine?"You are "+esc(cl(mine.name)):"No name picked yet"}</span></div>
+   ${whoForm()}
    <p class="small muted">Chores you tick and thanks you send carry this name on every device you sign in to.</p></section>`; }
 const meOpts=()=>S.members.map(m=>`<option value="${m.id}" ${String(m.id)===meId()?"selected":""}>${T(m.name)}</option>`).join("");
 function agentsStrip(){
   const A=agentRoster();
   return `<section class="sec agents-strip"><div class="sec-head"><h2>Who's working</h2><a class="micro" href="#agents">${A.length?"All agents":"Connect an agent"}</a></div>
    ${A.length?`<div class="petrow">${A.map(a=>`<div class="petwrap"><button class="petcard" type="button" data-act="petbub" data-k="${a.key}" aria-expanded="${petOpen===a.key}">${agentPet(a,56)}<b class="small">${esc(a.name)}</b><span class="micro">${esc(AGENT_WORD[a.status])}${a.example?" · example":""}</span></button>${petOpen===a.key?`<div class="bubble small" role="status">${esc(a.doing||AGENT_WORD[a.status])}${a.at?`<span class="micro">${esc(fd(a.at))} · ${esc(a.source)}</span>`:""}<a class="micro" href="${a.href}">Open</a></div>`:""}</div>`).join("")}</div>`
-   :`<div class="empty"><b>No agents are feeding this house yet.</b><span>When an assistant you use, like a money keeper or a shopper, sends updates, it moves in here. <a href="#agents">How to connect one</a></span></div>`}</section>`;
+   :`<div class="empty"><b>No agents are helping with this house yet.</b><span>When an assistant you use, like a money keeper or a shopper, sends updates, it moves in here. <a href="#agents">How to connect one</a></span></div>`}</section>`;
 }
 const TEACH_NOTE=`You can keep a household's HomeHub up to date. Write one JSON file per update to inbox/agents/ in the household's studio repo, named <your name>-<date>.json, like this: {"agent": "your name", "role": "what you do for the household", "status": "working" or "waiting" or "idle", "doing": "one short line", "at": "the date and time", "kind": "update", "text": "what happened", "source": "where this came from"}. Only report what you actually did or found, with its source and date. Never write a card number, an account number or a password. HomeHub only shows your updates; it never buys, pays or orders anything. Updates are filed into the house when the household syncs.`;
 /* who does what (Robin, Dec 3, 2026): a household picks which agent does each job. One agent can do everything, or each job can
@@ -3929,15 +3944,17 @@ function jobsForm(){const W=whoDoes(); const names=[...new Set(agentRoster().map
 function jobsTable(){const W=whoDoes(); return `<div class="rows">${JOBS.map(([k,l,sub])=>`<div class="row"><span class="r-main"><b class="small">${esc(l)}</b><span class="micro">${esc(sub)}</span></span><span class="small">${W[k].name?esc(W[k].name):'<span class="unk">Nobody yet</span>'}${W[k].chosen?"":W[k].name?' <span class="micro">(until you choose)</span>':""}</span></div>`).join("")}</div>`;}
 function learnedList(){const R=Object.entries(learned()); return `<section class="sec"><div class="sec-head"><h2>What the reader has learned</h2><span class="micro">${R.length}</span></div>${R.length?`<div class="rows">${R.sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at))).map(([k,r])=>`<div class="row"><span class="r-main"><span class="small">${esc(r.name||k)}</span><span class="micro">Goes to ${esc(placeLabel(r))}, learned from your moves (${r.n})</span></span><button class="btn ghost" data-act="forget" data-k="${esc(k)}">Forget</button></div>`).join("")}</div>`:`<div class="empty"><b>Nothing learned yet.</b><span>When you move a line under To check, the reader remembers where that thing goes in this house.</span></div>`}</section>`;}
 V.agents=()=>{
-  const A=agentRoster();
+  const A0=agentRoster(), A=A0.concat(agentList().filter(x=>x.keyed&&!A0.some(r=>r.name.toLowerCase()===x.name.toLowerCase())).map((x,i)=>({key:"key"+i,name:x.name,role:agentJobs(x.roles),status:"idle",doing:"",at:null,source:x.mine?"Connected by you":"Connected to this house",href:"#agents",n:A0.length+i})));
+  const yours=a=>{ const x=agentList().find(y=>y.name.toLowerCase()===String(a.name||"").toLowerCase()); return x&&(x.mine||!HOSTED)&&!a.example&&!a.derived?x:null; }, me=myAgent();
   const ev=[]; S.agent_updates.forEach(u=>{const a=S.agents.find(x=>String(x.id)===String(u.agent_id)); ev.push({at:u.at,who:cl(a?.name||u.agent||"An agent"),text:cl(u.text||""),src:cl(u.source||""),example:!!u.example});});
   const st=CFO.status(); if(st.ok&&st.imported_at) ev.push({at:st.imported_at,who:SAMPLE?"Example money helper":MoneyWho(),text:`Sent a money picture written ${fd(st.written_at)}`,src:"Money picture record"});
   S.room_photos.filter(x=>x.kind==="painting").forEach(x=>ev.push({at:x.created_at,who:"The studio",text:`Painted ${cl(room(x.room_id)?.name||"a room")}`,src:cl(x.source||"Painting record")}));
   const lr=hub("meta")?.last_refresh; if(lr?.ran_at) ev.push({at:lr.ran_at,who:"The price checker",text:"Ran a price refresh",src:"Last refresh record"});
   ev.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   return `<section class="sec"><span class="eyebrow">The house's helpers</span><h1>Agents</h1><p class="muted">Your agents keep the house up to date. HomeHub shows what they did and never buys anything.</p></section>
+  ${me?`<section class="sec agentbar" id="myagent"><div class="sec-head"><h2>Your agent</h2><span class="micro">${esc(agentNextLine(me))}</span></div><div class="panel">${agentGo(me,{cls:"agentbar-pet",inner:`${agentPet({key:"mine",status:"idle",n:0},64)}<b>${esc(me.name)}</b>`})}${agentPanel(me)}</div></section>`:""}
   <section class="sec"><div class="sec-head"><h2>Who does what</h2><span class="micro">Your choice, any agent</span></div>${jobsTable()}<details><summary class="micro">Change who does what</summary>${jobsForm()}</details></section>
-  <section class="sec"><div class="sec-head"><h2>Roster</h2><span class="micro">${A.length}</span></div>${A.length?`<div class="grid2">${A.map(a=>`<div class="panel agentcard">${agentPet(a,72)}<div class="r-main"><b>${esc(a.name)}</b><span class="micro">${esc(a.role)}</span><span class="small">${esc(AGENT_WORD[a.status])}${a.doing?": "+esc(a.doing):""}</span><span class="micro">${a.at?"Last heard "+esc(fd(a.at))+" · ":""}${esc(a.source)}${a.example?" · example":""}</span>${a.derived?`<a class="micro" href="${a.href}">Open its place in the house</a>`:""}</div></div>`).join("")}</div>`:`<div class="empty"><b>No agents yet.</b><span>An agent shows up here once it has sent an update, or once one of the house's own helpers has run.</span></div>`}</section>
+  <section class="sec"><div class="sec-head"><h2>Roster</h2><span class="micro">${A.length}</span></div>${A.length?`<div class="grid2">${A.map(a=>`<div class="panel agentcard">${(x=>x?agentGo(x,{cls:"agentbar-pet",inner:agentPet(a,72)}):agentPet(a,72))(yours(a))}<div class="r-main">${(x=>x?agentGo(x,{cls:"agentbar-pet",inner:`<b>${esc(a.name)}</b>`}):`<b>${esc(a.name)}</b>`)(yours(a))}<span class="micro">${esc(a.role)}</span>${yours(a)?`<span class="micro">Tap to open ${esc(a.name)} with what to do next.</span>`:""}<span class="small">${esc(AGENT_WORD[a.status])}${a.doing?": "+esc(a.doing):""}</span><span class="micro">${a.at?"Last heard "+esc(fd(a.at))+" · ":""}${esc(a.source)}${a.example?" · example":""}</span>${a.derived?`<a class="micro" href="${a.href}">Open its place in the house</a>`:""}</div></div>`).join("")}</div>`:`<div class="empty"><b>No agents yet.</b><span>An agent shows up here once it has sent an update, or once one of the house's own helpers has run.</span></div>`}</section>
   <section class="sec"><div class="sec-head"><h2>What they did lately</h2><span class="micro">${ev.length}</span></div>${ev.length?`<div class="rows">${ev.slice(0,30).map(e=>`<div class="row"><span class="r-main"><span class="small"><b>${esc(e.who)}</b>: ${esc(e.text)}</span><span class="micro">${esc(fd(e.at))}${e.src?" · "+esc(e.src):""}${e.example?" · example":""}</span></span></div>`).join("")}</div>`:`<div class="empty"><b>Nothing on record yet.</b></div>`}</section>
   ${learnedList()}
   ${HOSTED?`<section class="panel"><h3>Connect your agent</h3><p class="small">Give an agent its own key in the Office. Its changes carry its name and a reason.</p><div class="btns"><a class="btn red" href="#office">Connect an agent</a></div></section>`:`<section class="panel"><h3>Teach your agent</h3><p class="small">Paste this to any agent you use so it knows how to keep the house up to date.</p><div class="field"><label for="teach">Note for your agent</label><textarea id="teach" readonly rows="7">${esc(TEACH_NOTE)}</textarea></div><div class="btns"><button class="btn red" data-act="copy" data-t="${esc(TEACH_NOTE)}">Copy the note</button></div></section>`}`;
@@ -4149,6 +4166,9 @@ function pathSteps(){
   const kinds=[["living","Living room"],["kitchen","Kitchen"],["bedroom","Bedroom"],["bathroom","Bathroom"],["office","Office"]];
   const have=new Set(S.rooms.map(r=>String(r.name||"").toLowerCase()));
   const S0=[];
+  if(joinedHouse()&&myUid()) S0.push({k:"me",ch:0,title:"Pick your name",done:S.members.some(x=>x.user_id===myUid()),
+    say:"So the house knows it's you, pick your name from the list, or add yourself if you're not on it. Chores you tick and thanks you send then carry your name on every device.",
+    body:whoForm()});
   S0.push({k:"name",ch:0,title:"Give the house a name",done:!!hn||!!(me&&me.name&&me.name!=="You"),
     say:"First things first. What do you call this place, and what should I call you? The name hangs over the front door, and I use yours when something is meant for you.",
     body:`<form class="pathform" data-form="pathname"><div class="field"><label for="phn">The house</label><input type="text" id="phn" maxlength="60" value="${esc(hn?cl(hn):"")}" placeholder="The Example home, Apartment 4B, Home"></div>
@@ -4169,29 +4189,32 @@ function pathSteps(){
     say:"Today's list is today. Chores, plants to water, things to replace and bills on their days all gather there, and I ring when something is due. Ticking things off keeps a streak going, and every Sunday I write you a short letter about the week. Start with one chore you always forget.",
     body:`<form class="pathform" data-form="pathchore"><div class="field"><label for="pct">A chore</label><input type="text" id="pct" maxlength="80" placeholder="Take out the recycling" required></div>
       <div class="field"><label for="pcr">How often</label><select id="pcr"><option value="">Just once</option><option value="1">Every day</option><option value="7" selected>Every week</option><option value="14">Every two weeks</option><option value="30">Every month</option></select></div>
-      <div class="btns"><button class="btn red" type="submit">Put it on the note</button></div></form>`});
+      <div class="btns"><button class="btn red" type="submit">Add this chore</button></div></form>`});
   /* v0.41.0 (Robin, Dec 6, 2026): someone new may have no assistant at all, and that is a full answer, not a skip. Three
      ways in: not yet (the house works on its own), one they already use (any app that takes a connector; Muse is one of
      several), or their own model on their own computer. Kept per house in hub/assistant. */
-  const AI=hub("assistant")||{}, aiMode=AI.mode||"";
+  const AI=aiRec(), aiMode=AI.mode||"";
   const aiApps=["Muse","ChatGPT","Claude","Gemini","Another one"];
-  S0.push({k:"agent",ch:2,title:aiMode==="agent"?"Connect your assistant":"Do you use an AI assistant?",done:keys.length>0||realOf(S.agents).length>0||aiMode==="none"||aiMode==="local",
+  S0.push({k:"agent",ch:2,title:aiMode==="agent"?"Connect your assistant":"Do you use an AI assistant?",done:(joinedHouse()?keys.some(k=>k.mine):keys.length>0||realOf(S.agents).length>0)||aiMode==="none"||aiMode==="local",
     say:aiMode==="agent"?(AI.app?`${AI_APPS[AI.app]?.connect===false?"":"Connect it once and, while you chat, it adds things you need, files receipts and sets up chores, with its name on each change and Undo in the Office. "}${AI_APPS[AI.app]?.how||""}`:"Which one do you use? Every one works: the ones that take a connector link up once, and any chat app at all works through copy and paste.")
       :"Some people already talk to an AI assistant every day. Others never have. Either way works here: on its own, the house reads your receipts for free, makes your budget from what you spend, and keeps the daily list. An assistant just fills things in for you in the background.",
     body:aiMode==="agent"?`<div class="qs-chips" role="radiogroup" aria-label="Which assistant">${aiApps.map(n=>`<button type="button" class="ai-chip${AI.app===n?" on":""}" data-act="aiapp" data-v="${n}" aria-pressed="${AI.app===n}">${n}</button>`).join("")}</div>
       ${AI.app&&AI_APPS[AI.app]?.connect!==false?`<div class="ai-way"><b class="small">Connect it</b>${`${HOSTED?`<p class="small">${esc("In your assistant's settings, add a custom connector with this address. If it asks for a Client ID, type homehub and leave the secret empty.")}</p><input type="text" readonly value="${esc(connectorUrl())}" onclick="this.select()" aria-label="Connector address"><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(connectorUrl())}">Copy the address</button><button class="btn" type="button" data-act="copy" data-t="homehub">Copy the Client ID</button></div><a class="glink" href="#office-agents" data-act="pathclose">More ways to connect</a>`:`<div class="btns"><a class="btn red" href="#agents" data-act="pathclose">Connect it</a></div>`}`}</div>`:""}
       ${AI.app?`<div class="ai-way"><b class="small">${AI_APPS[AI.app]?.connect===false?"Use copy and paste":"Or use copy and paste"}</b><p class="micro">Works with any chat app. Give it a starter message once, then paste its replies into HomeHub.</p><div class="btns"><button class="btn${AI_APPS[AI.app]?.connect===false?" red":""}" type="button" data-act="copy" data-t="${esc(bridgeMsg())}">Copy the starter message</button><a class="btn ghost" href="#paste" data-act="pathclose">Paste a reply</a></div></div>`:""}<button class="glink" type="button" data-act="aimode" data-v="none">Actually, not yet</button>`
       :`<div class="ask-ai">${[["none","Not yet","The house works fully on its own. Connect one any time."],["agent","Yes, I use one","Muse, ChatGPT, Claude, Gemini or another."],["local","I run my own model","On my own computer, so nothing leaves home."]].map(([v,t,sub])=>`<button type="button" class="ai-pick" data-act="aimode" data-v="${v}"><b>${t}</b><span class="micro">${sub}</span></button>`).join("")}</div>`});
-  if(HOSTED&&(keys.length>0||realOf(S.agents).length>0)) S0.push({k:"hello",ch:2,title:"Let your assistant set up the house",done:agentFilled()||!!R.mark.hello,skip:"I'll do it myself",
-    say:"Here is the easy part. Your assistant asks you a few simple questions, like which rooms you have and which chores you always forget, and fills in the whole house while you talk. Come back when you are done and everything will be in its place.",
+  const myA=myAgent();
+  if(HOSTED&&(joinedHouse()?keys.some(k=>k.mine):keys.length>0||realOf(S.agents).length>0)) S0.push({k:"hello",ch:2,title:myA?(joinedHouse()?`Give ${myA.name} its first job`:`Let ${myA.name} set up the house`):"Let your assistant set up the house",done:(joinedHouse()?agentFilledBy(myA):agentFilled())||!!R.mark.hello,skip:"I'll do it myself",
+    say:joinedHouse()?"Here is the easy part. Tap the button and your assistant opens with a message I wrote for you. It asks a few easy questions, like which chores are yours and what you spent lately, and fills in your part of the house while you talk.":"Here is the easy part. Your assistant asks you a few simple questions, like which rooms you have and which chores you always forget, and fills in the whole house while you talk. Come back when you are done and everything will be in its place.",
     body:firstMsgBox()+`<button class="glink" type="button" data-act="pathmark" data-k="hello">I sent it</button>`});
   if(HOSTED) S0.push({k:"reach",ch:2,title:"Let me reach you",done:ls.get("hh-push")==="1",skip:"Not now",
     say:"Keep HomeHub on your home screen so it opens like any other app, then let me ring you when a chore is due or a plant is thirsty. I keep it quiet: only what is due, nothing else.",
     body:`${standaloneApp()?"":`<p class="small">${ios?"In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then open HomeHub from your home screen and come back to this step.":android?"Using the HomeHub app? You are set. In Chrome, open the menu and tap <b>Install app</b>.":"On your phone, open this page and add it to your home screen."}</p>`}
       <div class="btns"><button class="btn red" type="button" data-act="pushon">Turn on rings</button><a class="btn" href="#office-bells" data-act="pathclose">Sign in with ${esc(faceWord())}</a></div>`});
   S0.push({k:"money",ch:2,title:"Meet the Piggy Bank",done:CFO.status().ok||!!R.mark.money,skip:"Later",
-    say:"The Piggy Bank is your money picture: what is saved, how this month's budgets are going, and which bills are coming up. It never touches your accounts and never moves a cent. The figures come from whoever keeps your money, an assistant you connect as your money keeper or you, and every number shows where it came from and when.",
-    body:`<div class="btns"><a class="btn red" href="#bank" data-act="pathmark" data-k="money">Open the Piggy Bank</a></div>`});
+    say:"The Piggy Bank is your money picture. It fills in two ways. What you spend comes from receipts you add and from I spent money. Savings and bills come from a money keeper: an assistant connected with the Money job. It never touches your accounts and never moves a cent, and every number shows where it came from and when.",
+    body:`<div class="btns"><a class="btn red" href="#bank" data-act="pathmark" data-k="money">Open the Piggy Bank</a><a class="btn" href="#spend" data-act="pathmark" data-k="money">I spent money</a></div>`});
+  /* v0.44.0: someone who joined a set up house starts with their own steps: their name, their assistant, its first job */
+  if(joinedHouse()){ const first=["me","agent","hello"], at=k=>{ const i=first.indexOf(k); return i<0?99:i; }; S0.sort((a,b)=>at(a.k)-at(b.k)); }
   return S0.map(s=>Object.assign(s,{skipped:!!R.skip[s.k]&&!s.done,say:tomoSay(s.say)}));
 }
 function pathShown(){ const R=pathRec(); if(R.finished||R.hidden) return false; if(ls.get("hh-path-open")==="1") return true;
@@ -4234,7 +4257,83 @@ const ASK_MSG="Check my HomeHub and tell me what needs me today, with the link."
 const assistantOn=()=>(Array.isArray(agentKeys)&&agentKeys.some(k=>!k.revoked_at))||realOf(S.agents).length>0;
 const byAgent=x=>x&&x._by&&!x.example;
 const agentFilled=()=>[S.rooms,S.items,S.tasks,S.plants,S.members,S.pets,S.owned].some(A=>(A||[]).some(byAgent));
-function firstMsgBox(){ return `<div class="firstmsg"><p class="small"><b>Now open a new chat with ${esc(agentNamed("chores")||agentNamed("money")||"your assistant")}</b> and paste this. It asks you a few easy questions and fills in the whole house while you talk.</p><div class="say-box">${esc(FIRST_MSG)}</div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(FIRST_MSG)}">Copy your first message</button></div></div>`; }
+function firstMsgBox(){ const a=myAgent(); if(a) return `<div class="firstmsg"><p class="small"><b>Now give ${esc(a.name)} its first job.</b> It asks you a few easy questions and fills in the house while you talk.</p>${agentPanel(a)}</div>`;
+  return `<div class="firstmsg"><p class="small"><b>Now open a new chat with ${esc(agentNamed("chores")||agentNamed("money")||"your assistant")}</b> and paste this. It asks you a few easy questions and fills in the whole house while you talk.</p><div class="say-box">${esc(FIRST_MSG)}</div><div class="btns"><button class="btn red" type="button" data-act="copy" data-t="${esc(FIRST_MSG)}">Copy your first message</button></div></div>`; }
+/* ---------- your agent, one tap away (v0.44.0, Robin, Dec 7, 2026, after Gio's first look: she "didn't know how to get her
+   agent lil fella to begin working ... she tried clicking on the lil fella icon and name and nothing happened"). Each person's
+   own agent (the key they connected; agent_keys.mine) is a button. It opens the agent's app with a message written from the
+   house as it is now: what is still empty for them, a few at a time, and which tool to start with. Checked Dec 7, 2026:
+   Claude documents claude.ai/new?q= style links that fill the message box (its desktop link, claude://claude.ai/new?q=);
+   ChatGPT fills its box from chatgpt.com/?q=. Gemini, Meta AI and Muse document no such link, so the message is copied and
+   the app opens (Muse and others: copied only) to paste. The message is always copied as well, in case an app drops it.
+   Which app an agent lives in is kept in hub/agent_apps {apps:{lowercase name: app}} and on the device; it is guessed from
+   the agent's name or the person's answer to Do you use an AI assistant, and asked once otherwise. ---------- */
+const AGENT_APPS=[
+  {k:"claude",n:"Claude",url:q=>"https://claude.ai/new?q="+encodeURIComponent(q).replace(/'/g,"%27"),fills:true},
+  {k:"chatgpt",n:"ChatGPT",url:q=>"https://chatgpt.com/?q="+encodeURIComponent(q).replace(/'/g,"%27"),fills:true},
+  {k:"gemini",n:"Gemini",url:()=>"https://gemini.google.com/app"},
+  {k:"meta",n:"Meta AI",url:()=>"https://www.meta.ai/"},
+  {k:"muse",n:"Muse",url:null},
+  {k:"other",n:"Another app",url:null}];
+const AI_TO_APP={Claude:"claude",ChatGPT:"chatgpt",Gemini:"gemini",Muse:"muse"};
+function aiRec(){ const h=plainOf(hub("assistant")||{}); delete h._id; return joinedHouse()?Object.assign({},(h.people||{})[pathKey()]):h; }
+function agentList(){ const L=[], seen=new Set(), add=x=>{ const k=String(x.name||"").toLowerCase(); if(!k||seen.has(k)) return; seen.add(k); L.push(x); };
+  if(HOSTED&&agentKeys===null&&!agentKeysLoading&&!SAMPLE) loadAgentKeys();
+  if(Array.isArray(agentKeys)) agentKeys.filter(k=>!k.revoked_at).forEach(k=>add({name:cl(k.name||""),mine:!!k.mine,roles:k.roles&&k.roles.length?k.roles:["keeper"],keyed:true}));
+  realOf(S.agents).forEach(a=>add({name:cl(a.name||""),mine:false,roles:["keeper"],keyed:false}));
+  return L; }
+function myAgent(){ return agentList().find(a=>a.mine)||null; }
+function agentByName(n){ return agentList().find(a=>a.name.toLowerCase()===String(n||"").toLowerCase())||{name:cl(n||"Your agent"),mine:false,roles:["keeper"]}; }
+function agentFilledBy(a){ if(!a) return false; const n=a.name.toLowerCase(); return [S.rooms,S.items,S.tasks,S.plants,S.members,S.pets,S.owned,S.maintenance].some(A=>(A||[]).some(x=>x&&!x.example&&String(x._by||"").toLowerCase()===n)); }
+function agentAppsRec(){ let l={}; try{ l=JSON.parse(ls.get("hh-agent-apps")||"{}"); }catch(e){} return Object.assign({},(hub("agent_apps")||{}).apps||{},l); }
+function agentAppOf(a){ const n=String(a&&a.name||"").toLowerCase(), v=agentAppsRec()[n];
+  if(v==="ask") return ""; if(v&&AGENT_APPS.some(x=>x.k===v)) return v;
+  if(/claude/.test(n)) return "claude"; if(/chat ?gpt|openai/.test(n)) return "chatgpt"; if(/gemini/.test(n)) return "gemini"; if(/^meta( ai)?$/.test(n)) return "meta"; if(/\bmuse\b/.test(n)) return "muse";
+  if(a&&a.mine){ const ai=aiRec(); if(ai.app&&AI_TO_APP[ai.app]) return AI_TO_APP[ai.app]; }
+  return ""; }
+async function agentSetApp(name,app){ const n=String(name||"").toLowerCase(); if(!n) return; let l={}; try{ l=JSON.parse(ls.get("hh-agent-apps")||"{}"); }catch(e){} l[n]=app; ls.set("hh-agent-apps",JSON.stringify(l));
+  if(db&&canWrite!==false){ try{ const apps=Object.assign({},(hub("agent_apps")||{}).apps||{}); apps[n]=app; await db.doc("hub/agent_apps").set({apps}); }catch(e){} } }
+/* what this person's agent should do next, from what is still empty for them (never more than three things at once) */
+function agentNext(a){ const roles=(a&&a.roles)||["keeper"], L=[], mid=meId(), me=meName();
+  if(!S.rooms.length) L.push({t:"your rooms",p:"Ask me which rooms we have, and add each one."});
+  if(!realOf(S.tasks).length&&!realOf(S.maintenance).length) L.push({t:"chores",p:"Ask me which chores and reminders I always forget and how often each one comes back, then add them."});
+  else if(mid&&joinedHouse()&&!realOf(S.tasks).some(x=>String(x.assignee_member_id)===String(mid))) L.push({t:"your chores",p:`Ask me which chores are mine and add them for ${me||"me"}, with how often each one comes back.`});
+  if(roles.includes("money")&&!CFO.status().ok) L.push({t:"the Piggy Bank",p:"Set up the Piggy Bank: ask me for our savings, this month's budgets and the bills coming up, with where each number comes from, and save them with homehub_money."});
+  if(!spendFeed().some(x=>!mid||x.by==null||String(x.by)===String(mid))) L.push({t:"a receipt",p:"Ask me for a recent receipt or order email, and file what I bought so the Piggy Bank shows my spending."});
+  if(!realOf(S.items).length) L.push({t:"what you want to buy",p:"Ask me what I am thinking of buying for the house, and add it with where the price came from."});
+  if(!realOf(S.plants).length&&!realOf(S.pets).length) L.push({t:"plants and pets",p:"Ask me if we have plants or pets, and add them."});
+  return L.slice(0,3); }
+function agentNextLine(a){ const L=agentNext(a); return L.length?"Next up: "+L.map(x=>x.t).join(", "):"Ask it what needs you today"; }
+function agentPrompt(a,ask){ const house=hub("household")?.name||(window.HOMEHUB_HOUSEHOLD||{}).name, me=meName(), L=agentNext(a);
+  const head=`Hi ${a.name}. This is about HomeHub, our home app${house?` for ${cl(house)}`:""}.${me?` I'm ${me}.`:""}\nUse the HomeHub connector in this chat and call homehub_start first. If you can't see HomeHub here, tell me and I'll turn the connector on for this chat.`;
+  if(ask) return head+"\n"+ask;
+  return head+"\n"+(L.length?`Then help me with ${L.length===1?"this":"these, one at a time"}. Ask me a few easy questions and file my answers into HomeHub as we go:\n${L.map((x,i)=>`${i+1}. ${x.p}`).join("\n")}`:"Then check HomeHub, tell me what needs me today, and file anything new I mention.")+"\nWhen you're done, give me the HomeHub link so I can see it."; }
+/* the button itself: a link that opens the app (and copies the message), a copy button where no link exists, or, when the app
+   is not known yet, a button that asks which app */
+function agentGo(a,o){ o=o||{}; const app=AGENT_APPS.find(x=>x.k===agentAppOf(a)), q=o.q||agentPrompt(a), cls=o.cls||"btn red";
+  const inner=o.inner||esc(o.label||(app&&app.url?`Open ${a.name}`:`Copy a message for ${a.name}`));
+  if(!app) return `<button class="${cls}" type="button" data-act="agentpick" data-n="${esc(a.name)}">${inner}</button>`;
+  const u=app.url?app.url(q):"";
+  return u?`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" data-act="agentgo" data-n="${esc(a.name)}" data-t="${esc(q)}">${inner}</a>`
+    :`<button class="${cls}" type="button" data-act="agentgo" data-n="${esc(a.name)}" data-t="${esc(q)}">${inner}</button>`; }
+let agentPicking=null;
+function agentPanel(a,o){ o=o||{}; const k=agentAppOf(a), app=AGENT_APPS.find(x=>x.k===k), q=o.q||agentPrompt(a);
+  if(!app||agentPicking===a.name.toLowerCase()) return `<div class="agentgo"><p class="small"><b>Which app is ${esc(a.name)} in?</b></p><div class="qs-chips" role="radiogroup" aria-label="Which app">${AGENT_APPS.map(x=>`<button type="button" class="ai-chip${k===x.k?" on":""}" data-act="agentapp" data-n="${esc(a.name)}" data-app="${x.k}" aria-pressed="${k===x.k}">${esc(x.n)}</button>`).join("")}</div><span class="micro">So this button opens the right app. You only pick once.</span></div>`;
+  return `<div class="agentgo"><div class="btns">${agentGo(a,{q,label:o.label||`Open ${a.name} with what to do next`})}</div>
+   <p class="micro">${app.fills?`Opens a new ${esc(app.n)} chat with the message already typed. Check it, then send.`:app.url?`Copies the message and opens ${esc(app.n)}. Start a new chat there and paste it.`:`Copies the message. Open ${esc(app.k==="other"?a.name:app.n)}, start a new chat and paste it.`} <button class="glink" type="button" data-act="agentpick" data-n="${esc(a.name)}">${app.k==="other"?"Change app":`Not in ${esc(app.n)}?`}</button></p>
+   <details><summary class="micro">See the message</summary><div class="say-box">${esc(q)}</div></details></div>`; }
+/* the foyer: your agent, its picture and name both open it */
+function myAgentBar(){ const a=myAgent(); if(!a) return "";
+  if(pathShown()&&pathLeft().some(s=>s.k==="hello")) return "";
+  return `<section class="sec agentbar" id="myagent" aria-label="Your agent"><div class="agentbar-who">${agentGo(a,{cls:"agentbar-pet",inner:`${agentPet({key:"mine",status:"idle",n:0},52)}<span><span class="eyebrow">Your agent</span><b>${esc(a.name)}</b></span>`})}<span class="micro">${esc(agentNextLine(a))}</span></div>${agentPanel(a)}</section>`; }
+/* the Piggy Bank, before anything is in it: what fills it, and who */
+function pbStartCard(){ if(SAMPLE&&!EMPTY_HOUSE) return ""; if(CFO.status().ok||spendFeed().length) return "";
+  const a=myAgent(), owner=!HOSTED||(window.HOMEHUB_HOUSEHOLD||{}).role==="owner", money=!!(a&&a.roles.includes("money"));
+  const ask=money?"Set up my Piggy Bank: ask me for our savings, this month's budgets and the bills coming up, with where each number comes from, and save them with homehub_money. Then give me the HomeHub link.":"Ask me for a recent receipt or order email and file what I bought, so my Piggy Bank shows my spending. Then give me the HomeHub link.";
+  return `<section class="panel pbstart" id="pbstart"><span class="eyebrow">Set up your Piggy Bank</span><h2>It fills in two ways</h2>
+   <ol class="small pbsteps"><li><b>What you spend.</b> Tap I spent money, or add a receipt and I read it for you.${a?` ${esc(a.name)} can file receipts for you too.`:""} Your budget makes itself after a full month of spending.</li>
+   <li><b>Savings and bills.</b> ${money?`${esc(a.name)} keeps these as your money keeper.`:`These come from a money keeper: an assistant connected with the Money job.${owner?" Connect one in the Office, under Agents, and pick Money helper.":" The person who owns this house can turn that on."}`}</li></ol>
+   <div class="btns"><a class="btn red" href="#spend">I spent money</a>${a?agentGo(a,{cls:"btn",label:money?`Ask ${a.name} to set it up`:`Ask ${a.name} to file a receipt`,q:agentPrompt(a,ask)}):""}</div></section>`; }
 /* ---------- the daily answer (t114, b015, Dec 6, 2026). The foyer stops being a board of things and answers one question
    each day: what needs you, and why. Every line is drawn from a record that exists (chores due, bills near their date from
    the CFO snapshot only, care gone quiet, receipt lines waiting in To check, an assistant's changes still inside their
@@ -4297,7 +4396,7 @@ function nextUp(){
   if(pathUp) A=A.filter(n=>n.k.startsWith("sugg:")).slice(0,1);
   const L=A.filter(n=>!n.offer&&!n.info), offer=A.filter(n=>n.offer).sort((a,b)=>a.k.startsWith("name:")?-1:1)[0], info=A.find(n=>n.info);
   const btn=(n,cls)=>n.act?`<button class="${cls}" type="button" data-act="${n.act}" data-rid="${n.rid||""}" data-gk="${esc(n.k)}">${esc(n.go)}</button>`:`<a class="${cls}" href="${n.href}" data-act="guideclose" data-gk="${esc(n.k)}">${esc(n.go)}</a>`;
-  const ask=HOSTED&&assistantOn()?`<button class="glink" type="button" data-act="copy" data-t="${esc(ASK_MSG)}">Busy? Copy a message for ${esc(agentNamed("chores")||"your assistant")} to check for you</button>`:"";
+  const myA=myAgent(), ask=HOSTED&&assistantOn()?(myA&&agentAppOf(myA)?agentGo(myA,{q:agentPrompt(myA,ASK_MSG),cls:"glink",label:`Busy? Ask ${myA.name} to check for you`}):`<button class="glink" type="button" data-act="copy" data-t="${esc(ASK_MSG)}">Busy? Copy a message for ${esc(agentNamed("chores")||"your assistant")} to check for you</button>`):"";
   const infoHTML=info?`<div class="more"><span class="small"><b>${esc(info.text)}</b></span><span class="micro">${esc(info.why)}</span><a class="glink" href="${info.href}" data-act="guideclose" data-gk="${esc(info.k)}">${esc(info.go)}</a></div>`:"";
   const offerHTML=offer?`<div class="more"><span class="small"><b>${esc(offer.text)}</b></span><span class="micro">${esc(offer.why)}</span><div class="btns"><button class="btn ghost" type="button" data-act="${offer.act}">${esc(offer.go)}</button><button class="glink" type="button" data-act="${offer.alt&&offer.alt.act||offer.alt||"rhythmno"}">${offer.alt&&offer.alt.go||"Not now"}</button></div></div>`:"";
   if(pathUp&&!L.length) return "";
@@ -4794,6 +4893,11 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&(todayOpen||quickO
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const act=b.dataset.act, id=b.dataset.id;
+  if(act==="agentgo"){ const q=b.dataset.t||"", a=agentByName(b.dataset.n), app=AGENT_APPS.find(x=>x.k===agentAppOf(a)); let copied=false;
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(q).catch(()=>{}); copied=true; } }catch(x){}
+    flash(app&&app.fills?`Opening ${app.n} with the message typed in. It is copied too, in case the box is empty.`:copied?`Message copied. ${app&&app.url?"In "+app.n+", start":"Open "+a.name+", start"} a new chat and paste it.`:"Open See the message and copy it from there."); return; }
+  if(act==="agentpick"){ e.preventDefault(); agentPicking=String(b.dataset.n||"").toLowerCase(); if(!document.querySelector(".agentgo")) location.hash="#agents"; render(); setTimeout(()=>document.querySelector(".agentgo .ai-chip")?.focus({preventScroll:false}),60); return; }
+  if(act==="agentapp"){ const n=b.dataset.n, app=AGENT_APPS.find(x=>x.k===b.dataset.app); agentPicking=null; await agentSetApp(n,b.dataset.app||"ask"); render(); if(app) flash(`Got it. ${cl(n)} is in ${app.n}.`); return; }
   if(await pbClick(act,b,e)) return;
   if(act==="walk"){ const href=b.getAttribute("href"); let rm=false; try{rm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(x){}
     if(document.startViewTransition&&!rm&&href){ e.preventDefault(); viewTx=true; const tx=document.startViewTransition(()=>{ history.pushState(null,"",href); render(); }); tx.finished.finally(()=>{viewTx=false;}); } return; }
@@ -5149,7 +5253,7 @@ document.addEventListener("submit",async e=>{
   if(kind==="whoami"){ const u=myUid(), v=(document.getElementById("whosel")||{}).value; if(!u||!v) return; if(v==="new"&&!val("whonew")){flash("Type your name to add yourself.");return;}
     const ok=await W(async()=>{ for(const m of S.members.filter(x=>x.user_id===u&&x._id!==v)) await db.doc("members/"+m._id).update({user_id:null});
       if(v==="new"){ const name=val("whonew"); const nid=nextId("members"); await db.doc("members/"+nid).set({id:nid,name,relation:"Household member",sort_order:nid,notes:"",user_id:u}); }
-      else await db.doc("members/"+v).update({user_id:u}); },"Got it. That is you, on every device.");
+      else await db.doc("members/"+v).update({user_id:u}); },"Saved. You show as this name on every device you sign in to.");
     render(); return;}
   if(kind==="wxplace"){ const q=val("wxtown"); if(!q){flash("Type your town.");return;} let g=null; try{ g=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name="+encodeURIComponent(q)).then(r=>r.json()); }catch(e){}
     const r=g&&g.results&&g.results[0]; if(!r){flash("Could not find that town. Try the nearest city.");return;}
@@ -5170,7 +5274,7 @@ document.addEventListener("submit",async e=>{
     if(ok) f.reset();}
 });
 /* tests only (b015): tools/test_*.py set window.HOMEHUB_TEST before the page loads to reach the house's own functions */
-if(window.HOMEHUB_TEST) window.HH={keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
+if(window.HOMEHUB_TEST) window.HH={agentList,myAgent,agentAppOf,agentSetApp,agentNext,agentPrompt,agentGo,agentPanel,myAgentBar,pbStartCard,firstMsgBox,aiRec,whoForm,set agentKeys(v){agentKeys=v;},get agentKeys(){return agentKeys;},keptWeeks,wardEarned,wardFound,wearNow,wearSet,wardrobeSync,seasonOf,DRESS,dressTomo,wardrobePanel,wearSVG,tomoMakeCard,guideNews,guideRec,S,get db(){return db;},today,foodKey,plainOf,stockFor,onList,listAdd,listOffAfter,kmove,undoKitchen,dailyNeeds,render,glimpses,identSave,identRec,tastes,tasteSignals,identityNotes,applyIdentity,learnedCard,SND,roomTaste,pathSteps,parseBridge,bridgeMsg,pasteAdd,tomoSay,restPlace,hub,pathKey,get pasteDraft(){return pasteDraft;},spendFeed,pbSum,pbSpan,txWrite,showChanges,madeBudget,houseBudget,parseBudgetSay,budgetSay,get changes(){return changes;},glimpseHTML,waterPlant,roundDone,careNeeds,plainEvery,medLow};
 window.addEventListener("hashchange",render); soundBtn();
 render(); boot();
 })();
